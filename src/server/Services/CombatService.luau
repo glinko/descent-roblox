@@ -10,6 +10,7 @@ local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local ShipService = require(script.Parent.ShipService)
 local ScoreService = require(script.Parent.ScoreService)
 local PickupService = require(script.Parent.PickupService)
+local MatchService = require(script.Parent.MatchService)
 
 local CombatService = {}
 local lastShotAt: {[Player]: number} = {}
@@ -74,6 +75,10 @@ local function makeTracer(origin: Vector3, endpoint: Vector3)
 end
 
 local function onFirePrimary(player: Player, aimDirection: any)
+	if not MatchService.IsActive() then
+		reject(player, "match-not-active")
+		return
+	end
 	if player:GetAttribute("Alive") ~= true then
 		reject(player, "not-alive")
 		return

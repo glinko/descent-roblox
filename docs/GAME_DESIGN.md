@@ -10,10 +10,10 @@ Fly through a compact 6DOF arena, find another player, engage, escape through al
 - Match length: 7 minutes.
 - Win: first to 20 kills; if time expires first, highest kill count wins.
 - Respawn: 3 seconds.
-- Spawn protection: short and visible.
+- Spawn protection: 2 seconds and visible.
 - Weapons: placed around the arena only after pickup systems pass their gate.
 
-Tie resolution, minimum-player behavior, and mid-round disconnect handling must be decided before M6 implementation.
+Two pilots are required to start. A five-second ready countdown precedes a round. If the timer expires with tied kill counts, the result is a draw. If the live player count leaves the 2–8 range during a round, the round ends as no contest. Results remain visible for eight seconds before the next ready countdown. The server owns match state, score, winner selection, and round resets.
 
 ## Later mode: Meltdown
 

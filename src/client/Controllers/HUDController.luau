@@ -74,7 +74,7 @@ function HUDController.Start(respawn: () -> ())
 	end)
 	local status = label(gui, "Status", UDim2.new(0, 22, 1, -88), UDim2.new(1, -44, 0, 25), "Waiting for ship...")
 	status.TextXAlignment = Enum.TextXAlignment.Left
-	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset  |  F cursor")
+	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset between rounds  |  F cursor")
 	controls.TextSize = 13
 	controls.TextXAlignment = Enum.TextXAlignment.Left
 	controls.TextWrapped = true

@@ -16,6 +16,10 @@ Player attributes `Health`, `MaxHealth`, `Alive`, `Shield`, `Energy`, `MissileAm
 
 `ReplicatedStorage.Remotes.ScoreUpdated` is server-to-all-clients and carries `(userId, score, kills, deaths)`. `ReplicatedStorage.Remotes.PlayerKilled` carries `(killerUserId, victimUserId)` after a server-confirmed lethal hit. The server owns the corresponding replicated Player attributes. A kill currently awards one score point and one kill; the victim receives one death. Join/leave cleanup destroys only the departing player's generated ship and releases its spawn slot.
 
+`ReplicatedStorage.Remotes.MatchState` is server-to-all-clients and carries a snapshot with `revision`, `phase` (`Waiting`, `Active`, or `Results`), `round`, `phaseEndsAt`, player bounds/count, `scoreLimit`, winner identity/name, `winningKills`, and `reason`. `Workspace:GetServerTimeNow()` anchors the countdown. `ReplicatedStorage.Remotes.GetMatchState` is a client-to-server RemoteFunction used once on HUD startup to fetch the current snapshot; it accepts no client-supplied state. The server also mirrors phase, end time, round, winner id, and end reason to `Workspace` attributes for inspection.
+
+`MatchService` starts a round only with 2–8 players, resets server score/kill/death attributes and ships, and ends the round at 20 server-recorded kills or after 420 seconds. Timeout leaders win; a tie is a draw. If the live player count leaves the supported range, the round is a no contest. Results last eight seconds, followed by a fresh five-second ready countdown. `FirePrimary` and `CollectPickup` are ignored outside Active; manual ship reset is disabled during an active round. No client sends a winner, score, phase, or timer result.
+
 ## Message direction
 
 Client to server messages express input or intent. The client never reports authoritative outcomes such as damage dealt, a pickup collected, a kill, or score awarded.
@@ -26,11 +30,12 @@ Client to server messages express input or intent. The client never reports auth
 | FirePrimary | Client → Server | RemoteEvent | Implemented in M2: check alive state, cooldown, aim; derive muzzle; authoritative raycast and damage |
 | CollectPickup | Client → Server | RemoteEvent | M5 implemented: validate integer index, sender's live ship, request rate, active state and server-observed distance; apply the configured effect |
 | PickupFeedback | Server → Client | RemoteEvent | M5 implemented: display-only confirmation after the server applies a pickup |
-| MatchState | Server → Client | RemoteEvent | Send canonical state and timer |
+| MatchState | Server → All Clients | RemoteEvent | M6 implemented: publish canonical phase, score target, timer, result, and player count |
+| GetMatchState | Client → Server | RemoteFunction | M6 implemented: request the current server snapshot; no payload |
 | PlayerKilled / ScoreUpdated | Server → Client | RemoteEvent | M3 implemented: publish server-decided kills and scoreboard values |
 | CombatFX | Server → All Clients | RemoteEvent | Implemented in M2: impact/explosion presentation only; never changes gameplay |
 
-Match messages remain unimplemented. Specify their payload types and rate limits before M6 implementation.
+Match state messages are implemented in M6. State updates are server-originated; clients only request an initial snapshot. The snapshot has no client-to-server rate-limited mutation path.
 
 ## Validation rules
 
@@ -42,6 +47,7 @@ Match messages remain unimplemented. Specify their payload types and rate limits
 - Check cooldown server-side.
 - Perform server raycast and apply damage on the server.
 - Revalidate pickup distance and availability on the server.
+- Keep round transitions, score-target decisions, timeout winner/draw selection, and no-contest handling on the server.
 - Ignore or log invalid requests without changing gameplay state.
 
 UnreliableRemoteEvent is suitable only for frequent replaceable input snapshots. Reliable RemoteEvents carry discrete actions and outcomes. Reconfirm current Roblox API behavior before implementing networking.

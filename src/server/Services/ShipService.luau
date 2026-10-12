@@ -179,6 +179,8 @@ end
 
 function ShipService.RequestRespawn(player: Player): boolean
 	if player:GetAttribute("Alive") == false then return false end
+	-- A live reset would grant an extra protected ship during a competitive round.
+	if workspace:GetAttribute("MatchPhase") == "Active" then return false end
 	local now = os.clock()
 	if now - (lastReset[player] or -math.huge) < Config.RespawnCooldown then return false end
 	lastReset[player] = now

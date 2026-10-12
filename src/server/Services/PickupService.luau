@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local ShipService = require(script.Parent.ShipService)
+local MatchService = require(script.Parent.MatchService)
 
 type PickupType = PickupConfig.PickupType
 type PickupDefinition = PickupConfig.PickupDefinition
@@ -254,6 +255,10 @@ local function getPickupFolder(): Folder
 end
 
 local function onCollect(player: Player, indexValue: any)
+	if not MatchService.IsActive() then
+		recordRejected(player, "match-not-active")
+		return
+	end
 	local now = os.clock()
 	if now - (lastRequestAt[player] or -math.huge) < PickupConfig.RequestCooldown then
 		recordRejected(player, "rate-limited")

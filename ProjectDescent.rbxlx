@@ -1,4 +1,4 @@
-<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<?xml version="1.0" encoding="utf-8"?><roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
 	<External>null</External>
 	<External>nil</External>
 	<Item class="Workspace" referent="RBX2AA82D25ED8F4D6A89C80DC0FB54BD29">
@@ -133,14 +133,14 @@
 					<Y>259.621979</Y>
 					<Z>37.7658806</Z>
 					<R00>-0.728163779</R00>
-					<R01>-0.451571316</R01>
-					<R02>-0.515617013</R02>
-					<R10>1.4901163e-08</R10>
-					<R11>0.752282798</R11>
-					<R12>-0.658840358</R12>
-					<R20>0.685403228</R20>
-					<R21>-0.479743689</R21>
-					<R22>-0.547785044</R22>
+					<R01>-0.237325624</R01>
+					<R02>-0.643003881</R02>
+					<R10>-0</R10>
+					<R11>0.938139617</R11>
+					<R12>-0.346256971</R12>
+					<R20>0.685403168</R20>
+					<R21>-0.25213179</R21>
+					<R22>-0.683119297</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
@@ -148,7 +148,7 @@
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
 					<X>512</X>
-					<Y>830</Y>
+					<Y>500</Y>
 					<Z>512</Z>
 					<R00>1</R00>
 					<R01>0</R01>
@@ -36726,7 +36726,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">01 / FLIGHT HALL  &#226;&#134;&#146;</string>
+									<string name="Text">01 / FLIGHT HALL  â</string>
 									<Color3 name="TextColor3">
 										<R>0.313725501</R>
 										<G>0.90196079</G>
@@ -36990,7 +36990,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">02 / ASCENT SHAFT  &#226;&#134;&#145;</string>
+									<string name="Text">02 / ASCENT SHAFT  â</string>
 									<Color3 name="TextColor3">
 										<R>1</R>
 										<G>0.670588255</G>
@@ -37254,7 +37254,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">03 / UPPER ROUTE  &#226;&#134;&#144;</string>
+									<string name="Text">03 / UPPER ROUTE  â</string>
 									<Color3 name="TextColor3">
 										<R>0.647058845</R>
 										<G>0.509803951</G>
@@ -37518,7 +37518,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">04 / RETURN SHAFT  &#226;&#134;&#147;</string>
+									<string name="Text">04 / RETURN SHAFT  â</string>
 									<Color3 name="TextColor3">
 										<R>0.450980395</R>
 										<G>0.941176474</G>
@@ -132697,6 +132697,539 @@ IEANAAAAU3Bhd25Qcmlvcml0eQYAAAAAAABZQA==]]></BinaryString>
 							</Item>
 						</Item>
 					</Item>
+					<Item class="Folder" referent="RBX3F65F92BD95F465CB3C2935A51A5AEA8">
+						<Properties>
+							<Color3 name="IconTint">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">PickupSpawns</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a06</UniqueId>
+						</Properties>
+						<Item class="Part" referent="RBXAF30698D29C54AF1B3F69D19A6FE23E0">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>640</X>
+									<Y>160</Y>
+									<Z>544</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">256</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">1</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1</X>
+									<Y>1</Y>
+									<Z>1</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"><![CDATA[AwAAAAkAAABBcmVuYVJvbGUCCwAAAFBpY2t1cFNwYXduCwAAAFBpY2t1cEluZGV4BgAAAAAA
+APA/CgAAAFBpY2t1cFR5cGUCBgAAAFNoaWVsZA==]]></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">PickupSpawn_Shield</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">mnzKaQHu239fg3CPB+oChg==</SharedString>
+								<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a07</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBX372360282B004051B413F3AB0D56CE21">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>512</X>
+									<Y>160</Y>
+									<Z>640</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">256</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">1</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1</X>
+									<Y>1</Y>
+									<Z>1</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"><![CDATA[AwAAAAkAAABBcmVuYVJvbGUCCwAAAFBpY2t1cFNwYXduCwAAAFBpY2t1cEluZGV4BgAAAAAA
+AABACgAAAFBpY2t1cFR5cGUCBgAAAEVuZXJneQ==]]></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">PickupSpawn_Energy</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">mnzKaQHu239fg3CPB+oChg==</SharedString>
+								<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a08</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBXD7E851D2EAF1431DB2DAFE6E39BDEB49">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>512</X>
+									<Y>224</Y>
+									<Z>384</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">256</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">1</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1</X>
+									<Y>1</Y>
+									<Z>1</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"><![CDATA[AwAAAAkAAABBcmVuYVJvbGUCCwAAAFBpY2t1cFNwYXduCwAAAFBpY2t1cEluZGV4BgAAAAAA
+AAhACgAAAFBpY2t1cFR5cGUCDAAAAExhc2VyVXBncmFkZQ==]]></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">PickupSpawn_LaserUpgrade</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">mnzKaQHu239fg3CPB+oChg==</SharedString>
+								<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a09</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBXD3F8C0B971E1430FBF50AA65FC3D4692">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>768</X>
+									<Y>96</Y>
+									<Z>528</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">256</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">1</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1</X>
+									<Y>1</Y>
+									<Z>1</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"><![CDATA[AwAAAAkAAABBcmVuYVJvbGUCCwAAAFBpY2t1cFNwYXduCwAAAFBpY2t1cEluZGV4BgAAAAAA
+ABBACgAAAFBpY2t1cFR5cGUCCwAAAE1pc3NpbGVQYWNr]]></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">PickupSpawn_MissilePack</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">mnzKaQHu239fg3CPB+oChg==</SharedString>
+								<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a0a</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBX5C2124E3337C44DF922A20E99731D37A">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>256</X>
+									<Y>96</Y>
+									<Z>512</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">true</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4288914085</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">256</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">1</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1</X>
+									<Y>1</Y>
+									<Z>1</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"><![CDATA[AwAAAAkAAABBcmVuYVJvbGUCCwAAAFBpY2t1cFNwYXduCwAAAFBpY2t1cEluZGV4BgAAAAAA
+ABRACgAAAFBpY2t1cFR5cGUCCQAAAFJhcGlkRmlyZQ==]]></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">PickupSpawn_RapidFire</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">mnzKaQHu239fg3CPB+oChg==</SharedString>
+								<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a0b</UniqueId>
+							</Properties>
+						</Item>
+					</Item>
 				</Item>
 				<Item class="Folder" referent="RBXB5AC98D8D62B4AF6A03BBCC59B224285">
 					<Properties>
@@ -134329,6 +134862,7 @@ return CameraController
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local Flight = require(script.Parent.FlightController)
 local Input = require(script.Parent.InputController)
 local HUDController = {}
@@ -134376,9 +134910,31 @@ function HUDController.Start(respawn: () -> ())
 	healthFill.BackgroundColor3 = Color3.fromRGB(88, 220, 180)
 	healthFill.BorderSizePixel = 0
 	healthFill.Parent = healthBack
+	local resources = label(gui, "Resources", UDim2.fromOffset(22, 117), UDim2.fromOffset(410, 22), "SHIELD  0 / 100  |  ENERGY  0 / 100  |  MISSILES  0 / 12")
+	resources.TextXAlignment = Enum.TextXAlignment.Left
+	resources.TextSize = 13
+	local upgrades = label(gui, "Upgrades", UDim2.fromOffset(22, 139), UDim2.fromOffset(410, 20), "PICKUPS  fly through glowing orbs")
+	upgrades.TextXAlignment = Enum.TextXAlignment.Left
+	upgrades.TextSize = 13
+	local pickupNotice = label(gui, "PickupNotice", UDim2.new(0.5, -180, 0, 148), UDim2.fromOffset(360, 26), "")
+	pickupNotice.TextSize = 18
+	pickupNotice.Visible = false
+	local pickupFeedback = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("PickupFeedback") :: RemoteEvent
+	local noticeGeneration = 0
+	pickupFeedback.OnClientEvent:Connect(function(message: any)
+		if typeof(message) ~= "string" then return end
+		noticeGeneration += 1
+		local generation = noticeGeneration
+		pickupNotice.Text = "PICKUP  " .. message
+		pickupNotice.TextColor3 = Color3.fromRGB(160, 242, 255)
+		pickupNotice.Visible = true
+		task.delay(2.5, function()
+			if noticeGeneration == generation then pickupNotice.Visible = false end
+		end)
+	end)
 	local status = label(gui, "Status", UDim2.new(0, 22, 1, -88), UDim2.new(1, -44, 0, 25), "Waiting for ship...")
 	status.TextXAlignment = Enum.TextXAlignment.Left
-	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset  |  F cursor")
+	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset between rounds  |  F cursor")
 	controls.TextSize = 13
 	controls.TextXAlignment = Enum.TextXAlignment.Left
 	controls.TextWrapped = true
@@ -134490,12 +135046,47 @@ function HUDController.Start(respawn: () -> ())
 			if feedGeneration == generation then feed.Visible = false end
 		end)
 	end)
+	local lastResources = ""
+	local lastUpgrades = ""
 	RunService.RenderStepped:Connect(function()
 		local ship = Flight.GetShip()
 		local root = if ship and ship.Parent then ship.PrimaryPart else nil
 		local player = Players.LocalPlayer
 		local health = player:GetAttribute("Health")
 		local maxHealth = player:GetAttribute("MaxHealth")
+		local shield = player:GetAttribute("Shield")
+		local maxShield = player:GetAttribute("MaxShield")
+		local energy = player:GetAttribute("Energy")
+		local maxEnergy = player:GetAttribute("MaxEnergy")
+		local missiles = player:GetAttribute("MissileAmmo")
+		local maxMissiles = player:GetAttribute("MaxMissileAmmo")
+		if typeof(shield) == "number" and typeof(maxShield) == "number"
+			and typeof(energy) == "number" and typeof(maxEnergy) == "number"
+			and typeof(missiles) == "number" and typeof(maxMissiles) == "number" then
+			local resourceText = ("SHIELD  %d / %d  |  ENERGY  %d / %d  |  MISSILES  %d / %d")
+				:format(shield, maxShield, energy, maxEnergy, missiles, maxMissiles)
+			if resourceText ~= lastResources then
+				resources.Text = resourceText
+				lastResources = resourceText
+			end
+		end
+		local serverNow = workspace:GetServerTimeNow()
+		local laserExpires = player:GetAttribute("LaserUpgradeExpiresAt")
+		local rapidExpires = player:GetAttribute("RapidFireExpiresAt")
+		local laserRemaining = if typeof(laserExpires) == "number" then math.max(0, math.ceil(laserExpires - serverNow)) else 0
+		local rapidRemaining = if typeof(rapidExpires) == "number" then math.max(0, math.ceil(rapidExpires - serverNow)) else 0
+		local activeUpgrades: {string} = {}
+		if laserRemaining > 0 then
+			table.insert(activeUpgrades, ("LASER +%d  %ds"):format(PickupConfig.LaserDamageBonus, laserRemaining))
+		end
+		if rapidRemaining > 0 then
+			table.insert(activeUpgrades, ("RAPID FIRE  %ds"):format(rapidRemaining))
+		end
+		local upgradeText = if #activeUpgrades > 0 then table.concat(activeUpgrades, "   |   ") else "PICKUPS  fly through glowing orbs"
+		if upgradeText ~= lastUpgrades then
+			upgrades.Text = upgradeText
+			lastUpgrades = upgradeText
+		end
 		if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 			local ratio = math.clamp(health / maxHealth, 0, 1)
 			local protected = player:GetAttribute("SpawnProtected") == true
@@ -134635,7 +135226,241 @@ return CombatFXController
 						<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00002648</UniqueId>
 					</Properties>
 				</Item>
-			</Item>
+				<Item class="ModuleScript" referent="RBX037AFC06824B4184975CBD469201035F">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
+local Flight = require(script.Parent.FlightController)
+
+local PickupController = {}
+local started = false
+local nextRequestAt: {[number]: number} = {}
+
+function PickupController.Start()
+	assert(not started, "PickupController already started")
+	started = true
+	local collectPickup = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CollectPickup") :: RemoteEvent
+	local elapsed = 0
+	RunService.Heartbeat:Connect(function(dt: number)
+		elapsed += dt
+		if elapsed < 0.2 then return end
+		elapsed = 0
+
+		local ship = Flight.GetShip()
+		local root = if ship and ship.Parent then ship.PrimaryPart else nil
+		if not root then return end
+		local now = os.clock()
+		for _, instance in CollectionService:GetTagged(PickupConfig.ActiveTag) do
+			if not instance:IsA("BasePart") or not instance:IsDescendantOf(workspace) then continue end
+			local index = instance:GetAttribute("PickupIndex")
+			if typeof(index) ~= "number" or index % 1 ~= 0 then continue end
+			if (root.Position - instance.Position).Magnitude > PickupConfig.CollectRadius + 2 then continue end
+			if now < (nextRequestAt[index] or 0) then continue end
+
+			nextRequestAt[index] = now + 0.8
+			collectPickup:FireServer(index)
+		end
+	end)
+end
+
+return PickupController
+]]></ProtectedString>
+						<string name="ScriptGuid">{40C7BF12-E51F-4CC9-9B9A-A40B34B8D064}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">PickupController</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c8000009ff</UniqueId>
+					</Properties>
+				</Item>
+			<Item class="ModuleScript" referent="RBXB5D28C3BE8B9409A91CD6631970D6B38">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local MatchHUDController = {}
+
+function MatchHUDController.Start()
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "MatchHUD"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 11
+	gui.Parent = playerGui
+	local resetButton = playerGui:WaitForChild("FlightHUD"):WaitForChild("Respawn") :: TextButton
+
+	local panel = Instance.new("Frame")
+	panel.Name = "MatchPanel"
+	panel.AnchorPoint = Vector2.new(0.5, 0)
+	panel.Position = UDim2.new(0.5, 0, 0, 12)
+	panel.Size = UDim2.fromOffset(520, 58)
+	panel.BackgroundColor3 = Color3.fromRGB(10, 18, 28)
+	panel.BackgroundTransparency = 0.22
+	panel.BorderSizePixel = 0
+	panel.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = panel
+
+	local title = Instance.new("TextLabel")
+	title.Name = "MatchTitle"
+	title.Position = UDim2.fromOffset(10, 5)
+	title.Size = UDim2.new(1, -20, 0, 27)
+	title.BackgroundTransparency = 1
+	title.TextColor3 = Color3.fromRGB(112, 230, 255)
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 18
+	title.Text = "ANARCHY  •  CONNECTING"
+	title.Parent = panel
+
+	local subtitle = Instance.new("TextLabel")
+	subtitle.Name = "MatchSubtitle"
+	subtitle.Position = UDim2.fromOffset(10, 32)
+	subtitle.Size = UDim2.new(1, -20, 0, 19)
+	subtitle.BackgroundTransparency = 1
+	subtitle.TextColor3 = Color3.fromRGB(198, 216, 228)
+	subtitle.Font = Enum.Font.GothamMedium
+	subtitle.TextSize = 12
+	subtitle.Text = "WAITING FOR MATCH STATE"
+	subtitle.Parent = panel
+
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local matchRemote = remotes:WaitForChild("MatchState") :: RemoteEvent
+	local getMatchState = remotes:WaitForChild("GetMatchState") :: RemoteFunction
+	local matchSnapshot: {[string]: any}? = nil
+	local latestRevision = -1
+	local lastTitle = ""
+	local lastSubtitle = ""
+
+	local function formatTime(seconds: number): string
+		local bounded = math.max(0, math.floor(seconds))
+		return ("%02d:%02d"):format(math.floor(bounded / 60), bounded % 60)
+	end
+
+	local function render()
+		local state = matchSnapshot
+		if not state then return end
+		local remaining = math.max(0, math.ceil((state.phaseEndsAt :: number) - workspace:GetServerTimeNow()))
+		local phase = state.phase :: string
+		local nextTitle: string
+		local nextSubtitle: string
+		if phase == "Active" then
+			nextTitle = ("ANARCHY  •  ROUND %02d  •  %s"):format(state.round :: number, formatTime(remaining))
+			nextSubtitle = ("FIRST TO %d KILLS  •  %d / %d PILOTS"):format(
+				state.scoreLimit :: number,
+				state.playerCount :: number,
+				state.maximumPlayers :: number
+			)
+			title.TextColor3 = Color3.fromRGB(112, 230, 255)
+		elseif phase == "Results" then
+			local reason = state.reason :: string
+			local winner = state.winnerName :: string
+			if reason == "TimeDraw" then
+				nextTitle = "ROUND DRAW"
+				nextSubtitle = ("TIME EXPIRED  •  %d KILLS EACH  •  RESTART IN %s"):format(
+					state.winningKills :: number,
+					formatTime(remaining)
+				)
+			elseif reason == "NoContest" then
+				nextTitle = "ROUND VOID  •  NO CONTEST"
+				nextSubtitle = "NOT ENOUGH PILOTS  •  RESTART IN " .. formatTime(remaining)
+			else
+				nextTitle = ("ROUND OVER  •  %s WINS"):format(if winner ~= "" then string.upper(winner) else "PILOT")
+				local resultLabel = if reason == "Target" then "TARGET REACHED" else "TIME EXPIRED"
+				nextSubtitle = ("%s  •  %d KILLS  •  RESTART IN %s"):format(
+					resultLabel,
+					state.winningKills :: number,
+					formatTime(remaining)
+				)
+			end
+			title.TextColor3 = Color3.fromRGB(255, 218, 125)
+		else
+			local count = state.playerCount :: number
+			local minimum = state.minimumPlayers :: number
+			local maximum = state.maximumPlayers :: number
+			local scoreLimit = state.scoreLimit :: number
+			if state.reason == "Starting" then
+				nextTitle = "ANARCHY STARTING  •  " .. formatTime(remaining)
+				nextSubtitle = ("ROUND %02d  •  FIRST TO %d KILLS"):format((state.round :: number) + 1, scoreLimit)
+			else
+				nextTitle = ("WAITING FOR PILOTS  •  %d / %d"):format(count, minimum)
+				nextSubtitle = if count > maximum
+					then ("SERVER LIMIT IS %d PILOTS"):format(maximum)
+					else ("ANARCHY  •  FIRST TO %d KILLS"):format(scoreLimit)
+			end
+			title.TextColor3 = Color3.fromRGB(218, 239, 250)
+		end
+
+		if nextTitle ~= lastTitle then
+			title.Text = nextTitle
+			lastTitle = nextTitle
+		end
+		if nextSubtitle ~= lastSubtitle then
+			subtitle.Text = nextSubtitle
+			lastSubtitle = nextSubtitle
+		end
+	end
+
+	local function acceptSnapshot(snapshot: any)
+		if typeof(snapshot) ~= "table" or typeof(snapshot.revision) ~= "number"
+			or typeof(snapshot.phase) ~= "string" or typeof(snapshot.phaseEndsAt) ~= "number"
+			or typeof(snapshot.round) ~= "number" or typeof(snapshot.playerCount) ~= "number"
+			or typeof(snapshot.minimumPlayers) ~= "number" or typeof(snapshot.maximumPlayers) ~= "number"
+			or typeof(snapshot.scoreLimit) ~= "number" or typeof(snapshot.winnerName) ~= "string"
+			or typeof(snapshot.winningKills) ~= "number" or typeof(snapshot.reason) ~= "string" then return end
+		if snapshot.revision < latestRevision then return end
+		if snapshot.phase ~= "Waiting" and snapshot.phase ~= "Active" and snapshot.phase ~= "Results" then return end
+		latestRevision = snapshot.revision
+		matchSnapshot = snapshot :: {[string]: any}
+		local canReset = snapshot.phase ~= "Active"
+		resetButton.Active = canReset
+		resetButton.AutoButtonColor = canReset
+		resetButton.Text = if canReset then "RESET / R" else "ROUND LIVE"
+		render()
+	end
+
+	matchRemote.OnClientEvent:Connect(acceptSnapshot)
+	RunService.RenderStepped:Connect(render)
+	local ok, currentState = pcall(function()
+		return getMatchState:InvokeServer()
+	end)
+	if ok then
+		acceptSnapshot(currentState)
+	else
+		warn("[Project Descent] Could not request current match state")
+	end
+end
+
+return MatchHUDController
+
+]]></ProtectedString>
+						<string name="ScriptGuid">{B5D28C3B-E8B9-409A-91CD-6631970D6B38}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">MatchHUDController</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">b5d28c3be8b9409a91cd6631970d6b38</UniqueId>
+					</Properties>
+				</Item></Item>
 			<Item class="LocalScript" referent="RBX507D537415064C0E909C569C09C49DDD">
 				<Properties>
 					<ProtectedString name="Source"><![CDATA[--!strict
@@ -134654,8 +135479,10 @@ if ProjectConfig.GameplayEnabled then
 	local Flight = require(controllers:WaitForChild("FlightController"))
 	local Camera = require(controllers:WaitForChild("CameraController"))
 	local HUD = require(controllers:WaitForChild("HUDController"))
+	local MatchHUD = require(controllers:WaitForChild("MatchHUDController"))
 	local Weapon = require(controllers:WaitForChild("WeaponController"))
 	local CombatFX = require(controllers:WaitForChild("CombatFXController"))
+	local Pickups = require(controllers:WaitForChild("PickupController"))
 	local reset = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SandboxRespawn") :: RemoteEvent
 	local firePrimary = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FirePrimary") :: RemoteEvent
 	local combatFX = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CombatFX") :: RemoteEvent
@@ -134664,8 +135491,10 @@ if ProjectConfig.GameplayEnabled then
 	Flight.Start()
 	Camera.Start()
 	HUD.Start(respawn)
+	MatchHUD.Start()
 	Weapon.Start(firePrimary)
 	CombatFX.Start(combatFX)
+	Pickups.Start()
 	local ships = workspace:WaitForChild("Ships")
 	local function added(ship: Instance)
 		if not ship:IsA("Model") then return end
@@ -135074,7 +135903,7 @@ print(("[Project Descent] %s client ready"):format(ProjectConfig.Milestone))
 
 local ProjectConfig = {
 	Name = "Project Descent",
-	Milestone = "M3",
+	Milestone = "M6",
 	GameplayEnabled = true,
 }
 
@@ -135182,7 +136011,125 @@ return table.freeze({
 						<UniqueId name="UniqueId">0eb01a282b6aa5f30ade40e400000878</UniqueId>
 					</Properties>
 				</Item>
-			</Item>
+				<Item class="ModuleScript" referent="RBXA1D8F0451C0E4AC98E065B559F32A0E5">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+export type PickupType = "Shield" | "Energy" | "LaserUpgrade" | "MissilePack" | "RapidFire"
+export type PickupDefinition = {
+	DisplayName: string,
+	Toast: string,
+	Color: Color3,
+}
+export type SpawnPointDefinition = {
+	Name: string,
+	PickupType: PickupType,
+	PickupIndex: number,
+	CellOffset: Vector3,
+}
+
+local types: {[string]: PickupDefinition} = table.freeze({
+	Shield = table.freeze({
+		DisplayName = "SHIELD",
+		Toast = "+50 SHIELD",
+		Color = Color3.fromRGB(82, 205, 255),
+	}),
+	Energy = table.freeze({
+		DisplayName = "ENERGY",
+		Toast = "+25 ENERGY",
+		Color = Color3.fromRGB(255, 224, 84),
+	}),
+	LaserUpgrade = table.freeze({
+		DisplayName = "LASER +15",
+		Toast = "LASER DAMAGE +15",
+		Color = Color3.fromRGB(255, 103, 89),
+	}),
+	MissilePack = table.freeze({
+		DisplayName = "MISSILES +3",
+		Toast = "+3 MISSILES",
+		Color = Color3.fromRGB(255, 158, 72),
+	}),
+	RapidFire = table.freeze({
+		DisplayName = "RAPID FIRE",
+		Toast = "RAPID FIRE",
+		Color = Color3.fromRGB(190, 132, 255),
+	}),
+})
+
+local spawnPoints: {SpawnPointDefinition} = table.freeze({
+	table.freeze({Name = "PickupSpawn_Shield", PickupType = "Shield", PickupIndex = 1, CellOffset = Vector3.new(8, 0, 2)}),
+	table.freeze({Name = "PickupSpawn_Energy", PickupType = "Energy", PickupIndex = 2, CellOffset = Vector3.new(0, 0, 8)}),
+	table.freeze({Name = "PickupSpawn_LaserUpgrade", PickupType = "LaserUpgrade", PickupIndex = 3, CellOffset = Vector3.new(0, 4, -8)}),
+	table.freeze({Name = "PickupSpawn_MissilePack", PickupType = "MissilePack", PickupIndex = 4, CellOffset = Vector3.new(16, -4, 1)}),
+	table.freeze({Name = "PickupSpawn_RapidFire", PickupType = "RapidFire", PickupIndex = 5, CellOffset = Vector3.new(-16, -4, 0)}),
+})
+
+return table.freeze({
+	SpawnTag = "PickupSpawn",
+	ActiveTag = "ActivePickup",
+	MaxShield = 100,
+	ShieldGrant = 50,
+	MaxEnergy = 100,
+	EnergyGrant = 25,
+	MaxMissileAmmo = 12,
+	MissileGrant = 3,
+	LaserDamageBonus = 15,
+	LaserDuration = 20,
+	LaserMaxDuration = 40,
+	RapidFireCooldown = 0.2,
+	RapidFireDuration = 15,
+	RapidFireMaxDuration = 30,
+	CollectRadius = 10,
+	RequestCooldown = 0.15,
+	RespawnSeconds = 25,
+	MinRespawnSeconds = 1,
+	MaxRespawnSeconds = 300,
+	VisualHeight = 5,
+	VisualDiameter = 3.4,
+	Types = types,
+	SpawnPoints = spawnPoints,
+})
+
+]]></ProtectedString>
+						<string name="ScriptGuid">{A659FE99-FCDF-4D82-9BC9-F0AE47134CA0}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">PickupConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a02</UniqueId>
+					</Properties>
+				</Item>
+			<Item class="ModuleScript" referent="RBX19FC0A6F6CAE498F96CD4FEA3D936D38">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+return table.freeze({
+	MinimumPlayers = 2,
+	MaximumPlayers = 8,
+	RoundDurationSeconds = 7 * 60,
+	ScoreLimit = 20,
+	ReadyCountdownSeconds = 5,
+	ResultsDurationSeconds = 8,
+})
+]]></ProtectedString>
+						<string name="ScriptGuid">{19FC0A6F-6CAE-498F-96CD-4FEA3D936D38}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">MatchConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">19fc0a6f6cae498f96cd4fea3d936d38</UniqueId>
+					</Properties>
+				</Item></Item>
 			<Item class="Folder" referent="RBXE9BBD2CC39E44805BA8B7953FE48CBE9">
 				<Properties>
 					<Color3 name="IconTint">
@@ -135440,6 +136387,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.FlightConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local SpawnService = require(script.Parent.SpawnService)
 
@@ -135474,7 +136422,7 @@ function ShipService.Spawn(player: Player): Model
 	ship.Name = "Ship_" .. player.UserId
 	ship.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	ship:SetAttribute("OwnerUserId", player.UserId)
-	ship:SetAttribute("Milestone", "M3")
+	ship:SetAttribute("Milestone", "M5")
 	ship:SetAttribute("FlightAuthority", "Server")
 	local root = Instance.new("Part")
 	root.Name = "Root"
@@ -135537,6 +136485,14 @@ function ShipService.Spawn(player: Player): Model
 	ships[player] = ship
 	player:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
 	player:SetAttribute("Health", CombatConfig.MaxHealth)
+	player:SetAttribute("MaxShield", PickupConfig.MaxShield)
+	player:SetAttribute("Shield", 0)
+	player:SetAttribute("MaxEnergy", PickupConfig.MaxEnergy)
+	player:SetAttribute("Energy", 0)
+	player:SetAttribute("MaxMissileAmmo", PickupConfig.MaxMissileAmmo)
+	player:SetAttribute("MissileAmmo", 0)
+	player:SetAttribute("LaserUpgradeExpiresAt", 0)
+	player:SetAttribute("RapidFireExpiresAt", 0)
 	player:SetAttribute("Alive", true)
 	player:SetAttribute("SpawnProtected", true)
 	player:SetAttribute("FlightAuthority", "Server")
@@ -135547,6 +136503,14 @@ function ShipService.Spawn(player: Player): Model
 	end
 	ship:SetAttribute("Health", CombatConfig.MaxHealth)
 	ship:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
+	ship:SetAttribute("MaxShield", PickupConfig.MaxShield)
+	ship:SetAttribute("Shield", 0)
+	ship:SetAttribute("MaxEnergy", PickupConfig.MaxEnergy)
+	ship:SetAttribute("Energy", 0)
+	ship:SetAttribute("MaxMissileAmmo", PickupConfig.MaxMissileAmmo)
+	ship:SetAttribute("MissileAmmo", 0)
+	ship:SetAttribute("LaserUpgradeExpiresAt", 0)
+	ship:SetAttribute("RapidFireExpiresAt", 0)
 	protectedUntil[player] = os.clock() + CombatConfig.SpawnProtection
 	local generation = (respawnGeneration[player] or 0) + 1
 	respawnGeneration[player] = generation
@@ -135598,6 +136562,8 @@ end
 
 function ShipService.RequestRespawn(player: Player): boolean
 	if player:GetAttribute("Alive") == false then return false end
+	-- A live reset would grant an extra protected ship during a competitive round.
+	if workspace:GetAttribute("MatchPhase") == "Active" then return false end
 	local now = os.clock()
 	if now - (lastReset[player] or -math.huge) < Config.RespawnCooldown then return false end
 	lastReset[player] = now
@@ -135674,6 +136640,8 @@ local Config = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local ShipService = require(script.Parent.ShipService)
 local ScoreService = require(script.Parent.ScoreService)
+local PickupService = require(script.Parent.PickupService)
+local MatchService = require(script.Parent.MatchService)
 
 local CombatService = {}
 local lastShotAt: {[Player]: number} = {}
@@ -135738,13 +136706,17 @@ local function makeTracer(origin: Vector3, endpoint: Vector3)
 end
 
 local function onFirePrimary(player: Player, aimDirection: any)
+	if not MatchService.IsActive() then
+		reject(player, "match-not-active")
+		return
+	end
 	if player:GetAttribute("Alive") ~= true then
 		reject(player, "not-alive")
 		return
 	end
 
 	local now = os.clock()
-	if now - (lastShotAt[player] or -math.huge) < Config.PrimaryCooldown then
+	if now - (lastShotAt[player] or -math.huge) < PickupService.GetPrimaryCooldown(player) then
 		reject(player, "cooldown")
 		return
 	end
@@ -135801,7 +136773,8 @@ local function onFirePrimary(player: Player, aimDirection: any)
 				if not ShipService.IsSpawnProtected(targetPlayer) then
 					local oldHealth = targetPlayer:GetAttribute("Health")
 					if typeof(oldHealth) == "number" and oldHealth > 0 then
-						local newHealth = math.max(0, oldHealth - Config.PrimaryDamage)
+						local hullDamage = PickupService.AbsorbShieldDamage(player, PickupService.GetPrimaryDamage(player))
+						local newHealth = math.max(0, oldHealth - hullDamage)
 						ShipService.SetHealth(targetPlayer, newHealth)
 						if newHealth <= 0 then
 							local killed = ShipService.Eliminate(targetPlayer)
@@ -136180,7 +137153,701 @@ return ScoreService]]></ProtectedString>
 					<UniqueId name="UniqueId">0eb01a282b6aa5f30ade40e40000087d</UniqueId>
 				</Properties>
 			</Item>
-		</Item>
+			<Item class="ModuleScript" referent="RBX68FD7FA77E5E45399945E6873A0AC665">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local ShipService = require(script.Parent.ShipService)
+local MatchService = require(script.Parent.MatchService)
+
+type PickupType = PickupConfig.PickupType
+type PickupDefinition = PickupConfig.PickupDefinition
+type SpawnPoint = {
+	marker: BasePart,
+	index: number,
+	pickupType: PickupType,
+	respawnSeconds: number,
+}
+type ActivePickup = {
+	spawnPoint: SpawnPoint,
+	part: Part,
+}
+
+local PickupService = {}
+local started = false
+local collectPickup: RemoteEvent
+local pickupFeedback: RemoteEvent
+local pickupFolder: Folder
+local spawnPoints: {[number]: SpawnPoint} = {}
+local activeByIndex: {[number]: ActivePickup} = {}
+local lastRequestAt: {[Player]: number} = {}
+
+local function getOrCreateRemote(name: string): RemoteEvent
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local existing = remotes:FindFirstChild(name)
+	if existing then
+		assert(existing:IsA("RemoteEvent"), name .. " must be a RemoteEvent")
+		return existing
+	end
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local function isPickupType(value: any): boolean
+	return value == "Shield" or value == "Energy" or value == "LaserUpgrade"
+		or value == "MissilePack" or value == "RapidFire"
+end
+
+local function getNumberAttribute(instance: Instance, name: string, defaultValue: number): number
+	local value = instance:GetAttribute(name)
+	return if typeof(value) == "number" then value else defaultValue
+end
+
+local function setPlayerAndShipAttribute(player: Player, name: string, value: number)
+	player:SetAttribute(name, value)
+	local ship = ShipService.GetShip(player)
+	if ship then ship:SetAttribute(name, value) end
+end
+
+local function recordRejected(player: Player, reason: string)
+	if not RunService:IsStudio() then return end
+	player:SetAttribute("M5RejectedPickups", (player:GetAttribute("M5RejectedPickups") or 0) + 1)
+	player:SetAttribute("M5LastPickupRejection", reason)
+end
+
+local function recordAccepted(player: Player)
+	if not RunService:IsStudio() then return end
+	player:SetAttribute("M5AcceptedPickups", (player:GetAttribute("M5AcceptedPickups") or 0) + 1)
+	player:SetAttribute("M5LastPickupRejection", nil)
+end
+
+local function extendTimedEffect(player: Player, attributeName: string, duration: number, maximumDuration: number): boolean
+	local now = Workspace:GetServerTimeNow()
+	local currentExpiry = getNumberAttribute(player, attributeName, 0)
+	local newExpiry = math.min(math.max(currentExpiry, now) + duration, now + maximumDuration)
+	if newExpiry <= currentExpiry then return false end
+	setPlayerAndShipAttribute(player, attributeName, newExpiry)
+	return true
+end
+
+local function applyPickup(player: Player, pickupType: PickupType): boolean
+	if pickupType == "Shield" then
+		local shield = getNumberAttribute(player, "Shield", 0)
+		local nextShield = math.min(PickupConfig.MaxShield, shield + PickupConfig.ShieldGrant)
+		if nextShield <= shield then return false end
+		setPlayerAndShipAttribute(player, "Shield", nextShield)
+		return true
+	elseif pickupType == "Energy" then
+		local energy = getNumberAttribute(player, "Energy", 0)
+		local nextEnergy = math.min(PickupConfig.MaxEnergy, energy + PickupConfig.EnergyGrant)
+		if nextEnergy <= energy then return false end
+		setPlayerAndShipAttribute(player, "Energy", nextEnergy)
+		return true
+	elseif pickupType == "LaserUpgrade" then
+		return extendTimedEffect(player, "LaserUpgradeExpiresAt", PickupConfig.LaserDuration, PickupConfig.LaserMaxDuration)
+	elseif pickupType == "MissilePack" then
+		local ammo = getNumberAttribute(player, "MissileAmmo", 0)
+		local nextAmmo = math.min(PickupConfig.MaxMissileAmmo, ammo + PickupConfig.MissileGrant)
+		if nextAmmo <= ammo then return false end
+		setPlayerAndShipAttribute(player, "MissileAmmo", nextAmmo)
+		return true
+	else
+		return extendTimedEffect(player, "RapidFireExpiresAt", PickupConfig.RapidFireDuration, PickupConfig.RapidFireMaxDuration)
+	end
+end
+
+local function createVisual(spawnPoint: SpawnPoint): Part
+	local definition = (PickupConfig.Types :: {[string]: PickupDefinition})[spawnPoint.pickupType]
+	local marker = spawnPoint.marker
+	local part = Instance.new("Part")
+	part.Name = "Pickup_" .. spawnPoint.pickupType .. "_" .. spawnPoint.index
+	part.Shape = Enum.PartType.Ball
+	part.Size = Vector3.one * PickupConfig.VisualDiameter
+	part.CFrame = CFrame.new(marker.Position + Vector3.yAxis * PickupConfig.VisualHeight)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = definition.Color
+	part:SetAttribute("PickupIndex", spawnPoint.index)
+	part:SetAttribute("PickupType", spawnPoint.pickupType)
+
+	local light = Instance.new("PointLight")
+	light.Color = definition.Color
+	light.Brightness = 1.1
+	light.Range = 15
+	light.Parent = part
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "PickupLabel"
+	billboard.Adornee = part
+	billboard.Size = UDim2.fromOffset(150, 28)
+	billboard.StudsOffsetWorldSpace = Vector3.new(0, 3.2, 0)
+	billboard.MaxDistance = 100
+	billboard.Parent = part
+	local label = Instance.new("TextLabel")
+	label.Name = "Name"
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = definition.DisplayName
+	label.TextColor3 = definition.Color
+	label.TextStrokeTransparency = 0.15
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 14
+	label.Parent = billboard
+
+	CollectionService:AddTag(part, PickupConfig.ActiveTag)
+	part.Parent = pickupFolder
+	return part
+end
+
+local function spawnPickup(spawnPoint: SpawnPoint)
+	if activeByIndex[spawnPoint.index] or not spawnPoint.marker:IsDescendantOf(Workspace)
+		or not CollectionService:HasTag(spawnPoint.marker, PickupConfig.SpawnTag) then return end
+	local part = createVisual(spawnPoint)
+	activeByIndex[spawnPoint.index] = {spawnPoint = spawnPoint, part = part}
+end
+
+local function loadSpawnPoints()
+	local arena = Workspace:FindFirstChild("Arena")
+	local pvpArena = arena and arena:FindFirstChild("PvPArena")
+	local markers = pvpArena and pvpArena:FindFirstChild("Markers")
+	assert(markers, "Workspace.Arena.PvPArena.Markers is missing")
+
+	local taggedMarkers: {Instance} = {}
+	for _, instance in CollectionService:GetTagged(PickupConfig.SpawnTag) do
+		if instance:IsDescendantOf(markers) then table.insert(taggedMarkers, instance) end
+	end
+	if #taggedMarkers == 0 then
+		-- Keep a previously saved M4 place playable when its Edit DataModel predates M5.
+		-- The resulting markers still use the same CollectionService contract as authored points.
+		local spawnCenter = markers:FindFirstChild("Spawn_Central")
+		assert(spawnCenter and spawnCenter:IsA("BasePart"), "Arena's central FlightSpawn marker is missing")
+		local cellSize = pvpArena:GetAttribute("CellSize")
+		assert(typeof(cellSize) == "number" and cellSize > 0, "Arena CellSize is missing")
+		local runtimeMarkers = markers:FindFirstChild("PickupSpawnsRuntime")
+		if not runtimeMarkers then
+			runtimeMarkers = Instance.new("Folder")
+			runtimeMarkers.Name = "PickupSpawnsRuntime"
+			runtimeMarkers.Parent = markers
+		end
+		assert(runtimeMarkers:IsA("Folder"), "PickupSpawnsRuntime must be a Folder")
+		for _, definition in PickupConfig.SpawnPoints do
+			local marker = Instance.new("Part")
+			marker.Name = definition.Name
+			marker.Anchored = true
+			marker.Size = Vector3.one
+			marker.Transparency = 1
+			marker.CanCollide = false
+			marker.CanTouch = false
+			marker.CanQuery = false
+			marker.Position = spawnCenter.Position + definition.CellOffset * cellSize
+			marker:SetAttribute("PickupType", definition.PickupType)
+			marker:SetAttribute("PickupIndex", definition.PickupIndex)
+			marker:SetAttribute("ArenaRole", "PickupSpawn")
+			CollectionService:AddTag(marker, PickupConfig.SpawnTag)
+			marker.Parent = runtimeMarkers
+		end
+	end
+
+	local kindsFound: {[string]: boolean} = {}
+	for _, instance in CollectionService:GetTagged(PickupConfig.SpawnTag) do
+		if not instance:IsDescendantOf(markers) then continue end
+		assert(instance:IsA("BasePart"), "PickupSpawn tags must be on BaseParts")
+		local indexValue = instance:GetAttribute("PickupIndex")
+		local typeValue = instance:GetAttribute("PickupType")
+		assert(typeof(indexValue) == "number" and indexValue >= 1 and indexValue % 1 == 0,
+			"Pickup spawn markers need a positive integer PickupIndex")
+		assert(not spawnPoints[indexValue], "PickupIndex values must be unique")
+		assert(isPickupType(typeValue), "Pickup spawn marker has an unsupported PickupType")
+		local respawnSeconds = getNumberAttribute(instance, "RespawnSeconds", PickupConfig.RespawnSeconds)
+		assert(respawnSeconds >= PickupConfig.MinRespawnSeconds and respawnSeconds <= PickupConfig.MaxRespawnSeconds,
+			"Pickup marker RespawnSeconds is outside the configured range")
+		local spawnPoint: SpawnPoint = {
+			marker = instance,
+			index = indexValue,
+			pickupType = typeValue,
+			respawnSeconds = respawnSeconds,
+		}
+		spawnPoints[indexValue] = spawnPoint
+		kindsFound[typeValue] = true
+	end
+
+	for pickupType in PickupConfig.Types do
+		assert(kindsFound[pickupType], "Arena is missing a PickupSpawn marker for " .. pickupType)
+	end
+	assert(next(spawnPoints) ~= nil, "Arena has no tagged PickupSpawn markers")
+end
+
+local function getPickupFolder(): Folder
+	local runtime = Workspace:FindFirstChild("Runtime")
+	if runtime then
+		assert(runtime:IsA("Folder"), "Workspace.Runtime must be a Folder")
+	else
+		runtime = Instance.new("Folder")
+		runtime.Name = "Runtime"
+		runtime.Parent = Workspace
+	end
+	local existing = runtime:FindFirstChild("Pickups")
+	if existing then
+		assert(existing:IsA("Folder"), "Workspace.Runtime.Pickups must be a Folder")
+		return existing
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Pickups"
+	folder.Parent = runtime
+	return folder
+end
+
+local function onCollect(player: Player, indexValue: any)
+	if not MatchService.IsActive() then
+		recordRejected(player, "match-not-active")
+		return
+	end
+	local now = os.clock()
+	if now - (lastRequestAt[player] or -math.huge) < PickupConfig.RequestCooldown then
+		recordRejected(player, "rate-limited")
+		return
+	end
+	lastRequestAt[player] = now
+
+	if typeof(indexValue) ~= "number" or indexValue % 1 ~= 0 then
+		recordRejected(player, "invalid-index")
+		return
+	end
+	if player:GetAttribute("Alive") ~= true then
+		recordRejected(player, "not-alive")
+		return
+	end
+	local ship = ShipService.GetShip(player)
+	local root = if ship then ship.PrimaryPart else nil
+	if not ship or not root or not root:IsDescendantOf(Workspace) then
+		recordRejected(player, "missing-ship")
+		return
+	end
+	local active = activeByIndex[indexValue]
+	if not active or not active.part:IsDescendantOf(pickupFolder)
+		or not CollectionService:HasTag(active.part, PickupConfig.ActiveTag) then
+		recordRejected(player, "unavailable")
+		return
+	end
+	if (root.Position - active.part.Position).Magnitude > PickupConfig.CollectRadius then
+		recordRejected(player, "too-far")
+		return
+	end
+	if not applyPickup(player, active.spawnPoint.pickupType) then
+		recordRejected(player, "no-effect")
+		return
+	end
+
+	-- Remove server availability before yielding or acknowledging the request.
+	activeByIndex[indexValue] = nil
+	CollectionService:RemoveTag(active.part, PickupConfig.ActiveTag)
+	active.part:Destroy()
+	local definition = (PickupConfig.Types :: {[string]: PickupDefinition})[active.spawnPoint.pickupType]
+	pickupFeedback:FireClient(player, definition.Toast)
+	recordAccepted(player)
+
+	local respawnSeconds = math.clamp(
+		getNumberAttribute(active.spawnPoint.marker, "RespawnSeconds", active.spawnPoint.respawnSeconds),
+		PickupConfig.MinRespawnSeconds,
+		PickupConfig.MaxRespawnSeconds
+	)
+	task.delay(respawnSeconds, function()
+		if started and spawnPoints[indexValue] == active.spawnPoint and not activeByIndex[indexValue] then
+			spawnPickup(active.spawnPoint)
+		end
+	end)
+end
+
+function PickupService.AbsorbShieldDamage(player: Player, damage: number): number
+	local remainingDamage = math.max(0, damage)
+	local shield = getNumberAttribute(player, "Shield", 0)
+	local absorbed = math.min(shield, remainingDamage)
+	if absorbed > 0 then setPlayerAndShipAttribute(player, "Shield", shield - absorbed) end
+	return remainingDamage - absorbed
+end
+
+function PickupService.GetPrimaryDamage(player: Player): number
+	local expiresAt = getNumberAttribute(player, "LaserUpgradeExpiresAt", 0)
+	return if Workspace:GetServerTimeNow() < expiresAt
+		then CombatConfig.PrimaryDamage + PickupConfig.LaserDamageBonus
+		else CombatConfig.PrimaryDamage
+end
+
+function PickupService.GetPrimaryCooldown(player: Player): number
+	local expiresAt = getNumberAttribute(player, "RapidFireExpiresAt", 0)
+	return if Workspace:GetServerTimeNow() < expiresAt
+		then PickupConfig.RapidFireCooldown
+		else CombatConfig.PrimaryCooldown
+end
+
+function PickupService.Start()
+	assert(not started, "PickupService already started")
+	started = true
+	collectPickup = getOrCreateRemote("CollectPickup")
+	pickupFeedback = getOrCreateRemote("PickupFeedback")
+	pickupFolder = getPickupFolder()
+	loadSpawnPoints()
+
+	local ordered: {SpawnPoint} = {}
+	for _, spawnPoint in spawnPoints do table.insert(ordered, spawnPoint) end
+	table.sort(ordered, function(a: SpawnPoint, b: SpawnPoint): boolean
+		return a.index < b.index
+	end)
+	for _, spawnPoint in ordered do spawnPickup(spawnPoint) end
+
+	collectPickup.OnServerEvent:Connect(onCollect)
+	Players.PlayerRemoving:Connect(function(player)
+		lastRequestAt[player] = nil
+	end)
+	Players.PlayerAdded:Connect(function(player)
+		if RunService:IsStudio() then
+			player:SetAttribute("M5AcceptedPickups", 0)
+			player:SetAttribute("M5RejectedPickups", 0)
+			player:SetAttribute("M5LastPickupRejection", nil)
+		end
+	end)
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("M5AcceptedPickups", 0)
+		player:SetAttribute("M5RejectedPickups", 0)
+		player:SetAttribute("M5LastPickupRejection", nil)
+	end
+	print(("[Project Descent] M5 pickup service ready (%d spawn points)"):format(#ordered))
+end
+
+return PickupService
+]]></ProtectedString>
+					<string name="ScriptGuid">{6B2CC658-56E4-431C-A7B7-E9E025E545EA}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">PickupService</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a04</UniqueId>
+				</Properties>
+			</Item>
+		<Item class="ModuleScript" referent="RBXE83529F685264744B400EFDCA534022A">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
+local ShipService = require(script.Parent.ShipService)
+
+type Phase = "Waiting" | "Active" | "Results"
+
+local MatchService = {}
+local started = false
+local phase: Phase = "Waiting"
+local roundNumber = 0
+local phaseEndsAt = 0
+local winnerUserId = 0
+local winnerName = ""
+local winningKills = 0
+local stateReason = "NeedPlayers"
+local stateRevision = 0
+local transitionToken = 0
+local matchState: RemoteEvent
+local requestMatchState: RemoteFunction
+local killConnections: {[Player]: RBXScriptConnection} = {}
+local beginRound: () -> ()
+local refreshWaiting: () -> ()
+
+local function getOrCreateRemoteEvent(name: string): RemoteEvent
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local existing = remotes:FindFirstChild(name)
+	if existing then
+		assert(existing:IsA("RemoteEvent"), name .. " must be a RemoteEvent")
+		return existing
+	end
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local function getOrCreateRemoteFunction(name: string): RemoteFunction
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local existing = remotes:FindFirstChild(name)
+	if existing then
+		assert(existing:IsA("RemoteFunction"), name .. " must be a RemoteFunction")
+		return existing
+	end
+	local remote = Instance.new("RemoteFunction")
+	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local function playerCount(): number
+	return #Players:GetPlayers()
+end
+
+local function playerKills(player: Player): number
+	local kills = player:GetAttribute("Kills")
+	return if typeof(kills) == "number" and kills >= 0 then math.floor(kills) else 0
+end
+
+local function ensureStats(player: Player)
+	if player:GetAttribute("Score") == nil then player:SetAttribute("Score", 0) end
+	if player:GetAttribute("Kills") == nil then player:SetAttribute("Kills", 0) end
+	if player:GetAttribute("Deaths") == nil then player:SetAttribute("Deaths", 0) end
+end
+
+local function snapshot(): {[string]: any}
+	return {
+		revision = stateRevision,
+		phase = phase,
+		round = roundNumber,
+		phaseEndsAt = phaseEndsAt,
+		playerCount = playerCount(),
+		minimumPlayers = MatchConfig.MinimumPlayers,
+		maximumPlayers = MatchConfig.MaximumPlayers,
+		scoreLimit = MatchConfig.ScoreLimit,
+		winnerUserId = winnerUserId,
+		winnerName = winnerName,
+		winningKills = winningKills,
+		reason = stateReason,
+	}
+end
+
+local function publish()
+	stateRevision += 1
+	Workspace:SetAttribute("MatchPhase", phase)
+	Workspace:SetAttribute("MatchPhaseEndsAt", phaseEndsAt)
+	Workspace:SetAttribute("MatchRound", roundNumber)
+	Workspace:SetAttribute("MatchWinnerUserId", winnerUserId)
+	Workspace:SetAttribute("MatchEndReason", stateReason)
+	matchState:FireAllClients(snapshot())
+end
+
+local function canStartRound(): (boolean, string)
+	local count = playerCount()
+	if count < MatchConfig.MinimumPlayers then return false, "NeedPlayers" end
+	if count > MatchConfig.MaximumPlayers then return false, "TooManyPlayers" end
+	return true, "Starting"
+end
+
+local function finishRound(reason: string, winner: Player?, tieKills: number?)
+	if phase ~= "Active" then return end
+	phase = "Results"
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.ResultsDurationSeconds
+	winnerUserId = if winner then winner.UserId else 0
+	winnerName = if winner then winner.Name else ""
+	winningKills = if winner then playerKills(winner) else tieKills or 0
+	stateReason = reason
+	transitionToken += 1
+	local token = transitionToken
+	publish()
+
+	task.delay(MatchConfig.ResultsDurationSeconds, function()
+		if not started or transitionToken ~= token or phase ~= "Results" then return end
+		phase = "Waiting"
+		phaseEndsAt = 0
+		winnerUserId = 0
+		winnerName = ""
+		winningKills = 0
+		stateReason = "NeedPlayers"
+		refreshWaiting()
+	end)
+end
+
+local function resolveTimeout()
+	if phase ~= "Active" then return end
+	local count = playerCount()
+	if count < MatchConfig.MinimumPlayers or count > MatchConfig.MaximumPlayers then
+		finishRound("NoContest", nil)
+		return
+	end
+
+	local highestKills = -1
+	local leader: Player? = nil
+	local tied = false
+	for _, player in Players:GetPlayers() do
+		local kills = playerKills(player)
+		if kills > highestKills then
+			highestKills = kills
+			leader = player
+			tied = false
+		elseif kills == highestKills then
+			tied = true
+		end
+	end
+
+	if tied or not leader then
+		finishRound("TimeDraw", nil, highestKills)
+	else
+		finishRound("Time", leader)
+	end
+end
+
+beginRound = function()
+	local ready = canStartRound()
+	if phase ~= "Waiting" or not ready then return end
+
+	transitionToken += 1
+	local token = transitionToken
+	for _, player in Players:GetPlayers() do
+		ensureStats(player)
+		player:SetAttribute("Score", 0)
+		player:SetAttribute("Kills", 0)
+		player:SetAttribute("Deaths", 0)
+		-- A new round starts from a clean ship and pickup loadout.
+		ShipService.Spawn(player)
+	end
+
+	roundNumber += 1
+	phase = "Active"
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.RoundDurationSeconds
+	winnerUserId = 0
+	winnerName = ""
+	winningKills = 0
+	stateReason = "Active"
+	publish()
+	task.delay(MatchConfig.RoundDurationSeconds, function()
+		if started and transitionToken == token and phase == "Active" then resolveTimeout() end
+	end)
+end
+
+refreshWaiting = function()
+	if phase ~= "Waiting" then return end
+	local ready, reason = canStartRound()
+	if not ready then
+		transitionToken += 1
+		phaseEndsAt = 0
+		stateReason = reason
+		publish()
+		return
+	end
+	if stateReason == "Starting" and phaseEndsAt > Workspace:GetServerTimeNow() then
+		publish()
+		return
+	end
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.ReadyCountdownSeconds
+	stateReason = "Starting"
+	transitionToken += 1
+	local token = transitionToken
+	publish()
+	task.delay(MatchConfig.ReadyCountdownSeconds, function()
+		if not started or transitionToken ~= token or phase ~= "Waiting" then return end
+		local stillReady = canStartRound()
+		if stillReady then
+			beginRound()
+		else
+			refreshWaiting()
+		end
+	end)
+end
+
+local function onKillsChanged(player: Player)
+	if phase == "Active" and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
+		finishRound("Target", player)
+	end
+end
+
+local function watchPlayer(player: Player)
+	ensureStats(player)
+	local previous = killConnections[player]
+	if previous then previous:Disconnect() end
+	killConnections[player] = player:GetAttributeChangedSignal("Kills"):Connect(function()
+		onKillsChanged(player)
+	end)
+end
+
+local function onPlayerAdded(player: Player)
+	watchPlayer(player)
+	if phase == "Waiting" then
+		refreshWaiting()
+	elseif phase == "Active" then
+		local count = playerCount()
+		if count > MatchConfig.MaximumPlayers then
+			finishRound("NoContest", nil)
+		else
+			publish()
+		end
+	else
+		publish()
+	end
+end
+
+local function onPlayerRemoving(player: Player)
+	local connection = killConnections[player]
+	if connection then connection:Disconnect() end
+	killConnections[player] = nil
+	task.defer(function()
+		if not started then return end
+		if phase == "Active" then
+			local count = playerCount()
+			if count < MatchConfig.MinimumPlayers or count > MatchConfig.MaximumPlayers then
+				finishRound("NoContest", nil)
+			else
+				publish()
+			end
+		elseif phase == "Waiting" then
+			refreshWaiting()
+		else
+			publish()
+		end
+	end)
+end
+
+function MatchService.IsActive(): boolean
+	return phase == "Active"
+end
+
+function MatchService.Start()
+	assert(not started, "MatchService already started")
+	started = true
+	matchState = getOrCreateRemoteEvent("MatchState")
+	requestMatchState = getOrCreateRemoteFunction("GetMatchState")
+	requestMatchState.OnServerInvoke = function(_player: Player)
+		return snapshot()
+	end
+	phase = "Waiting"
+	phaseEndsAt = 0
+	Workspace:SetAttribute("MatchPhase", phase)
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	Players.PlayerRemoving:Connect(onPlayerRemoving)
+	for _, player in Players:GetPlayers() do watchPlayer(player) end
+	refreshWaiting()
+	print("[Project Descent] M6 match service ready")
+end
+
+return MatchService
+]]></ProtectedString>
+					<string name="ScriptGuid">{E83529F6-8526-4744-B400-EFDCA534022A}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">MatchService</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">e83529f685264744b400efdca534022a</UniqueId>
+				</Properties>
+			</Item></Item>
 		<Item class="Script" referent="RBXC0D2348AD4184072BA3472C5981677BB">
 			<Properties>
 				<ProtectedString name="Source"><![CDATA[--!strict
@@ -136194,6 +137861,8 @@ if ProjectConfig.GameplayEnabled then
 	require(script.Parent.Services.ScoreService).Start()
 	require(script.Parent.Services.FlightService).Start()
 	require(script.Parent.Services.ShipService).Start()
+	require(script.Parent.Services.MatchService).Start()
+	require(script.Parent.Services.PickupService).Start()
 	require(script.Parent.Services.CombatService).Start()
 end
 print(("[Project Descent] %s server ready"):format(ProjectConfig.Milestone))
@@ -136646,6 +138315,7 @@ AAAAAAAJAAAA3eTlEAYAAAAAAAAKAAAA6/3/MAUAAAAAAAALAAAAlHxfkAMAAAAAAAAMAAAA
 eXBiQAUAAAAAAAANAAAAS0pKFAMAAAAAAAAOAAAAjIJoUAUAAAAAAAAPAAAA/xhDJAMAAAAA
 AAAQAAAAUFRUYAUAAAAAAAARAAAAhoZ2cAMAAAAAAAASAAAAzNLfAAYAAAAAAAATAAAAaoZA
 BAUAAAAAAAAUAAAA///+cAUAAAAAAAAVAAAA//PANAMAAAAAAAAWAAAAj5CHRAMAAAAAAAA=</SharedString>
+		<SharedString md5="mnzKaQHu239fg3CPB+oChg==">UGlja3VwU3Bhd24=</SharedString>
 		<SharedString md5="yuZpQdnvvUBOTYh1jqZ2cA=="></SharedString>
 	</SharedStrings>
 </roblox>

@@ -111,7 +111,7 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** each pickup can be collected once per availability window, applies only its intended effect, and cannot be duplicated by repeated or remote client requests.
 
-**Implementation status:** M5 runtime acceptance passed in one-client local Studio on 2026-10-12. All five effects, server-side distance/rate checks, one-time availability, timed respawn, HUD state, and clean Output were verified. The active Edit DataModel has the five tagged markers; place save/reopen remains pending because Windows desktop control could not initialize. See [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md). The M3 four/eight-client checks remain deferred and were not run.
+**Implementation status:** M5 runtime acceptance passed in one-client local Studio on 2026-10-12. All five effects, server-side distance/rate checks, one-time availability, timed respawn, HUD state, and clean game Output were verified. A byte-for-byte M5 place snapshot is preserved at `../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx`; its reopen check was not completed before work moved to M6. The current `ProjectDescent.rbxlx` contains the M6 update and retains the five tagged pickup markers. See [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md) and [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md). The M3 four/eight-client checks remain deferred and were not run.
 
 ## M6 — Anarchy match loop
 
@@ -125,6 +125,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 - Deterministic tie behavior and handling for disconnects or too few players.
 
 **Exit gate:** a full local multiplayer round can start, score, end by target or timer, present a result, and restart without stale state.
+
+**Implementation status:** M6 runtime acceptance passed locally with exactly two test clients. The score-target branch ended at 20 server-recorded kills, presented the winner, restarted, and reset round stats. A separate shortened local timer run ended in a deterministic draw and restarted; the production timer is restored to 420 seconds. The saved place contains the current M6 source and passed XML/source consistency checks, with the M5 file retained as a byte-for-byte backup. Reopening the saved M6 place in Studio is still pending. The owner-deferred four/eight-client scale checks remain open and were not run. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
 
 ## M7 — Readability and closed test
 

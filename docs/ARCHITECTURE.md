@@ -73,7 +73,7 @@ Roblox Script Sync supports syncing a folder or an individual script. Folder roo
 
 ## Startup
 
-M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and FlightService before ShipService and CombatService on the server. FlightService owns the ship assemblies and simulates validated input on the server. The client FlightController samples controls and sends sequenced input snapshots; it does not write force, angular velocity, or assembly position. CameraController follows replicated physics. HUDController displays server-published score, kills and deaths. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
+M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and FlightService before ShipService and CombatService on the server; M6 starts MatchService after those dependencies. FlightService owns the ship assemblies and simulates validated input on the server. The client FlightController samples controls and sends sequenced input snapshots; it does not write force, angular velocity, or assembly position. CameraController follows replicated physics. HUDController displays server-published score, kills and deaths, while MatchHUDController displays the server's round snapshot. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
 
 ## Implemented M1 slice
 
@@ -112,6 +112,13 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 - `PickupService` loads the CollectionService-tagged `PickupSpawn` markers, creates original neon pickup visuals, and handles `CollectPickup` intents. If an older saved M4 place has no pickup tags, it creates defaults from shared cell-offset configuration around the central player-spawn marker and tags those parts through the same contract. It validates the player, current live ship, active marker index, server-observed distance, request rate, and whether the effect changes state before consuming the pickup.
 - Shield adds up to 50 points (capped at 100) and absorbs laser damage before hull health. Energy adds 25 (capped at 100). Missile Pack adds three reserve missiles (capped at 12); missile firing remains future work. Laser Upgrade adds 15 primary damage for 20 seconds; Rapid Fire changes the server cooldown to 0.2 seconds for 15 seconds. Recollecting either timed upgrade extends its duration up to twice the base duration. Both timers reset on ship respawn.
 - Pickup visuals replicate under `Workspace.Runtime.Pickups`, disappear server-side once collected, and respawn after 25 seconds by default. The client scans nearby active visuals and sends only the marker index; server distance/rate/state checks remain authoritative. Player attributes supply the HUD's resource and timer display.
+
+## M6 Anarchy match loop
+
+- `MatchConfig` sets the 2–8 player bounds, five-second ready countdown, 420-second round, 20-kill target, and eight-second results interval.
+- `MatchService` publishes canonical `Waiting`, `Active`, and `Results` snapshots. It owns winner selection, deterministic timeout draws, no-contest handling, player-stat resets, and automatic restart. The client can request a snapshot but cannot submit match outcomes.
+- `CombatService` and `PickupService` only accept gameplay intents while a round is Active. `ShipService` refuses the manual reset request during an active round; the server still handles death respawn.
+- `MatchHUDController` renders the phase, countdown, kill target, player count, winner/draw, and restart time. It disables the manual reset control while a round is live.
 
 ## Authority boundaries
 

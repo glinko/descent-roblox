@@ -109,9 +109,21 @@ M4 acceptance passed in local Studio. The one-client run covered both directions
 - [x] Verify HUD resource values, a single active timer, combined timers, and pickup confirmation.
 - [x] Remove the five authored tags temporarily in Edit and launch Play; verify the M4 compatibility fallback generates five tagged markers and active visuals. Stop Play and restore all five authored tags.
 - [x] Inspect final Play Output; only expected M5 ready messages were present. Stop Play and leave Studio in Edit.
-- [ ] Save the active M5 DataModel into ProjectDescent.rbxlx and reopen it. This remains pending because the Windows Computer Use helper failed before opening a window, and the Studio client keyboard route did not save the place.
+- [ ] Reopen the saved M5 baseline in Studio. The exact pre-M6 M5 place is now retained at `../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx`, but that baseline was not reopened before M6 work began. The current M6 place has been saved and XML-validated; its Studio reopen check is also pending.
 
-M5 gameplay acceptance passed in local Studio on 2026-10-12. The active Edit DataModel contains five tagged pickup markers and the temporary test respawn override has been removed. The saved place file has not yet been updated or reopened, so persistence is not claimed. The four/eight-client scale runs remain deferred from M3 and were not run. Detailed values and the save limitation are recorded in [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md).
+M5 gameplay acceptance passed in local Studio on 2026-10-12. The five tagged markers remain in the saved M6 place, and the pre-M6 snapshot preserves the prior M5 state. The M5 gameplay evidence is in [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md).
+
+## M6 Anarchy acceptance
+
+- [x] Exactly two local test clients passed the Waiting-to-Active transition.
+- [x] Server score-target test reached 20 kills, published the correct winner/Target result, and restarted into round 2 with score, kills, and deaths reset.
+- [x] A separate shortened local timer test with two tied players produced a TimeDraw result and restarted; production round duration was restored to 420 seconds in both source and the active Studio DataModel before saving.
+- [x] One-client M6 startup smoke showed the match HUD and expected server/client readiness messages.
+- [x] Remove the temporary Studio-only acceptance probe; verify it is absent from the active DataModel and saved place.
+- [x] Save M6 scripts/config/HUD into `ProjectDescent.rbxlx`; verify well-formed XML, preservation of all 1,361 prior instances/referents, three new ModuleScripts, and exact source match for all ten changed/new Luau scripts. Preserve the prior M5 file byte-for-byte.
+- [ ] Reopen the saved M6 place in Studio and verify the M6 DataModel loads. Windows desktop control could not initialize in this session, so this remains pending.
+
+The target test used a temporary server-side Studio probe to call the same `ScoreService.RecordElimination` method used by authoritative combat, then verified MatchService's target transition and restart. It did not simulate twenty player-fired laser hits. Timeout testing used a temporary 12-second round config to avoid a seven-minute wait; the production 420-second value was restored. The two-client runtime gate passed. Four/eight-client scale checks remain deferred from M3. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
 
 ## Evidence log
 
@@ -122,3 +134,5 @@ M5 gameplay acceptance passed in local Studio on 2026-10-12. The active Edit Dat
 | M2 | working tree before commit | Two-client laser damage, cooldown/malformed rejection, wall blocking, death, shield and respawn | Passed in local Server & Clients; server Output clean; built-in offline-client warning recorded | evidence/M2_ACCEPTANCE_20261012.md; m2-combat-sandbox-20261012.png |
 | M3 | saved project place and uncommitted source tree | Two-client authoritative movement/combat, replicated score/respawn, disconnect cleanup; four-client scale attempt | Two-client gate passed. Four-client startup hit the 8 GB machine's memory limit; eight-client run pending. Place save complete; commit and scale checks remain open. | evidence/M3_ACCEPTANCE_20261012.md |
 | M4 | saved and reopened `ProjectDescent.rbxlx` | Generate arena; fly all loops, shafts, and diagonal in both directions; check protection, collisions, visuals, and two-client spawn assignment | Passed locally: 925 cells, 845 walls, 8 indexed spawns; route, collision, 2-second shield, save/reopen, and Output checks passed. Four/eight-client tests remain deferred. | evidence/M4_BUILD_20261012.md; evidence/m4-arena-overview-20261012.jpg |
+| M5 | saved M5 snapshot; current place advanced to M6 | Five pickup types, invalid distance, one-time collection, effects, respawn, reset, and fallback markers | One-client gameplay gate passed; M5 saved-place reopen remains pending. Four/eight-client tests remain deferred. | evidence/M5_PICKUPS_20261012.md; ../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx |
+| M6 | saved `ProjectDescent.rbxlx`; 2 clients | Target at 20 server-recorded kills; timeout tie; result presentation; stat reset and automatic restart | Runtime gate passed. XML/source consistency verified; Studio reopen remains pending. Four/eight-client tests remain deferred. | evidence/M6_ANARCHY_20261012.md |
