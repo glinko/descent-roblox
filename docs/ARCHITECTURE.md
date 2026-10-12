@@ -59,7 +59,7 @@ Workspace
 - Projectiles
 - Runtime
 
-Only M0 baseline objects and M1 flight objects should exist until later milestones are approved by their gates.
+Only objects for completed M0/M1 and the current M2 combat sandbox should exist until later milestones pass their gates.
 
 ## Source-to-DataModel mapping
 
@@ -73,7 +73,7 @@ Roblox Script Sync supports syncing a folder or an individual script. Folder roo
 
 ## Startup
 
-M0 bootstraps are preserved in Git tag m0-foundation. M1 starts ShipService on the server and InputController, FlightController, CameraController and HUDController on the client. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
+M0 bootstraps are preserved in Git tag m0-foundation. M2 starts ShipService and CombatService on the server and InputController, FlightController, CameraController, HUDController, WeaponController and CombatFXController on the client. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
 
 ## Implemented M1 slice
 
@@ -83,6 +83,14 @@ M0 bootstraps are preserved in Git tag m0-foundation. M1 starts ShipService on t
 - Workspace.Arena.FlightSandbox: a persistent original greybox, four room/shaft markers, two horizontal corridors and two vertical shafts forming a reversible loop. The original starter baseplate/spawn are retained outside the sandbox.
 - Ship Root and its attachments/constraints are generated at runtime. Visual geometry has no collision; CollisionHull is a frictionless ball. No Humanoid is created.
 - Studio-only acceptance LocalScripts are installed into the Client DataModel during Play and are not part of StarterPlayer or the saved place. The test override in InputController rejects non-Studio calls and exposes no network endpoint.
+
+## Implemented M2 slice
+
+- Shared.Config.CombatConfig holds hull health, laser damage/cooldown/range/aim limit, spawn shield, respawn delay, and multiplayer test spacing.
+- Server Services.CombatService accepts only normalized aim direction from FirePrimary, derives the muzzle from the server's current ship, validates alive/cooldown/aim, performs the raycast, and updates server-owned player health. A hit on world geometry blocks damage. Studio-only shot counters expose accepted/rejected requests for gate evidence.
+- ShipService owns `Health`, `MaxHealth`, `Alive`, and `SpawnProtected`; a short ForceField bubble and HUD status show spawn protection. It destroys an eliminated ship and schedules its respawn. Reset requests cannot override a death timer.
+- WeaponController sends camera aim intent on left click. CombatFXController draws local impact and explosion effects; the server's short tracer replicates to clients. The HUD reads replicated health attributes.
+- No score, kill attribution, pickups, match loop, or server-authoritative ship movement is part of M2.
 
 ## Authority boundaries
 

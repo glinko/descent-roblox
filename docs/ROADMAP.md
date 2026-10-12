@@ -65,6 +65,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** two test players can fire, hit, take server-applied damage, die, and respawn; malformed or out-of-cooldown fire intents are rejected.
 
+**M2 acceptance:** passed in local Roblox Studio Server & Clients on 2026-10-12. See [evidence/M2_ACCEPTANCE_20261012.md](evidence/M2_ACCEPTANCE_20261012.md). M3 remains the next milestone; client-owned flight physics have not yet been made server-authoritative.
+
 ## M3 — Multiplayer foundation
 
 **Goal:** make ships and their state behave correctly for 2–8 players.

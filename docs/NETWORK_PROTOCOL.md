@@ -1,10 +1,14 @@
 # Network protocol
 
-The combat/input messages below remain a contract for later milestones. M1 implements only the sandbox reset request described here.
+M1 flight input stays local to the owned physical assembly. M2 adds one reliable client intent and one server-only cosmetic event.
 
-## Implemented M1 message
+## Implemented messages
 
-`ReplicatedStorage.Remotes.SandboxRespawn` is a RemoteEvent from client to server with no payload. The server derives the requesting player from OnServerEvent, rate limits replacement to once per 1.5 seconds, removes only that player's generated runtime ship and spawns a new one at the tagged FlightSpawn marker. Client-provided positions, target players and ship instances are not used. R, the HUD reset button and Roblox's reset menu share this request.
+`ReplicatedStorage.Remotes.SandboxRespawn` is a RemoteEvent from client to server with no payload. The server derives the requesting player from OnServerEvent, rate limits replacement to once per 1.5 seconds, removes only that player's generated runtime ship and uses a server-allocated spawn slot anchored to the tagged FlightSpawn marker. Client-provided positions, target players and ship instances are not used. R, the HUD reset button and Roblox's reset menu share this request.
+
+`ReplicatedStorage.Remotes.FirePrimary` is a reliable RemoteEvent from client to server with one `Vector3` argument: the normalized camera look direction. The client does not send an origin, target, hit result, damage, or player id. The server rate limits to one shot per 0.35 seconds; requires an alive player and current server-observed ship; rejects nonfinite or non-unit directions and directions more than 65 degrees from the ship's forward axis; reads `PrimaryMuzzle.WorldPosition` from the ship; raycasts 500 studs while excluding only that ship; and applies 35 damage only to another live player's current ship. Raycast hits on map geometry stop the shot. A 2-second spawn shield prevents damage, and a lethal hit removes the ship and schedules a server respawn after 3 seconds. R/manual reset continues to replace a live player's ship but cannot bypass a death respawn timer.
+
+Player attributes `Health`, `MaxHealth`, and `Alive` are replicated server state used by the HUD. `ReplicatedStorage.Remotes.CombatFX` is server-to-client cosmetic-only: it sends impact/explosion positions and cannot change gameplay. The short neon tracer is created on the server. In Studio, server-set `M2AcceptedShots`, `M2RejectedShots`, and `M2LastShotRejection` attributes provide acceptance-test diagnostics; they are not set in published servers.
 
 Flight input stays local to the owned physical assembly in M1. There is no claim of competitive movement validation. Network ownership and prediction remain part of M3.
 
@@ -15,21 +19,21 @@ Client to server messages express input or intent. The client never reports auth
 | Message | Direction | Planned transport | Server responsibility |
 |---|---|---|---|
 | ShipInput | Client → Server | UnreliableRemoteEvent after M3 design review | Validate shape, range, rate, player/ship state; use as input only |
-| FirePrimary | Client → Server | RemoteEvent | Check alive state, cooldown, origin, aim, and perform authoritative raycast |
+| FirePrimary | Client → Server | RemoteEvent | Implemented in M2: check alive state, cooldown, aim; derive muzzle; authoritative raycast and damage |
 | CollectPickup intent, if needed | Client → Server | RemoteEvent | Recheck pickup existence, distance, availability, and effect |
 | MatchState | Server → Client | RemoteEvent | Send canonical state and timer |
 | PlayerKilled / ScoreUpdated | Server → Client | RemoteEvent | Publish server-decided results |
-| FX | Server → Client | RemoteEvent or local cosmetic prediction | Cosmetic only; never changes gameplay |
+| CombatFX | Server → All Clients | RemoteEvent | Implemented in M2: impact/explosion presentation only; never changes gameplay |
 
-Exact payload types and rate limits must be specified before M2/M3 implementation.
+ShipInput and pickup/match messages remain unimplemented. Specify their payload types and rate limits before M3/M5/M6 implementation.
 
 ## Validation rules
 
 - Reject malformed, NaN, infinite, out-of-range, and stale inputs.
 - Apply server-side per-player rate limits.
 - Derive player identity from the remote sender, never from a client-supplied user id.
-- Resolve muzzle and origin from the authoritative ship; reject impossible origins.
-- Check cooldown/ammunition server-side.
+- Derive muzzle and origin from the player's current server-observed ship; clients do not supply an origin. Flight movement authority remains an M3 concern.
+- Check cooldown server-side.
 - Perform server raycast and apply damage on the server.
 - Revalidate pickup distance and availability on the server.
 - Ignore or log invalid requests without changing gameplay state.

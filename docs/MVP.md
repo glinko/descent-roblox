@@ -54,9 +54,23 @@ M0 final acceptance is recorded in [evidence/M0_ACCEPTANCE_20261011.md](evidence
 - [x] Studio Output contains no unexplained runtime error or warning.
 - [x] Capture and document one representative viewport and tuned flight values.
 
+## M2 Combat Sandbox acceptance
+
+- [x] Two test players have distinct firing lanes and can hit each other's ships through the server raycast.
+- [x] Server-applied damage updates both the player's health attribute and HUD.
+- [x] A lethal hit destroys the target ship, shows the cosmetic explosion, and respawns after the configured delay.
+- [x] Spawn protection blocks damage for the configured interval.
+- [x] Malformed and out-of-cooldown fire intents are rejected without changing health.
+- [x] Wall geometry blocks the laser; self-hits and stale/non-player targets do not apply damage.
+- [x] Inspect server and client Output; resolve runtime errors and document any remaining warning.
+- [x] Capture the combat HUD and record the verified scenario in a dated evidence file.
+
+M2 acceptance is recorded in [evidence/M2_ACCEPTANCE_20261012.md](evidence/M2_ACCEPTANCE_20261012.md), with damage HUD and spawn-shield captures at [evidence/m2-combat-sandbox-20261012.png](evidence/m2-combat-sandbox-20261012.png) and [evidence/m2-spawn-shield-20261012.png](evidence/m2-spawn-shield-20261012.png).
+
 ## Evidence log
 
 | Milestone | Place/source revision | Scenario | Output and result | Evidence |
 |---|---|---|---|---|
 | M0 | m0-foundation | Save/reopen, bidirectional sync, blank start/stop | Passed; two readiness messages, no warnings/errors | evidence/M0_ACCEPTANCE_20261011.md; viewport image |
 | M1 | m1-flight-sandbox | Axes, full turns, reversible route, collision recovery, devices and reset | Passed in local Studio; clean final Output | evidence/M1_ACCEPTANCE_20261012.md; M1_RESULTS_20261012.json; viewport |
+| M2 | working tree before commit | Two-client laser damage, cooldown/malformed rejection, wall blocking, death, shield and respawn | Passed in local Server & Clients; server Output clean; built-in offline-client warning recorded | evidence/M2_ACCEPTANCE_20261012.md; m2-combat-sandbox-20261012.png |

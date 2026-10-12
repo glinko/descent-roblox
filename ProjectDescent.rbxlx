@@ -40289,11 +40289,26 @@ function HUDController.Start(respawn: () -> ())
 	local crosshair = label(gui, "Crosshair", UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(30, 30), "+")
 	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
 	crosshair.TextSize = 26
-	local title = label(gui, "Title", UDim2.fromOffset(22, 44), UDim2.fromOffset(400, 30), "PROJECT DESCENT  /  FLIGHT SANDBOX")
+	local title = label(gui, "Title", UDim2.fromOffset(22, 44), UDim2.fromOffset(400, 30), "PROJECT DESCENT  /  COMBAT SANDBOX")
 	title.TextXAlignment = Enum.TextXAlignment.Left
+	local healthText = label(gui, "Health", UDim2.fromOffset(22, 78), UDim2.fromOffset(210, 24), "HULL  100 / 100")
+	healthText.TextXAlignment = Enum.TextXAlignment.Left
+	local healthBack = Instance.new("Frame")
+	healthBack.Name = "HealthBarBack"
+	healthBack.Position = UDim2.fromOffset(22, 104)
+	healthBack.Size = UDim2.fromOffset(210, 8)
+	healthBack.BackgroundColor3 = Color3.fromRGB(32, 43, 56)
+	healthBack.BorderSizePixel = 0
+	healthBack.Parent = gui
+	local healthFill = Instance.new("Frame")
+	healthFill.Name = "HealthBarFill"
+	healthFill.Size = UDim2.fromScale(1, 1)
+	healthFill.BackgroundColor3 = Color3.fromRGB(88, 220, 180)
+	healthFill.BorderSizePixel = 0
+	healthFill.Parent = healthBack
 	local status = label(gui, "Status", UDim2.new(0, 22, 1, -88), UDim2.new(1, -44, 0, 25), "Waiting for ship...")
 	status.TextXAlignment = Enum.TextXAlignment.Left
-	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  Q / E roll  |  R reset  |  F cursor")
+	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset  |  F cursor")
 	controls.TextSize = 13
 	controls.TextXAlignment = Enum.TextXAlignment.Left
 	controls.TextWrapped = true
@@ -40311,8 +40326,22 @@ function HUDController.Start(respawn: () -> ())
 	RunService.RenderStepped:Connect(function()
 		local ship = Flight.GetShip()
 		local root = if ship and ship.Parent then ship.PrimaryPart else nil
+		local player = Players.LocalPlayer
+		local health = player:GetAttribute("Health")
+		local maxHealth = player:GetAttribute("MaxHealth")
+		if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
+			local ratio = math.clamp(health / maxHealth, 0, 1)
+			local protected = player:GetAttribute("SpawnProtected") == true
+			healthText.Text = if ratio <= 0 then "HULL  DESTROYED"
+				else ("HULL  %d / %d%s"):format(math.ceil(health), maxHealth, if protected then "  /  SPAWN SHIELD" else "")
+			healthText.TextColor3 = if protected then Color3.fromRGB(112, 230, 255) else Color3.fromRGB(218, 239, 250)
+			healthFill.Size = UDim2.fromScale(ratio, 1)
+			healthFill.BackgroundColor3 = if ratio > 0.45 then Color3.fromRGB(88, 220, 180) else Color3.fromRGB(255, 164, 78)
+		end
 		if root then
 			status.Text = ("SPEED  %02d studs/s   |   %s"):format(math.floor(root.AssemblyLinearVelocity.Magnitude + 0.5), if Input.IsCaptured() then "FLIGHT ACTIVE" else "CURSOR FREE — F TO FLY")
+		elseif player:GetAttribute("Alive") == false then
+			status.Text = "DESTROYED  |  respawning in 3 seconds"
 		end
 	end)
 end
@@ -40329,6 +40358,114 @@ return HUDController
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00001386</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBXD305D05B332E4E73A743ED4F3E023C58">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+local UserInputService = game:GetService("UserInputService")
+local Input = require(script.Parent.InputController)
+
+local WeaponController = {}
+local started = false
+
+function WeaponController.Start(firePrimary: RemoteEvent)
+	assert(not started, "WeaponController already started")
+	started = true
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or input.UserInputType ~= Enum.UserInputType.MouseButton1 or not Input.IsCaptured() then return end
+		local camera = workspace.CurrentCamera
+		if not camera then return end
+		firePrimary:FireServer(camera.CFrame.LookVector)
+	end)
+end
+
+return WeaponController
+]]></ProtectedString>
+						<string name="ScriptGuid">{8BF9F1B5-BC53-476D-98BD-85C6EC2D25CA}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">WeaponController</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00002646</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX3ADC87231A694AB282AD551A81B3BAD6">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+local Debris = game:GetService("Debris")
+local TweenService = game:GetService("TweenService")
+
+local CombatFXController = {}
+local started = false
+
+local function makeEffectPart(name: string, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
+	part.Parent = workspace.Projectiles
+	return part
+end
+
+function CombatFXController.Start(combatFX: RemoteEvent)
+	assert(not started, "CombatFXController already started")
+	started = true
+	combatFX.OnClientEvent:Connect(function(kind: string, first: Vector3, second: Vector3?)
+		if kind == "Laser" and second then
+			local delta = second - first
+			local length = delta.Magnitude
+			if length < 0.05 then return end
+			local tracer = makeEffectPart("LaserTracer", Color3.fromRGB(80, 225, 255))
+			tracer.Size = Vector3.new(0.09, 0.09, length)
+			tracer.CFrame = CFrame.lookAt(first, second) * CFrame.new(0, 0, -length / 2)
+			Debris:AddItem(tracer, 0.09)
+		elseif kind == "Impact" then
+			local flash = makeEffectPart("LaserImpact", Color3.fromRGB(150, 245, 255))
+			flash.Shape = Enum.PartType.Ball
+			flash.Size = Vector3.one * 0.7
+			flash.CFrame = CFrame.new(first)
+			Debris:AddItem(flash, 0.14)
+		elseif kind == "Explosion" then
+			local pulse = makeEffectPart("ShipExplosion", Color3.fromRGB(255, 142, 70))
+			pulse.Shape = Enum.PartType.Ball
+			pulse.Size = Vector3.one * 1.2
+			pulse.Transparency = 0.12
+			pulse.CFrame = CFrame.new(first)
+			TweenService:Create(pulse, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Size = Vector3.one * 8,
+				Transparency = 1,
+			}):Play()
+			Debris:AddItem(pulse, 0.32)
+		end
+	end)
+end
+
+return CombatFXController
+]]></ProtectedString>
+						<string name="ScriptGuid">{E7460EC0-077B-41D3-B856-A8D7D51050B7}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">CombatFXController</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00002648</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
@@ -40350,12 +40487,18 @@ if ProjectConfig.GameplayEnabled then
 	local Flight = require(controllers:WaitForChild("FlightController"))
 	local Camera = require(controllers:WaitForChild("CameraController"))
 	local HUD = require(controllers:WaitForChild("HUDController"))
+	local Weapon = require(controllers:WaitForChild("WeaponController"))
+	local CombatFX = require(controllers:WaitForChild("CombatFXController"))
 	local reset = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SandboxRespawn") :: RemoteEvent
+	local firePrimary = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FirePrimary") :: RemoteEvent
+	local combatFX = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CombatFX") :: RemoteEvent
 	local function respawn() reset:FireServer() end
 	Input.Start(respawn)
 	Flight.Start()
 	Camera.Start()
 	HUD.Start(respawn)
+	Weapon.Start(firePrimary)
+	CombatFX.Start(combatFX)
 	local ships = workspace:WaitForChild("Ships")
 	local function added(ship: Instance)
 		if not ship:IsA("Model") then return end
@@ -40764,7 +40907,7 @@ print(("[Project Descent] %s client ready"):format(ProjectConfig.Milestone))
 
 local ProjectConfig = {
 	Name = "Project Descent",
-	Milestone = "M1",
+	Milestone = "M2",
 	GameplayEnabled = true,
 }
 
@@ -40817,6 +40960,34 @@ return table.freeze({
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00001377</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX86E433FD38234A069DBD010C8C5ADB3B">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+return table.freeze({
+	MaxHealth = 100,
+	PrimaryDamage = 35,
+	PrimaryCooldown = 0.35,
+	PrimaryRange = 500,
+	MaxAimAngleDegrees = 65,
+	RespawnDelay = 3,
+	SpawnProtection = 2,
+	SpawnSpacing = 18,
+})
+]]></ProtectedString>
+						<string name="ScriptGuid">{26CCBBCC-AA73-4467-B1CE-ACD304A32BC2}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">CombatConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00002641</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
@@ -40981,7 +41152,10 @@ return table.freeze(FlightMath)
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
 local CollectionService = game:GetService("CollectionService")
+local CombatConfig = require(game:GetService("ReplicatedStorage").Shared.Config.CombatConfig)
 local SpawnService = {}
+local slots: {[Player]: number} = {}
+local slotOwners: {[number]: Player} = {}
 
 function SpawnService.GetSpawn(): CFrame
 	for _, marker in CollectionService:GetTagged("FlightSpawn") do
@@ -40990,6 +41164,32 @@ function SpawnService.GetSpawn(): CFrame
 		end
 	end
 	error("Flight Sandbox has no FlightSpawn marker")
+end
+
+function SpawnService.GetSpawnForPlayer(player: Player): CFrame
+	local marker = SpawnService.GetSpawn()
+	local index = slots[player]
+	if not index then
+		for candidate = 1, 8 do
+			if not slotOwners[candidate] then
+				index = candidate
+				slots[player] = candidate
+				slotOwners[candidate] = player
+				break
+			end
+		end
+	end
+	if not index or index == 1 then return marker end
+	local angle = ((index - 2) / 7) * math.pi * 2
+	local direction = marker.LookVector * math.cos(angle) + marker.RightVector * math.sin(angle)
+	local position = marker.Position + direction * CombatConfig.SpawnSpacing
+	return CFrame.lookAt(position, marker.Position, marker.UpVector)
+end
+
+function SpawnService.ReleasePlayer(player: Player)
+	local slot = slots[player]
+	if slot then slotOwners[slot] = nil end
+	slots[player] = nil
 end
 
 return SpawnService
@@ -41014,12 +41214,15 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.FlightConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local SpawnService = require(script.Parent.SpawnService)
 
 local ShipService = {}
 local ships: {[Player]: Model} = {}
 local lastReset: {[Player]: number} = {}
+local protectedUntil: {[Player]: number} = {}
+local respawnGeneration: {[Player]: number} = {}
 local started = false
 
 local function piece(model: Model, root: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3): Part
@@ -41046,14 +41249,14 @@ function ShipService.Spawn(player: Player): Model
 	ship.Name = "Ship_" .. player.UserId
 	ship.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	ship:SetAttribute("OwnerUserId", player.UserId)
-	ship:SetAttribute("Milestone", "M1")
+	ship:SetAttribute("Milestone", "M2")
 	local root = Instance.new("Part")
 	root.Name = "Root"
 	root.Size = Vector3.new(2, 2, 2)
 	root.Transparency = 1
 	root.CanCollide = false
 	root.RootPriority = 127
-	root.CFrame = SpawnService.GetSpawn()
+	root.CFrame = SpawnService.GetSpawnForPlayer(player)
 	root.CustomPhysicalProperties = PhysicalProperties.new(1, 0, 0, 100, 100)
 	root.Parent = ship
 	ship.PrimaryPart = root
@@ -41071,6 +41274,12 @@ function ShipService.Spawn(player: Player): Model
 	canopy.Material = Enum.Material.Neon
 	local exhaust = piece(visual, root, "Engine", Vector3.new(1.5, 0.7, 0.2), CFrame.new(0, 0, 2.1), Color3.fromRGB(255, 165, 60))
 	exhaust.Material = Enum.Material.Neon
+	local shield = piece(ship, root, "SpawnShield", Vector3.one * (Config.HullRadius * 2 + 1), CFrame.identity, Color3.fromRGB(80, 210, 255))
+	shield.Shape = Enum.PartType.Ball
+	shield.Material = Enum.Material.ForceField
+	shield.Transparency = 0.55
+	shield.CanQuery = false
+	game:GetService("Debris"):AddItem(shield, CombatConfig.SpawnProtection)
 	for _, spec in {{"PrimaryMuzzle", Vector3.new(0, 0, -2.4)}, {"SecondaryMuzzle", Vector3.new(0.8, -0.4, -1.8)}} do
 		local muzzle = Instance.new("Attachment")
 		muzzle.Name = spec[1] :: string
@@ -41098,10 +41307,63 @@ function ShipService.Spawn(player: Player): Model
 	player.ReplicationFocus = root
 	root:SetNetworkOwner(player)
 	ships[player] = ship
+	player:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
+	player:SetAttribute("Health", CombatConfig.MaxHealth)
+	player:SetAttribute("Alive", true)
+	player:SetAttribute("SpawnProtected", true)
+	ship:SetAttribute("Health", CombatConfig.MaxHealth)
+	ship:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
+	protectedUntil[player] = os.clock() + CombatConfig.SpawnProtection
+	local generation = (respawnGeneration[player] or 0) + 1
+	respawnGeneration[player] = generation
+	task.delay(CombatConfig.SpawnProtection, function()
+		if player.Parent == Players and respawnGeneration[player] == generation and player:GetAttribute("Alive") == true then
+			player:SetAttribute("SpawnProtected", false)
+		end
+	end)
 	return ship
 end
 
+function ShipService.GetShip(player: Player): Model?
+	local ship = ships[player]
+	return if ship and ship.Parent == workspace.Ships then ship else nil
+end
+
+function ShipService.IsSpawnProtected(player: Player): boolean
+	return os.clock() < (protectedUntil[player] or 0)
+end
+
+function ShipService.SetHealth(player: Player, health: number)
+	local bounded = math.clamp(health, 0, CombatConfig.MaxHealth)
+	player:SetAttribute("Health", bounded)
+	local ship = ShipService.GetShip(player)
+	if ship then ship:SetAttribute("Health", bounded) end
+end
+
+function ShipService.Eliminate(player: Player): boolean
+	if player:GetAttribute("Alive") ~= true then return false end
+	local ship = ships[player]
+	if ship then
+		local root = ship.PrimaryPart
+		if root then player:SetAttribute("LastDeathPosition", root.Position) end
+		ship:Destroy()
+	end
+	ships[player] = nil
+	player.ReplicationFocus = nil
+	player:SetAttribute("Alive", false)
+	player:SetAttribute("Health", 0)
+	player:SetAttribute("SpawnProtected", false)
+	local generation = (respawnGeneration[player] or 0) + 1
+	respawnGeneration[player] = generation
+	task.delay(CombatConfig.RespawnDelay, function()
+		if player.Parent ~= Players or respawnGeneration[player] ~= generation then return end
+		if player:GetAttribute("Alive") == false then ShipService.Spawn(player) end
+	end)
+	return true
+end
+
 function ShipService.RequestRespawn(player: Player): boolean
+	if player:GetAttribute("Alive") == false then return false end
 	local now = os.clock()
 	if now - (lastReset[player] or -math.huge) < Config.RespawnCooldown then return false end
 	lastReset[player] = now
@@ -41121,12 +41383,17 @@ function ShipService.Start()
 		-- Client supplies no position, target player or ship instance.
 		ShipService.RequestRespawn(player)
 	end)
-	Players.PlayerAdded:Connect(function(player) ShipService.Spawn(player) end)
+	Players.PlayerAdded:Connect(function(player)
+		ShipService.Spawn(player)
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local ship = ships[player]
 		if ship then ship:Destroy() end
 		ships[player] = nil
 		lastReset[player] = nil
+		protectedUntil[player] = nil
+		respawnGeneration[player] = nil
+		SpawnService.ReleasePlayer(player)
 	end)
 	for _, player in Players:GetPlayers() do ShipService.Spawn(player) end
 	local elapsed = 0
@@ -41159,6 +41426,185 @@ return ShipService
 					<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b0000137e</UniqueId>
 				</Properties>
 			</Item>
+			<Item class="ModuleScript" referent="RBX84F51E1402B041BFBCE5AF66F34AFE59">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[--!strict
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
+local ShipService = require(script.Parent.ShipService)
+
+local CombatService = {}
+local lastShotAt: {[Player]: number} = {}
+local started = false
+
+local function getOrCreateRemote(name: string): RemoteEvent
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local existing = remotes:FindFirstChild(name)
+	if existing then
+		assert(existing:IsA("RemoteEvent"), name .. " must be a RemoteEvent")
+		return existing
+	end
+	local remote = Instance.new("RemoteEvent")
+	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local function recordStudioResult(player: Player, reason: string?)
+	if not RunService:IsStudio() then return end
+	if reason then
+		player:SetAttribute("M2RejectedShots", (player:GetAttribute("M2RejectedShots") or 0) + 1)
+		player:SetAttribute("M2LastShotRejection", reason)
+	else
+		player:SetAttribute("M2AcceptedShots", (player:GetAttribute("M2AcceptedShots") or 0) + 1)
+		player:SetAttribute("M2LastShotRejection", nil)
+	end
+end
+
+local function reject(player: Player, reason: string)
+	recordStudioResult(player, reason)
+end
+
+local function findOwnedShip(instance: Instance): Model?
+	local node: Instance? = instance
+	while node and node ~= workspace.Ships do
+		if node:IsA("Model") and typeof(node:GetAttribute("OwnerUserId")) == "number" then
+			return node
+		end
+		node = node.Parent
+	end
+	return nil
+end
+
+local function makeTracer(origin: Vector3, endpoint: Vector3)
+	local delta = endpoint - origin
+	local length = delta.Magnitude
+	if length < 0.05 then return end
+	local tracer = Instance.new("Part")
+	tracer.Name = "ServerLaserTracer"
+	tracer.Size = Vector3.new(0.12, 0.12, length)
+	tracer.CFrame = CFrame.lookAt(origin, endpoint) * CFrame.new(0, 0, -length / 2)
+	tracer.Anchored = true
+	tracer.CanCollide = false
+	tracer.CanTouch = false
+	tracer.CanQuery = false
+	tracer.CastShadow = false
+	tracer.Material = Enum.Material.Neon
+	tracer.Color = Color3.fromRGB(80, 225, 255)
+	tracer.Parent = workspace.Projectiles
+	game:GetService("Debris"):AddItem(tracer, 0.09)
+end
+
+local function onFirePrimary(player: Player, aimDirection: any)
+	if player:GetAttribute("Alive") ~= true then
+		reject(player, "not-alive")
+		return
+	end
+
+	local now = os.clock()
+	if now - (lastShotAt[player] or -math.huge) < Config.PrimaryCooldown then
+		reject(player, "cooldown")
+		return
+	end
+	lastShotAt[player] = now
+
+	if typeof(aimDirection) ~= "Vector3" or not FlightMath.IsFinite(aimDirection) then
+		reject(player, "invalid-direction")
+		return
+	end
+	local magnitude = aimDirection.Magnitude
+	if magnitude < 0.9 or magnitude > 1.1 then
+		reject(player, "invalid-magnitude")
+		return
+	end
+	local direction = aimDirection.Unit
+	local ship = ShipService.GetShip(player)
+	local root = if ship then ship.PrimaryPart else nil
+	if not ship or not root or player:GetAttribute("Alive") ~= true then
+		reject(player, "missing-ship")
+		return
+	end
+	if direction:Dot(root.CFrame.LookVector) < math.cos(math.rad(Config.MaxAimAngleDegrees)) then
+		reject(player, "implausible-aim")
+		return
+	end
+
+	local muzzle = root:FindFirstChild("PrimaryMuzzle")
+	if not muzzle or not muzzle:IsA("Attachment") then
+		reject(player, "missing-muzzle")
+		return
+	end
+	local origin = muzzle.WorldPosition
+	if not FlightMath.IsFinite(origin) then
+		reject(player, "invalid-origin")
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = {ship}
+	params.RespectCanCollide = true
+	local result = Workspace:Raycast(origin, direction * Config.PrimaryRange, params)
+	local endpoint = if result then result.Position else origin + direction * Config.PrimaryRange
+	makeTracer(origin, endpoint)
+	local fx = ReplicatedStorage.Remotes:FindFirstChild("CombatFX") :: RemoteEvent?
+	if result and fx then fx:FireAllClients("Impact", endpoint) end
+
+	if result then
+		local targetShip = findOwnedShip(result.Instance)
+		if targetShip then
+			local userId = targetShip:GetAttribute("OwnerUserId")
+			local targetPlayer = if typeof(userId) == "number" then Players:GetPlayerByUserId(userId) else nil
+			if targetPlayer and targetPlayer ~= player and ShipService.GetShip(targetPlayer) == targetShip
+				and targetPlayer:GetAttribute("Alive") == true then
+				if not ShipService.IsSpawnProtected(targetPlayer) then
+					local oldHealth = targetPlayer:GetAttribute("Health")
+					if typeof(oldHealth) == "number" and oldHealth > 0 then
+						local newHealth = math.max(0, oldHealth - Config.PrimaryDamage)
+						ShipService.SetHealth(targetPlayer, newHealth)
+						if newHealth <= 0 then
+							local killed = ShipService.Eliminate(targetPlayer)
+							if killed and fx then fx:FireAllClients("Explosion", endpoint) end
+						end
+					end
+				end
+			end
+		end
+	end
+	recordStudioResult(player, nil)
+end
+
+function CombatService.Start()
+	assert(not started, "CombatService already started")
+	started = true
+	local firePrimary = getOrCreateRemote("FirePrimary")
+	getOrCreateRemote("CombatFX")
+	firePrimary.OnServerEvent:Connect(onFirePrimary)
+	Players.PlayerRemoving:Connect(function(player)
+		lastShotAt[player] = nil
+	end)
+end
+
+return CombatService
+]]></ProtectedString>
+					<string name="ScriptGuid">{22B78F5E-CA34-45D5-94DF-CD5C2AE36373}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">CombatService</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">252e3f65b3e965bb0addd74b00002644</UniqueId>
+				</Properties>
+			</Item>
 		</Item>
 		<Item class="Script" referent="RBXC0D2348AD4184072BA3472C5981677BB">
 			<Properties>
@@ -41171,6 +41617,7 @@ local ProjectConfig = require(configFolder:WaitForChild("ProjectConfig"))
 
 if ProjectConfig.GameplayEnabled then
 	require(script.Parent.Services.ShipService).Start()
+	require(script.Parent.Services.CombatService).Start()
 end
 print(("[Project Descent] %s server ready"):format(ProjectConfig.Milestone))
 ]]></ProtectedString>

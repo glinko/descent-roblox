@@ -14,12 +14,18 @@ if ProjectConfig.GameplayEnabled then
 	local Flight = require(controllers:WaitForChild("FlightController"))
 	local Camera = require(controllers:WaitForChild("CameraController"))
 	local HUD = require(controllers:WaitForChild("HUDController"))
+	local Weapon = require(controllers:WaitForChild("WeaponController"))
+	local CombatFX = require(controllers:WaitForChild("CombatFXController"))
 	local reset = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SandboxRespawn") :: RemoteEvent
+	local firePrimary = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FirePrimary") :: RemoteEvent
+	local combatFX = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CombatFX") :: RemoteEvent
 	local function respawn() reset:FireServer() end
 	Input.Start(respawn)
 	Flight.Start()
 	Camera.Start()
 	HUD.Start(respawn)
+	Weapon.Start(firePrimary)
+	CombatFX.Start(combatFX)
 	local ships = workspace:WaitForChild("Ships")
 	local function added(ship: Instance)
 		if not ship:IsA("Model") then return end

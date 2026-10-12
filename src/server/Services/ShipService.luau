@@ -3,12 +3,15 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.FlightConfig)
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local SpawnService = require(script.Parent.SpawnService)
 
 local ShipService = {}
 local ships: {[Player]: Model} = {}
 local lastReset: {[Player]: number} = {}
+local protectedUntil: {[Player]: number} = {}
+local respawnGeneration: {[Player]: number} = {}
 local started = false
 
 local function piece(model: Model, root: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3): Part
@@ -35,14 +38,14 @@ function ShipService.Spawn(player: Player): Model
 	ship.Name = "Ship_" .. player.UserId
 	ship.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	ship:SetAttribute("OwnerUserId", player.UserId)
-	ship:SetAttribute("Milestone", "M1")
+	ship:SetAttribute("Milestone", "M2")
 	local root = Instance.new("Part")
 	root.Name = "Root"
 	root.Size = Vector3.new(2, 2, 2)
 	root.Transparency = 1
 	root.CanCollide = false
 	root.RootPriority = 127
-	root.CFrame = SpawnService.GetSpawn()
+	root.CFrame = SpawnService.GetSpawnForPlayer(player)
 	root.CustomPhysicalProperties = PhysicalProperties.new(1, 0, 0, 100, 100)
 	root.Parent = ship
 	ship.PrimaryPart = root
@@ -60,6 +63,12 @@ function ShipService.Spawn(player: Player): Model
 	canopy.Material = Enum.Material.Neon
 	local exhaust = piece(visual, root, "Engine", Vector3.new(1.5, 0.7, 0.2), CFrame.new(0, 0, 2.1), Color3.fromRGB(255, 165, 60))
 	exhaust.Material = Enum.Material.Neon
+	local shield = piece(ship, root, "SpawnShield", Vector3.one * (Config.HullRadius * 2 + 1), CFrame.identity, Color3.fromRGB(80, 210, 255))
+	shield.Shape = Enum.PartType.Ball
+	shield.Material = Enum.Material.ForceField
+	shield.Transparency = 0.55
+	shield.CanQuery = false
+	game:GetService("Debris"):AddItem(shield, CombatConfig.SpawnProtection)
 	for _, spec in {{"PrimaryMuzzle", Vector3.new(0, 0, -2.4)}, {"SecondaryMuzzle", Vector3.new(0.8, -0.4, -1.8)}} do
 		local muzzle = Instance.new("Attachment")
 		muzzle.Name = spec[1] :: string
@@ -87,10 +96,63 @@ function ShipService.Spawn(player: Player): Model
 	player.ReplicationFocus = root
 	root:SetNetworkOwner(player)
 	ships[player] = ship
+	player:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
+	player:SetAttribute("Health", CombatConfig.MaxHealth)
+	player:SetAttribute("Alive", true)
+	player:SetAttribute("SpawnProtected", true)
+	ship:SetAttribute("Health", CombatConfig.MaxHealth)
+	ship:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
+	protectedUntil[player] = os.clock() + CombatConfig.SpawnProtection
+	local generation = (respawnGeneration[player] or 0) + 1
+	respawnGeneration[player] = generation
+	task.delay(CombatConfig.SpawnProtection, function()
+		if player.Parent == Players and respawnGeneration[player] == generation and player:GetAttribute("Alive") == true then
+			player:SetAttribute("SpawnProtected", false)
+		end
+	end)
 	return ship
 end
 
+function ShipService.GetShip(player: Player): Model?
+	local ship = ships[player]
+	return if ship and ship.Parent == workspace.Ships then ship else nil
+end
+
+function ShipService.IsSpawnProtected(player: Player): boolean
+	return os.clock() < (protectedUntil[player] or 0)
+end
+
+function ShipService.SetHealth(player: Player, health: number)
+	local bounded = math.clamp(health, 0, CombatConfig.MaxHealth)
+	player:SetAttribute("Health", bounded)
+	local ship = ShipService.GetShip(player)
+	if ship then ship:SetAttribute("Health", bounded) end
+end
+
+function ShipService.Eliminate(player: Player): boolean
+	if player:GetAttribute("Alive") ~= true then return false end
+	local ship = ships[player]
+	if ship then
+		local root = ship.PrimaryPart
+		if root then player:SetAttribute("LastDeathPosition", root.Position) end
+		ship:Destroy()
+	end
+	ships[player] = nil
+	player.ReplicationFocus = nil
+	player:SetAttribute("Alive", false)
+	player:SetAttribute("Health", 0)
+	player:SetAttribute("SpawnProtected", false)
+	local generation = (respawnGeneration[player] or 0) + 1
+	respawnGeneration[player] = generation
+	task.delay(CombatConfig.RespawnDelay, function()
+		if player.Parent ~= Players or respawnGeneration[player] ~= generation then return end
+		if player:GetAttribute("Alive") == false then ShipService.Spawn(player) end
+	end)
+	return true
+end
+
 function ShipService.RequestRespawn(player: Player): boolean
+	if player:GetAttribute("Alive") == false then return false end
 	local now = os.clock()
 	if now - (lastReset[player] or -math.huge) < Config.RespawnCooldown then return false end
 	lastReset[player] = now
@@ -110,12 +172,17 @@ function ShipService.Start()
 		-- Client supplies no position, target player or ship instance.
 		ShipService.RequestRespawn(player)
 	end)
-	Players.PlayerAdded:Connect(function(player) ShipService.Spawn(player) end)
+	Players.PlayerAdded:Connect(function(player)
+		ShipService.Spawn(player)
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local ship = ships[player]
 		if ship then ship:Destroy() end
 		ships[player] = nil
 		lastReset[player] = nil
+		protectedUntil[player] = nil
+		respawnGeneration[player] = nil
+		SpawnService.ReleasePlayer(player)
 	end)
 	for _, player in Players:GetPlayers() do ShipService.Spawn(player) end
 	local elapsed = 0
