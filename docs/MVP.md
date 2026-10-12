@@ -118,12 +118,12 @@ M5 gameplay acceptance passed in local Studio on 2026-10-12. The five tagged mar
 - [x] Exactly two local test clients passed the Waiting-to-Active transition.
 - [x] Server score-target test reached 20 kills, published the correct winner/Target result, and restarted into round 2 with score, kills, and deaths reset.
 - [x] A separate shortened local timer test with two tied players produced a TimeDraw result and restarted; production round duration was restored to 420 seconds in both source and the active Studio DataModel before saving.
-- [x] One-client M6 startup smoke showed the match HUD and expected server/client readiness messages.
+- [x] One-client M6 startup smoke showed the match HUD and expected server/client readiness messages; a server-emitted target snapshot rendered the winner, target, and 20-kill result text.
 - [x] Remove the temporary Studio-only acceptance probe; verify it is absent from the active DataModel and saved place.
 - [x] Save M6 scripts/config/HUD into `ProjectDescent.rbxlx`; verify well-formed XML, preservation of all 1,361 prior instances/referents, three new ModuleScripts, and exact source match for all ten changed/new Luau scripts. Preserve the prior M5 file byte-for-byte.
 - [ ] Reopen the saved M6 place in Studio and verify the M6 DataModel loads. Windows desktop control could not initialize in this session, so this remains pending.
 
-The target test used a temporary server-side Studio probe to call the same `ScoreService.RecordElimination` method used by authoritative combat, then verified MatchService's target transition and restart. It did not simulate twenty player-fired laser hits. Timeout testing used a temporary 12-second round config to avoid a seven-minute wait; the production 420-second value was restored. The two-client runtime gate passed. Four/eight-client scale checks remain deferred from M3. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
+The target test used a temporary server-side Studio probe to call the same `ScoreService.RecordElimination` method used by authoritative combat, then verified MatchService's target transition and restart. It did not simulate twenty player-fired laser hits. HUD text was checked separately in one-client Play; the two-client visual probe could not start because the test clients failed to join during its timeout. Timeout testing used a temporary 12-second round config to avoid a seven-minute wait; the production 420-second value was restored. The two-client runtime gate passed. Four/eight-client scale checks remain deferred from M3. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
 
 ## Evidence log
 
