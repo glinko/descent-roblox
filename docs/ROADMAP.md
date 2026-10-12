@@ -1,0 +1,143 @@
+# Development roadmap
+
+Each milestone has a concrete exit gate. Keep the work inside the current milestone until its gate passes in the local Roblox Studio place. A planned milestone is not considered implemented or verified.
+
+## M0 — Project foundation
+
+**Goal:** establish a safe, reproducible Studio and source baseline without gameplay.
+
+**Deliverables**
+
+- Standalone Git repository and project instructions.
+- Project brief, architecture, flight, network, game design, and MVP documentation.
+- Shared, server, and client source roots with --!strict bootstrap/config scripts.
+- Matching, minimal DataModel folders and bootstrap instances in Studio.
+- Script Sync connected between the documented roots and local source files.
+- The active place saved into this project directory without changing the unrelated starter place.
+- A blank M0 playtest with server/client bootstrap messages and no unexplained errors or warnings.
+
+**Exit gate**
+
+1. Git status contains only the intended project files.
+2. All Script Sync roots point to this project.
+3. The saved place reopens with the same project structure.
+4. Start and stop Play succeeds.
+5. Studio Output has the expected bootstrap messages and no unexplained errors or warnings.
+6. M0 evidence is recorded in docs/MVP.md; then commit the milestone.
+
+## M1 — Flight Sandbox
+
+**Goal:** prove that piloting is clear, responsive, and enjoyable before adding combat.
+
+**Deliverables**
+
+- Spawn one custom ship model with a Root assembly, collision hull, placeholder visual, and muzzle markers reserved for later use.
+- Six-axis translation and full pitch/yaw/roll rotation.
+- Arcade acceleration, braking, speed caps, and damping.
+- Collision response that lets the ship navigate enclosed geometry without tunneling or becoming trapped.
+- Ship-relative camera, stable crosshair, and simple movement/debug HUD.
+- Death/reset and respawn at a safe spawn point.
+- Greybox room, linked horizontal tunnels, and vertical shaft with multiple routes.
+- Tunable values in shared configuration rather than scattered constants.
+
+**Acceptance checks**
+
+- Confirm each translation axis independently, including reversal and braking.
+- Confirm pitch, yaw, and roll remain controllable at different ship orientations.
+- Fly through the complete greybox route in both directions without camera inversion or input lock.
+- Hit walls at low and high speed; verify the ship remains controllable and can recover.
+- Respawn and repeat the route several times.
+- Inspect server and client Output; resolve runtime errors and document any remaining warning.
+- Capture a viewport image showing the sandbox and record tuned values in docs/FLIGHT_MODEL.md.
+
+No weapons, damage, pickups, matchmaking, or progression are part of M1.
+
+## M2 — Combat sandbox
+
+**Goal:** add a small authoritative combat loop to the verified flight slice.
+
+**Deliverables**
+
+- Health and a single primary laser.
+- Client sends a fire intent; server checks alive state, cooldown, origin, aim plausibility, and performs the raycast.
+- Server applies damage and decides death; client presents simple impact/death effects.
+- Respawn and short spawn protection.
+
+**Exit gate:** two test players can fire, hit, take server-applied damage, die, and respawn; malformed or out-of-cooldown fire intents are rejected.
+
+## M3 — Multiplayer foundation
+
+**Goal:** make ships and their state behave correctly for 2–8 players.
+
+**Deliverables**
+
+- Per-player ship creation and cleanup on join/leave.
+- Replicated flight and health state with validated input rates.
+- Clear client/server ownership rules for assemblies and collision.
+- Score, kill, death, and respawn replication.
+
+**Exit gate:** Studio Server & Clients runs a two-player scenario without duplicate ships, stale instances, incorrect score, or server/client runtime errors. Increase to four and then eight only after the two-player gate passes.
+
+## M4 — PvP greybox arena
+
+**Goal:** build a compact, legible map that supports pursuit and escape in 6DOF.
+
+**Deliverables**
+
+- Central room, side rooms, horizontal and diagonal tunnels, vertical shafts, upper and lower routes, and a reactor-like landmark.
+- Multiple route choices through important zones; reduce forced dead ends.
+- Spawn points and collision tested from several orientations.
+- Map dimensions and sightlines tuned with multiplayer playtests.
+
+**Exit gate:** players can navigate the full loop, recognize major landmarks, and find more than one route out of each central combat area.
+
+## M5 — Pickups
+
+**Goal:** add a small set of map pickups with server-controlled collection.
+
+**Initial set:** Shield, Energy, Laser Upgrade, Missile Pack, Rapid Fire.
+
+**Deliverables**
+
+- Spawn markers discovered by CollectionService tags or documented attributes.
+- Server validates distance, availability, cooldown, and effect.
+- Replicated pickup visuals and respawn timing.
+
+**Exit gate:** each pickup can be collected once per availability window, applies only its intended effect, and cannot be duplicated by repeated or remote client requests.
+
+## M6 — Anarchy match loop
+
+**Goal:** deliver the first complete playable mode.
+
+**Rules:** 2–8 players, seven-minute rounds, first to 20 kills wins, otherwise most kills at timeout, three-second respawn, brief spawn protection.
+
+**Deliverables**
+
+- Waiting/active/results state machine, timer, scoreboard, end-of-round results, and automatic restart.
+- Deterministic tie behavior and handling for disconnects or too few players.
+
+**Exit gate:** a full local multiplayer round can start, score, end by target or timer, present a result, and restart without stale state.
+
+## M7 — Readability and closed test
+
+**Goal:** make the existing loop understandable and comfortable to play.
+
+**Deliverables:** original sounds and effects, hit and damage feedback, accessibility/readability pass, basic onboarding, performance pass, and a closed test checklist.
+
+**Exit gate:** test players can understand controls, health, score, and round state without developer explanation; record issues and prioritize only those that block play.
+
+## M8 — Meltdown mode
+
+**Goal:** add an original escape phase on top of the proven arena systems.
+
+**Deliverables:** reactor warning, timed escape phase, discoverable exit, score for kills and escape/survival, and round results.
+
+**Exit gate:** a complete match includes a readable transition from combat to escape and server-verified end conditions.
+
+## Later — Cosmetics and monetization
+
+Only consider progression or monetization after the core mode has been playtested. Keep competitive power out of paid advantages. This work is outside the current M0/M1 scope.
+
+## Verification policy
+
+For each milestone, record the Studio version/place state where relevant, exact playtest scenario, Output result, screenshot or other evidence, known warnings, and commit hash. Do not mark a milestone complete based on code inspection alone.

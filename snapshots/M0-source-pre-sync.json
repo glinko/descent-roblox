@@ -1,0 +1,22 @@
+{
+  "prepared_at": "2026-10-12T02:04:45.987003+00:00",
+  "sources": [
+    {
+      "path": "src/client/ClientBootstrap.local.luau",
+      "sha256": "4601c565d73f85c550e5a6a94ca00357cae2819b9a73093446910b0ea9f208e5",
+      "source": "--!strict\n\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal shared = ReplicatedStorage:WaitForChild(\"Shared\")\nlocal configFolder = shared:WaitForChild(\"Config\")\nlocal ProjectConfig = require(configFolder:WaitForChild(\"ProjectConfig\"))\n\nprint((\"[Project Descent] M0 client ready (%s)\"):format(ProjectConfig.Milestone))\n"
+    },
+    {
+      "path": "src/server/ServerBootstrap.server.luau",
+      "sha256": "307bfb20bd2f55f0d83559d4b6147b5f7088beb41ba2472611f7dc3bfc696a65",
+      "source": "--!strict\n\nlocal ReplicatedStorage = game:GetService(\"ReplicatedStorage\")\nlocal shared = ReplicatedStorage:WaitForChild(\"Shared\")\nlocal configFolder = shared:WaitForChild(\"Config\")\nlocal ProjectConfig = require(configFolder:WaitForChild(\"ProjectConfig\"))\n\nprint((\"[Project Descent] M0 server ready (%s)\"):format(ProjectConfig.Milestone))\n"
+    },
+    {
+      "path": "src/shared/Config/ProjectConfig.luau",
+      "sha256": "d8b6c74aaf65e041de49746be43b94f5f918466c0733ad990bd1dc6588b16ac2",
+      "source": "--!strict\n\nlocal ProjectConfig = {\n\tName = \"Project Descent\",\n\tMilestone = \"M0\",\n\tGameplayEnabled = false,\n}\n\nreturn table.freeze(ProjectConfig)\n"
+    }
+  ],
+  "original_place_sha256": "b421df73d98e38e622178c19e9f9510b45dde2c08cf1042976892a696cdd2c2e",
+  "checkpoint_sha256": "b421df73d98e38e622178c19e9f9510b45dde2c08cf1042976892a696cdd2c2e"
+}
