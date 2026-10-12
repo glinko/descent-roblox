@@ -1,3 +1,3 @@
 # Client controllers
 
-Reserved for client input and presentation modules. M0 has no gameplay controllers.
+M1 uses InputController, FlightController, CameraController and HUDController. Combat, audio and FX controllers remain later milestone work. M0's empty baseline is preserved in the m0-foundation tag.

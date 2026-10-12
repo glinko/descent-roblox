@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-12",
+  "fullTurns": {
+    "status": "passed",
+    "error": "",
+    "records": [
+      {
+        "name": "fullTurn",
+        "stoppedAngularSpeed": 0.000024179807951441035,
+        "minCameraUpDot": 0.9819877743721008,
+        "radians": 7.442225286271423,
+        "axis": 1
+      },
+      {
+        "name": "fullTurn",
+        "stoppedAngularSpeed": 0.000032639312848914415,
+        "minCameraUpDot": 0.9980303049087524,
+        "radians": 7.44585686782375,
+        "axis": 2
+      },
+      {
+        "name": "fullTurn",
+        "stoppedAngularSpeed": 0,
+        "minCameraUpDot": 0.9910634756088257,
+        "radians": 7.428069427609444,
+        "axis": 3
+      }
+    ]
+  },
+  "routeAfterRespawn": {
+    "status": "passed",
+    "error": "",
+    "records": [
+      {
+        "direction": 1,
+        "maxSpeed": 44.199989318847656,
+        "waypoint": 1,
+        "seconds": 4.14258898422122,
+        "error": 1.08660888671875,
+        "name": "route"
+      },
+      {
+        "direction": 1,
+        "maxSpeed": 44.19997787475586,
+        "waypoint": 2,
+        "seconds": 2.307948981411755,
+        "error": 1.1236624717712402,
+        "name": "route"
+      },
+      {
+        "direction": 1,
+        "maxSpeed": 44.19999694824219,
+        "waypoint": 3,
+        "seconds": 4.1292911963537335,
+        "error": 1.1342893838882446,
+        "name": "route"
+      },
+      {
+        "direction": 1,
+        "maxSpeed": 44.19997787475586,
+        "waypoint": 4,
+        "seconds": 2.314788202755153,
+        "error": 1.126338005065918,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.19997787475586,
+        "waypoint": 1,
+        "seconds": 2.295521518215537,
+        "error": 1.0888519287109375,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.19999694824219,
+        "waypoint": 2,
+        "seconds": 4.137624460272491,
+        "error": 1.0899325609207153,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.199981689453125,
+        "waypoint": 3,
+        "seconds": 2.3171749096363783,
+        "error": 1.1263333559036255,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.19999694824219,
+        "waypoint": 4,
+        "seconds": 4.1271394463256,
+        "error": 1.0584287643432617,
+        "name": "route"
+      }
+    ]
+  },
+  "server": {
+    "muzzleMarkers": true,
+    "noHumanoid": true,
+    "ownerMatches": true,
+    "replicationFocusMatches": true,
+    "status": "passed",
+    "ships": 1,
+    "secondResetRejected": true,
+    "firstResetAccepted": true
+  },
+  "cursorToggle": {
+    "status": "SPEED  00 studs/s   |   CURSOR FREE — F TO FLY",
+    "mouse": "Default",
+    "position": "0, 160, 0"
+  },
+  "keyboardReset": {
+    "speed": 0,
+    "ships": 1,
+    "status": "SPEED  00 studs/s   |   FLIGHT ACTIVE",
+    "position": "0, 160, 0"
+  },
+  "hudReset": {
+    "status": "passed",
+    "oldShipIdentityProbeRemoved": true
+  }
+}

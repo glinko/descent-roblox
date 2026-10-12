@@ -1,0 +1,498 @@
+{
+  "date": "2026-10-12",
+  "studioId": "4c7dc915-3622-4b9c-bf5b-4b83ba67149f",
+  "axes": {
+    "status": "passed",
+    "error": "",
+    "records": [
+      {
+        "crossDrift": 4.2674286326871425e-10,
+        "name": "translation",
+        "stoppedSpeed": 0.031548041850328445,
+        "orientation": 1,
+        "distance": 12.347596168518066,
+        "speed": 49.309959411621094,
+        "axis": 1
+      },
+      {
+        "crossDrift": 1.3313567084811424e-18,
+        "name": "translation",
+        "stoppedSpeed": 0.03901020810008049,
+        "orientation": 1,
+        "distance": 12.279596328735352,
+        "speed": 49.13425064086914,
+        "axis": 2
+      },
+      {
+        "crossDrift": 1.1368683772161603e-13,
+        "name": "translation",
+        "stoppedSpeed": 0.031208166852593422,
+        "orientation": 1,
+        "distance": 12.319961547851562,
+        "speed": 49.13425064086914,
+        "axis": 3
+      },
+      {
+        "crossDrift": 1.1368683772161603e-13,
+        "name": "translation",
+        "stoppedSpeed": 0.03901020810008049,
+        "orientation": 1,
+        "distance": 12.319961547851562,
+        "speed": 49.13425064086914,
+        "axis": 4
+      },
+      {
+        "crossDrift": 0,
+        "name": "translation",
+        "stoppedSpeed": 0.03203963488340378,
+        "orientation": 1,
+        "distance": 13.14599609375,
+        "speed": 49.56411361694336,
+        "axis": 5
+      },
+      {
+        "crossDrift": 0,
+        "name": "translation",
+        "stoppedSpeed": 0.03203963488340378,
+        "orientation": 1,
+        "distance": 13.14599609375,
+        "speed": 49.56411361694336,
+        "axis": 6
+      },
+      {
+        "crossDrift": 0.00002093744114972651,
+        "name": "translation",
+        "stoppedSpeed": 0.03203963488340378,
+        "orientation": 2,
+        "distance": 13.105659484863281,
+        "speed": 49.564109802246094,
+        "axis": 1
+      },
+      {
+        "crossDrift": 0.000007008046395640122,
+        "name": "translation",
+        "stoppedSpeed": 0.03203963488340378,
+        "orientation": 2,
+        "distance": 13.146027565002441,
+        "speed": 49.564109802246094,
+        "axis": 2
+      },
+      {
+        "crossDrift": 0.000002336015541004599,
+        "name": "translation",
+        "stoppedSpeed": 0.03509089723229408,
+        "orientation": 2,
+        "distance": 12.757113456726074,
+        "speed": 49.51286315917969,
+        "axis": 3
+      },
+      {
+        "crossDrift": 0.0000051632900976983365,
+        "name": "translation",
+        "stoppedSpeed": 0.030037185177206993,
+        "orientation": 2,
+        "distance": 13.14604377746582,
+        "speed": 49.564117431640625,
+        "axis": 4
+      },
+      {
+        "crossDrift": 0.00004152112887823023,
+        "name": "translation",
+        "stoppedSpeed": 0.02807270921766758,
+        "orientation": 2,
+        "distance": 12.758241653442383,
+        "speed": 49.512855529785156,
+        "axis": 5
+      },
+      {
+        "crossDrift": 0.0000017881393432617188,
+        "name": "translation",
+        "stoppedSpeed": 0.031835321336984634,
+        "orientation": 2,
+        "distance": 12.900191307067871,
+        "speed": 49.45847702026367,
+        "axis": 6
+      },
+      {
+        "crossDrift": 6.502242320960416e-14,
+        "name": "translation",
+        "stoppedSpeed": 0.039271507412195206,
+        "orientation": 3,
+        "distance": 12.478388786315918,
+        "speed": 49.2423210144043,
+        "axis": 1
+      },
+      {
+        "crossDrift": 6.419689134668297e-14,
+        "name": "translation",
+        "stoppedSpeed": 0.031208159402012825,
+        "orientation": 3,
+        "distance": 12.319961547851562,
+        "speed": 49.13425064086914,
+        "axis": 2
+      },
+      {
+        "crossDrift": 0.0000010770452263386687,
+        "name": "translation",
+        "stoppedSpeed": 0.03901020810008049,
+        "orientation": 3,
+        "distance": 12.319961547851562,
+        "speed": 49.13425064086914,
+        "axis": 3
+      },
+      {
+        "crossDrift": 0.0000010770452263386687,
+        "name": "translation",
+        "stoppedSpeed": 0.03657207638025284,
+        "orientation": 3,
+        "distance": 12.319961547851562,
+        "speed": 49.13425064086914,
+        "axis": 4
+      },
+      {
+        "crossDrift": 9.094947017729282e-13,
+        "name": "translation",
+        "stoppedSpeed": 0.031417205929756165,
+        "orientation": 3,
+        "distance": 12.478378295898438,
+        "speed": 49.2423210144043,
+        "axis": 5
+      },
+      {
+        "crossDrift": 2.9558577807620168e-12,
+        "name": "translation",
+        "stoppedSpeed": 0.04004954174160957,
+        "orientation": 3,
+        "distance": 13.14599609375,
+        "speed": 49.56411361694336,
+        "axis": 6
+      },
+      {
+        "axisDot": 0.9999999403953552,
+        "stoppedAngularSpeed": 0.00015767212607897818,
+        "orientation": 1,
+        "angle": 1.210723876953125,
+        "name": "rotation",
+        "axis": 1
+      },
+      {
+        "axisDot": 0.9999999403953552,
+        "stoppedAngularSpeed": 0.00018318885122425854,
+        "orientation": 1,
+        "angle": 1.2063806056976318,
+        "name": "rotation",
+        "axis": 2
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0,
+        "orientation": 1,
+        "angle": 1.19553804397583,
+        "name": "rotation",
+        "axis": 3
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0.00019745643658097833,
+        "orientation": 2,
+        "angle": 1.2117887735366821,
+        "name": "rotation",
+        "axis": 1
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0.00014627932978328317,
+        "orientation": 2,
+        "angle": 1.2258293628692627,
+        "name": "rotation",
+        "axis": 2
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0,
+        "orientation": 2,
+        "angle": 1.1899906396865845,
+        "name": "rotation",
+        "axis": 3
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0.00019745634926948696,
+        "orientation": 3,
+        "angle": 1.2141087055206299,
+        "name": "rotation",
+        "axis": 1
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0.00014627858763560653,
+        "orientation": 3,
+        "angle": 1.1970285177230835,
+        "name": "rotation",
+        "axis": 2
+      },
+      {
+        "axisDot": 1,
+        "stoppedAngularSpeed": 0,
+        "orientation": 3,
+        "angle": 1.1910216808319092,
+        "name": "rotation",
+        "axis": 3
+      },
+      {
+        "speed": 49.134246826171875,
+        "name": "diagonalSpeed"
+      }
+    ]
+  },
+  "route": {
+    "status": "passed",
+    "error": "",
+    "records": [
+      {
+        "direction": 1,
+        "maxSpeed": 44.199989318847656,
+        "waypoint": 1,
+        "seconds": 4.124921411275864,
+        "error": 1.095489501953125,
+        "name": "route"
+      },
+      {
+        "direction": 1,
+        "maxSpeed": 44.19997787475586,
+        "waypoint": 2,
+        "seconds": 2.3271012036129832,
+        "error": 1.1297979354858398,
+        "name": "route"
+      },
+      {
+        "direction": 1,
+        "maxSpeed": 44.19999694824219,
+        "waypoint": 3,
+        "seconds": 4.132238851860166,
+        "error": 1.0595680475234985,
+        "name": "route"
+      },
+      {
+        "direction": 1,
+        "maxSpeed": 44.199981689453125,
+        "waypoint": 4,
+        "seconds": 2.3237031204625964,
+        "error": 1.1293977499008179,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.199981689453125,
+        "waypoint": 1,
+        "seconds": 2.2925322977826,
+        "error": 1.087677001953125,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.19999694824219,
+        "waypoint": 2,
+        "seconds": 4.1374424789100885,
+        "error": 1.0908632278442383,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.199981689453125,
+        "waypoint": 3,
+        "seconds": 2.314029944129288,
+        "error": 1.1189202070236206,
+        "name": "route"
+      },
+      {
+        "direction": 2,
+        "maxSpeed": 44.19999313354492,
+        "waypoint": 4,
+        "seconds": 4.134485067799687,
+        "error": 1.0695586204528809,
+        "name": "route"
+      }
+    ]
+  },
+  "collisions": {
+    "status": "passed",
+    "error": "",
+    "records": [
+      {
+        "angularSpeed": 0,
+        "recoveredZ": 15.240767478942871,
+        "thrust": 0.3,
+        "contactZ": 36.00790023803711,
+        "name": "wallRecovery"
+      },
+      {
+        "angularSpeed": 0,
+        "recoveredZ": 15.240397453308105,
+        "thrust": 1,
+        "contactZ": 36.0074462890625,
+        "name": "wallRecovery"
+      },
+      {
+        "y": 161.80140686035156,
+        "name": "roofRecovery"
+      }
+    ]
+  },
+  "respawn": {
+    "status": "passed",
+    "error": "",
+    "records": [
+      {
+        "seconds": 0.06926514953374863,
+        "ships": 1,
+        "name": "respawn",
+        "newShipMoves": 12.809038162231445
+      }
+    ]
+  },
+  "keyboard": [
+    {
+      "key": "W",
+      "speed": 0.04685797542333603,
+      "angle": 0,
+      "delta": [
+        0.000002220234591732151,
+        0,
+        -18.624679565429688
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "S",
+      "speed": 0.04990705847740173,
+      "angle": 0,
+      "delta": [
+        -0.0000021965836367598968,
+        0,
+        18.42628288269043
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "D",
+      "speed": 0.04314497113227844,
+      "angle": 0,
+      "delta": [
+        18.145605087280273,
+        0,
+        0.000002163124463550048
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "A",
+      "speed": 0.045715074986219406,
+      "angle": 0,
+      "delta": [
+        -17.980052947998047,
+        0,
+        -0.000002143388655895251
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "Space",
+      "speed": 0.05525156110525131,
+      "angle": 0,
+      "delta": [
+        0,
+        18.887847900390625,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "LeftControl",
+      "speed": 0.05776101350784302,
+      "angle": 0,
+      "delta": [
+        0,
+        -18.8428955078125,
+        0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "key": "Q",
+      "speed": 0,
+      "angle": 0.9028435945510864,
+      "delta": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        -5.960462345910855e-8,
+        -1.2294435691728722e-7,
+        1
+      ]
+    },
+    {
+      "key": "E",
+      "speed": 0,
+      "angle": 0.8593885898590088,
+      "delta": [
+        0,
+        0,
+        0
+      ],
+      "axis": [
+        5.960462701182223e-8,
+        -1.3006980736918194e-7,
+        -0.9999999403953552
+      ]
+    }
+  ],
+  "mouse": {
+    "yaw": {
+      "angle": 0.10595031082630157,
+      "axis": [
+        0,
+        -1,
+        0
+      ],
+      "dx": 48,
+      "dy": 0
+    },
+    "pitch": {
+      "angle": 0.14022178947925568,
+      "cameraUpDot": 0.9980303049087524,
+      "axis": [
+        -1,
+        -8.487551781399816e-7,
+        -5.960464477539063e-8
+      ]
+    },
+    "method": "Win32 SendInput relative motion; virtual absolute mouse motion did not emit locked-cursor deltas"
+  }
+}

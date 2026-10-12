@@ -2,8 +2,8 @@
 
 local ProjectConfig = {
 	Name = "Project Descent",
-	Milestone = "M0",
-	GameplayEnabled = false,
+	Milestone = "M1",
+	GameplayEnabled = true,
 }
 
 return table.freeze(ProjectConfig)

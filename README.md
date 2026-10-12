@@ -4,9 +4,9 @@ A compact 6DOF arcade PvP arena project for Roblox. The movement is inspired by 
 
 ## Status
 
-M0 — project foundation is complete and verified in local Roblox Studio. Next milestone: M1 Flight Sandbox.
+M0 and M1 Flight Sandbox are complete and verified in local Roblox Studio. Next milestone: M2 Combat Sandbox.
 
-ProjectDescent.rbxlx is the saved project place. All five Script Sync roots reconnect after reopening it. Shared configuration and both bootstraps passed synchronization checks in both directions. A blank Play start/stop produced the expected client/server messages with no Output warnings or errors. No gameplay systems are implemented yet.
+ProjectDescent.rbxlx is the saved project place. The flight sandbox contains an original physical ship, 6DOF arcade controls, chase camera, crosshair, speed/status HUD, server reset and a reversible greybox loop with horizontal tunnels and vertical shafts. No combat, pickups, match loop or monetization is implemented.
 
 ## Project files
 
@@ -38,4 +38,13 @@ In Studio's Sync to… folder picker, choose the parent directory: src for Share
 
 ## Current verification
 
-M0 acceptance results are recorded in docs/MVP.md and docs/evidence/M0_ACCEPTANCE_20261011.md. Open ProjectDescent.rbxlx in local Studio to continue M1.
+M0/M1 acceptance results are recorded in docs/MVP.md and docs/evidence. Open ProjectDescent.rbxlx in local Studio and start Play to fly. Click the game viewport to activate it; F releases/reacquires the cursor.
+
+## Flight controls
+
+- W/S: forward/back. A/D: strafe. Space/Ctrl: up/down.
+- Mouse: pitch/yaw. Q/E: roll.
+- R or RESET: return to the safe start. F: release/capture cursor.
+- The camera follows ship orientation through complete rotations; there is no fixed gameplay up direction.
+
+FlightConfig contains tuning values. The sandbox is single-player flight verification; competitive movement validation and multiplayer acceptance remain M3 work.

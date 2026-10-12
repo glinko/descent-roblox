@@ -5,4 +5,7 @@ local shared = ReplicatedStorage:WaitForChild("Shared")
 local configFolder = shared:WaitForChild("Config")
 local ProjectConfig = require(configFolder:WaitForChild("ProjectConfig"))
 
-print(("[Project Descent] M0 server ready (%s)"):format(ProjectConfig.Milestone))
+if ProjectConfig.GameplayEnabled then
+	require(script.Parent.Services.ShipService).Start()
+end
+print(("[Project Descent] %s server ready"):format(ProjectConfig.Milestone))

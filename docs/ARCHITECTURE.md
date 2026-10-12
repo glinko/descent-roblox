@@ -73,7 +73,16 @@ Roblox Script Sync supports syncing a folder or an individual script. Folder roo
 
 ## Startup
 
-M0 server and client bootstrap scripts only require ProjectConfig and print a clearly prefixed readiness message. They do not create gameplay state. M1 will add explicit module initialization and teardown instead of a monolithic startup script.
+M0 bootstraps are preserved in Git tag m0-foundation. M1 starts ShipService on the server and InputController, FlightController, CameraController and HUDController on the client. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
+
+## Implemented M1 slice
+
+- Shared.Config: ProjectConfig and FlightConfig. Shared.Math: FlightMath for vector clamping, finite checks and bounded acceleration steps.
+- Server Services: SpawnService discovers FlightSpawn tags; ShipService builds the original welded ship, assigns ownership/replication focus, handles server reset and out-of-bounds recovery, and removes disconnected players' runtime ships.
+- Client Controllers: input capture and axis mapping; physical acceleration/rotation; ship-relative camera with wall clearance; crosshair, speed/status and reset UI.
+- Workspace.Arena.FlightSandbox: a persistent original greybox, four room/shaft markers, two horizontal corridors and two vertical shafts forming a reversible loop. The original starter baseplate/spawn are retained outside the sandbox.
+- Ship Root and its attachments/constraints are generated at runtime. Visual geometry has no collision; CollisionHull is a frictionless ball. No Humanoid is created.
+- Studio-only acceptance LocalScripts are installed into the Client DataModel during Play and are not part of StarterPlayer or the saved place. The test override in InputController rejects non-Studio calls and exposes no network endpoint.
 
 ## Authority boundaries
 

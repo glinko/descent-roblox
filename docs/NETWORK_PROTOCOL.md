@@ -1,6 +1,12 @@
 # Network protocol
 
-This document is a contract for later milestones, not a request to create RemoteEvents in M0.
+The combat/input messages below remain a contract for later milestones. M1 implements only the sandbox reset request described here.
+
+## Implemented M1 message
+
+`ReplicatedStorage.Remotes.SandboxRespawn` is a RemoteEvent from client to server with no payload. The server derives the requesting player from OnServerEvent, rate limits replacement to once per 1.5 seconds, removes only that player's generated runtime ship and spawns a new one at the tagged FlightSpawn marker. Client-provided positions, target players and ship instances are not used. R, the HUD reset button and Roblox's reset menu share this request.
+
+Flight input stays local to the owned physical assembly in M1. There is no claim of competitive movement validation. Network ownership and prediction remain part of M3.
 
 ## Message direction
 

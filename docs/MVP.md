@@ -41,22 +41,22 @@ Historical initial check. The pending setup described below was completed in the
 
 ## M1 Flight Sandbox acceptance
 
-M0 final acceptance is recorded in [evidence/M0_ACCEPTANCE_20261011.md](evidence/M0_ACCEPTANCE_20261011.md). All five sync roots resumed after reopening, all three sources passed bidirectional synchronization, and the final Play start/stop returned clean server/client Output. M1 remains unimplemented.
+M0 final acceptance is recorded in [evidence/M0_ACCEPTANCE_20261011.md](evidence/M0_ACCEPTANCE_20261011.md). M1 acceptance and numeric results are recorded in evidence/M1_ACCEPTANCE_20261012.md and evidence/M1_RESULTS_20261012.json.
 
-- [ ] Ship spawns with Root, CollisionHull, Visual, and muzzle markers.
-- [ ] Forward/back, strafe, and vertical translation each work independently.
-- [ ] Pitch, yaw, and roll each work independently at multiple orientations.
-- [ ] Acceleration, braking, speed cap, and damping feel responsive and tunable.
-- [ ] Camera and crosshair stay readable during full 6DOF rotation.
-- [ ] Greybox passages and vertical shaft are flyable in both directions.
-- [ ] Wall contact does not trap, destabilize, or permanently disable the ship.
-- [ ] Reset/respawn returns the player to a safe state.
-- [ ] Studio Output contains no unexplained runtime error or warning.
-- [ ] Capture and document one representative viewport and tuned flight values.
+- [x] Ship spawns with Root, CollisionHull, Visual, and muzzle markers.
+- [x] Forward/back, strafe, and vertical translation each work independently.
+- [x] Pitch, yaw, and roll each work independently at multiple orientations.
+- [x] Acceleration, braking, speed cap, and damping are measured, responsive and tunable; subjective feel remains open to player feedback.
+- [x] Camera and crosshair stay readable during full 6DOF rotation.
+- [x] Greybox passages and vertical shaft are flyable in both directions.
+- [x] Wall contact does not trap, destabilize, or permanently disable the ship.
+- [x] Reset/respawn returns the player to a safe state.
+- [x] Studio Output contains no unexplained runtime error or warning.
+- [x] Capture and document one representative viewport and tuned flight values.
 
 ## Evidence log
 
 | Milestone | Place/source revision | Scenario | Output and result | Evidence |
 |---|---|---|---|---|
 | M0 | m0-foundation | Save/reopen, bidirectional sync, blank start/stop | Passed; two readiness messages, no warnings/errors | evidence/M0_ACCEPTANCE_20261011.md; viewport image |
-| M1 | Pending | Full flight route and reset | Pending | Pending |
+| M1 | m1-flight-sandbox | Axes, full turns, reversible route, collision recovery, devices and reset | Passed in local Studio; clean final Output | evidence/M1_ACCEPTANCE_20261012.md; M1_RESULTS_20261012.json; viewport |
