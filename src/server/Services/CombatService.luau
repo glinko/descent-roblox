@@ -130,6 +130,7 @@ local function onFirePrimary(player: Player, aimDirection: any)
 	local endpoint = if result then result.Position else origin + direction * Config.PrimaryRange
 	makeTracer(origin, endpoint)
 	local fx = ReplicatedStorage.Remotes:FindFirstChild("CombatFX") :: RemoteEvent?
+	if fx then fx:FireClient(player, "LaserShot") end
 	if result and fx then fx:FireAllClients("Impact", endpoint) end
 
 	if result then
@@ -142,9 +143,13 @@ local function onFirePrimary(player: Player, aimDirection: any)
 				if not ShipService.IsSpawnProtected(targetPlayer) then
 					local oldHealth = targetPlayer:GetAttribute("Health")
 					if typeof(oldHealth) == "number" and oldHealth > 0 then
-						local hullDamage = PickupService.AbsorbShieldDamage(player, PickupService.GetPrimaryDamage(player))
+						local hullDamage = PickupService.AbsorbShieldDamage(targetPlayer, PickupService.GetPrimaryDamage(player))
 						local newHealth = math.max(0, oldHealth - hullDamage)
 						ShipService.SetHealth(targetPlayer, newHealth)
+						if fx then
+							fx:FireClient(targetPlayer, if hullDamage > 0 then "HullHit" else "ShieldHit")
+							fx:FireClient(player, "HitConfirm")
+						end
 						if newHealth <= 0 then
 							local killed = ShipService.Eliminate(targetPlayer)
 							if killed then

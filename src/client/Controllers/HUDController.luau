@@ -74,13 +74,13 @@ function HUDController.Start(respawn: () -> ())
 	end)
 	local status = label(gui, "Status", UDim2.new(0, 22, 1, -88), UDim2.new(1, -44, 0, 25), "Waiting for ship...")
 	status.TextXAlignment = Enum.TextXAlignment.Left
-	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset between rounds  |  F cursor")
-	controls.TextSize = 13
+	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "H  FLIGHT BRIEFING  |  F  FREE / CAPTURE CURSOR  |  R  RESET OUTSIDE ACTIVE ROUNDS")
+	controls.TextSize = 14
 	controls.TextXAlignment = Enum.TextXAlignment.Left
 	controls.TextWrapped = true
 	local button = Instance.new("TextButton")
 	button.Name = "Respawn"
-	button.Position = UDim2.new(1, -130, 0, 45)
+	button.Position = UDim2.new(1, -130, 1, -130)
 	button.Size = UDim2.fromOffset(108, 30)
 	button.BackgroundColor3 = Color3.fromRGB(28, 43, 57)
 	button.TextColor3 = Color3.fromRGB(220, 240, 250)
@@ -93,14 +93,15 @@ function HUDController.Start(respawn: () -> ())
 	board.Name = "Scoreboard"
 	board.AnchorPoint = Vector2.new(1, 0)
 	board.Position = UDim2.new(1, -20, 0, 84)
-	board.Size = UDim2.fromOffset(260, 48)
+	board.Size = UDim2.fromOffset(320, 48)
 	board.BackgroundColor3 = Color3.fromRGB(13, 23, 33)
 	board.BackgroundTransparency = 0.18
 	board.BorderSizePixel = 0
 	board.Parent = gui
-	local header = label(board, "ScoreTitle", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 0, 18), "PILOT                     SCORE   K   D")
+	local header = label(board, "ScoreTitle", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 0, 18), ("%-14s %5s %5s %6s"):format("PILOT", "SCORE", "KILLS", "DEATHS"))
 	header.TextXAlignment = Enum.TextXAlignment.Left
 	header.TextSize = 12
+	header.Font = Enum.Font.Code
 	type ScoreEntry = {player: Player, score: number, kills: number, deaths: number}
 	local scoreRows: {TextLabel} = {}
 	local scoreCache: {[number]: {score: number, kills: number, deaths: number}} = {}
@@ -126,17 +127,18 @@ function HUDController.Start(respawn: () -> ())
 			if a.kills ~= b.kills then return a.kills > b.kills end
 			return a.player.UserId < b.player.UserId
 		end)
-		board.Size = UDim2.fromOffset(260, 28 + #roster * 20)
+		board.Size = UDim2.fromOffset(320, 28 + #roster * 20)
 		for index, entry in roster do
 			local row = scoreRows[index]
 			if not row then
 				row = label(board, "ScoreRow" .. index, UDim2.fromOffset(10, 24 + (index - 1) * 20), UDim2.new(1, -20, 0, 18), "")
 				row.TextSize = 13
+				row.Font = Enum.Font.Code
 				row.TextXAlignment = Enum.TextXAlignment.Left
 				scoreRows[index] = row
 			end
 			row.Position = UDim2.fromOffset(10, 24 + (index - 1) * 20)
-			row.Text = ("%-14s %5d %3d %3d"):format(string.sub(entry.player.Name, 1, 14), entry.score, entry.kills, entry.deaths)
+			row.Text = ("%-14s %5d %5d %6d"):format(string.sub(entry.player.Name, 1, 14), entry.score, entry.kills, entry.deaths)
 			row.TextColor3 = if entry.player == Players.LocalPlayer then Color3.fromRGB(112, 230, 255) else Color3.fromRGB(218, 239, 250)
 			row.Visible = true
 		end

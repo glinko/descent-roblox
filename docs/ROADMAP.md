@@ -126,7 +126,7 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** a full local multiplayer round can start, score, end by target or timer, present a result, and restart without stale state.
 
-**Implementation status:** M6 runtime acceptance passed locally with exactly two test clients. The score-target branch ended at 20 server-recorded kills, published the correct winner result, restarted, and reset round stats. A separate shortened local timer run ended in a deterministic draw and restarted; the production timer is restored to 420 seconds. The result HUD text was verified separately in one-client Play with a server-emitted test snapshot; a two-client visual acknowledgement attempt did not start because its clients failed to join in the probe window. The saved place contains the current M6 source and passed XML/source consistency checks, with the M5 file retained as a byte-for-byte backup. Reopening the saved M6 place in Studio is still pending. The owner-deferred four/eight-client scale checks remain open and were not run. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
+**Implementation status:** M6 runtime acceptance passed locally with exactly two test clients. The score-target branch ended at 20 server-recorded kills, published the correct winner result, restarted, and reset round stats. A separate shortened local timer run ended in a deterministic draw and restarted; the production timer is restored to 420 seconds. The result HUD text was verified separately in one-client Play with a server-emitted test snapshot; a two-client visual acknowledgement attempt did not start because its clients failed to join in the probe window. The saved place passed XML/source consistency checks and the owner confirmed it reopened and looked correct on 2026-10-12. The M5 file remains a byte-for-byte backup. The owner-deferred four/eight-client scale checks remain open and were not run. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
 
 ## M7 — Readability and closed test
 
@@ -136,6 +136,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** test players can understand controls, health, score, and round state without developer explanation; record issues and prioritize only those that block play.
 
+**Implementation status:** M7 acceptance passed locally. The first-run briefing, readable HUD, hit/damage indicators, and four original audio cues are connected. After reboot, a two-client local Studio session verified an accepted server-raycast hit: server hull health fell from 100 to 65; the shooter received a visible `HitConfirm`; the target received a visible `HULL HIT`; and the corresponding cues played. The owner confirmed the uncoached walkthrough and human listening check passed on 2026-10-12. Detailed participant notes were not supplied. The measured arena view had 1,394 triangles and 8 draw calls with 1,227 arena Parts; counts are view-dependent. Four/eight-client M3 scale checks remain deferred and were not required for M7. See [M7 two-client evidence](evidence/M7_TWO_CLIENT_20261012.md), [M7 audio evidence](evidence/M7_AUDIO_20261012.md), and the [closed-test checklist](M7_CLOSED_TEST_CHECKLIST.md).
+
 ## M8 — Meltdown mode
 
 **Goal:** add an original escape phase on top of the proven arena systems.
@@ -143,6 +145,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 **Deliverables:** reactor warning, timed escape phase, discoverable exit, score for kills and escape/survival, and round results.
 
 **Exit gate:** a complete match includes a readable transition from combat to escape and server-verified end conditions.
+
+**Acceptance details:** keep combat live during a configurable reactor warning and the 45-second escape window. A player must fly through the arena's reactor exit while alive; the server derives the ship and checks the live phase and exit distance. Award +100 per kill, +300 for a successful escape, +200 to the first escaper, and +100 to each escaped pilot who survives until the window closes. The server resolves final results from replicated score/kills and resets escape state for the next round.
 
 ## Later — Cosmetics and monetization
 

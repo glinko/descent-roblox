@@ -12,6 +12,7 @@ local override: Frame? = nil
 local captured = true
 local focused = true
 local menuOpen = false
+local inputBlocked = false
 local started = false
 
 local function clear()
@@ -20,13 +21,19 @@ local function clear()
 end
 
 local function updateMouse()
-	local active = captured and focused and not menuOpen and UserInputService:GetFocusedTextBox() == nil
+	local active = captured and focused and not menuOpen and not inputBlocked and UserInputService:GetFocusedTextBox() == nil
 	UserInputService.MouseBehavior = if active then Enum.MouseBehavior.LockCenter else Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = not active
 end
 
 function InputController.IsCaptured(): boolean
-	return captured and focused and not menuOpen and UserInputService:GetFocusedTextBox() == nil
+	return captured and focused and not menuOpen and not inputBlocked and UserInputService:GetFocusedTextBox() == nil
+end
+
+function InputController.SetBlocked(blocked: boolean)
+	inputBlocked = blocked
+	clear()
+	updateMouse()
 end
 
 function InputController.SetStudioOverride(frame: Frame?)
@@ -59,6 +66,7 @@ function InputController.Start(respawn: () -> ())
 	started = true
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then return end
+		if inputBlocked then return end
 		if input.KeyCode == Enum.KeyCode.F then
 			captured = not captured
 			clear()

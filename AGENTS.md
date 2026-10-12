@@ -2,13 +2,16 @@
 
 ## Current scope
 
-- Work only on the active milestone; do not advance until its acceptance gate passes unless the owner explicitly changes scope. M5 runtime acceptance passed; save/reopen the active place before starting M6.
-- Current sequence: M0 foundation, M1 Flight Sandbox, M2 Combat Sandbox, M3 Multiplayer foundation, M4 PvP greybox arena, M5 pickups, then M6 match loop.
-- M3 two-client acceptance passed. The owner deferred four/eight-client scale runs until Windows resources are cleaned up; keep those checks pending. M5 pickup acceptance passed in Studio, but its place-file save/reopen check remains pending.
+- Work only on the active milestone; do not advance until its acceptance gate passes unless the owner explicitly changes scope. M6 runtime acceptance passed, and the owner confirmed reopening and checking the saved place on 2026-10-12. M7 closed-test and human-listening checks were confirmed complete by the owner on 2026-10-12; M8 Meltdown is active.
+- Current sequence: M0 foundation, M1 Flight Sandbox, M2 Combat Sandbox, M3 Multiplayer foundation, M4 PvP greybox arena, M5 pickups, M6 match loop, M7 readability and closed test, then M8 Meltdown.
+- M3 two-client acceptance passed. The owner deferred four/eight-client scale runs until Windows resources are cleaned up; keep those checks pending and do not start them without a new request.
 - M0 must contain setup and bootstrapping only. Do not add flight, combat, lobby, matchmaking, progression, or monetization code to M0.
 - M1 is complete only when the flight acceptance checks in docs/MVP.md pass in local Roblox Studio.
 - M2 is complete only when two local test players can damage, kill, and respawn through the server and malformed/cooldown fire requests are rejected.
 - Do not report M3 four/eight-client checks as passed until they are run after the owner frees Windows resources.
+- M7 includes the first-run briefing, readable HUD, confirmed-hit/incoming-damage feedback, a scene-performance pass, and a closed-test checklist. Do not claim the closed-test exit gate without an uncoached tester confirming controls, health, score, and round state.
+- M8 adds the warning, timed escape phase, discoverable server-verified reactor exit, and server-awarded escape/survival scoring. Preserve the kill target and keep combat available during warning and escape.
+- Do not publish the experience or upload it. Use only original authored content; do not import third-party models, audio, or other assets.
 
 ## Roblox Studio
 
@@ -26,6 +29,7 @@
 - M2 fire requests may contain only an aim direction. The server derives the muzzle, validates aim/cooldown/alive state, raycasts, and applies damage.
 - Do not add dependencies or frameworks without a documented need.
 - Keep documentation in sync with actual DataModel paths and tested behavior.
+- Script Sync can create a controller when its source file is written. Inspect the Studio path before creating it through MCP; do not insert a second copy into an already synchronized script. Check canonical disk and Studio sources before saving or starting a test.
 
 ## Milestone completion
 

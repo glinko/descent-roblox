@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
 	<External>null</External>
 	<External>nil</External>
 	<Item class="Workspace" referent="RBX2AA82D25ED8F4D6A89C80DC0FB54BD29">
@@ -129,27 +129,27 @@
 		<Item class="Camera" referent="RBXA315027BDB14479C9C0B7352251AEAB5">
 			<Properties>
 				<CoordinateFrame name="CFrame">
-					<X>65.6147537</X>
-					<Y>259.621979</Y>
-					<Z>37.7658806</Z>
-					<R00>-0.728163779</R00>
-					<R01>-0.237325624</R01>
-					<R02>-0.643003881</R02>
-					<R10>-0</R10>
-					<R11>0.938139617</R11>
-					<R12>-0.346256971</R12>
-					<R20>0.685403168</R20>
-					<R21>-0.25213179</R21>
-					<R22>-0.683119297</R22>
+					<X>59.9466896</X>
+					<Y>257.497559</Y>
+					<Z>24.0414562</Z>
+					<R00>-0.72816366</R00>
+					<R01>-0.237325594</R01>
+					<R02>-0.643003941</R02>
+					<R10>1.4901163e-08</R10>
+					<R11>0.938139558</R11>
+					<R12>-0.346256912</R12>
+					<R20>0.685403228</R20>
+					<R21>-0.252131701</R21>
+					<R22>-0.683119237</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>512</X>
-					<Y>500</Y>
-					<Z>512</Z>
+					<X>506.332062</X>
+					<Y>497.87558</Y>
+					<Z>498.275604</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -36726,7 +36726,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">01 / FLIGHT HALL  â</string>
+									<string name="Text">01 / FLIGHT HALL  &#226;&#134;&#146;</string>
 									<Color3 name="TextColor3">
 										<R>0.313725501</R>
 										<G>0.90196079</G>
@@ -36990,7 +36990,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">02 / ASCENT SHAFT  â</string>
+									<string name="Text">02 / ASCENT SHAFT  &#226;&#134;&#145;</string>
 									<Color3 name="TextColor3">
 										<R>1</R>
 										<G>0.670588255</G>
@@ -37254,7 +37254,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">03 / UPPER ROUTE  â</string>
+									<string name="Text">03 / UPPER ROUTE  &#226;&#134;&#144;</string>
 									<Color3 name="TextColor3">
 										<R>0.647058845</R>
 										<G>0.509803951</G>
@@ -37518,7 +37518,7 @@ AAAJAAAATWlsZXN0b25lAgIAAABNMQ==]]></BinaryString>
 									<int name="MaxVisibleGraphemes">-1</int>
 									<string name="OpenTypeFeatures"></string>
 									<bool name="RichText">false</bool>
-									<string name="Text">04 / RETURN SHAFT  â</string>
+									<string name="Text">04 / RETURN SHAFT  &#226;&#134;&#147;</string>
 									<Color3 name="TextColor3">
 										<R>0.450980395</R>
 										<G>0.941176474</G>
@@ -134624,6 +134624,7 @@ local override: Frame? = nil
 local captured = true
 local focused = true
 local menuOpen = false
+local inputBlocked = false
 local started = false
 
 local function clear()
@@ -134632,13 +134633,19 @@ local function clear()
 end
 
 local function updateMouse()
-	local active = captured and focused and not menuOpen and UserInputService:GetFocusedTextBox() == nil
+	local active = captured and focused and not menuOpen and not inputBlocked and UserInputService:GetFocusedTextBox() == nil
 	UserInputService.MouseBehavior = if active then Enum.MouseBehavior.LockCenter else Enum.MouseBehavior.Default
 	UserInputService.MouseIconEnabled = not active
 end
 
 function InputController.IsCaptured(): boolean
-	return captured and focused and not menuOpen and UserInputService:GetFocusedTextBox() == nil
+	return captured and focused and not menuOpen and not inputBlocked and UserInputService:GetFocusedTextBox() == nil
+end
+
+function InputController.SetBlocked(blocked: boolean)
+	inputBlocked = blocked
+	clear()
+	updateMouse()
 end
 
 function InputController.SetStudioOverride(frame: Frame?)
@@ -134671,6 +134678,7 @@ function InputController.Start(respawn: () -> ())
 	started = true
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then return end
+		if inputBlocked then return end
 		if input.KeyCode == Enum.KeyCode.F then
 			captured = not captured
 			clear()
@@ -134934,13 +134942,13 @@ function HUDController.Start(respawn: () -> ())
 	end)
 	local status = label(gui, "Status", UDim2.new(0, 22, 1, -88), UDim2.new(1, -44, 0, 25), "Waiting for ship...")
 	status.TextXAlignment = Enum.TextXAlignment.Left
-	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset between rounds  |  F cursor")
-	controls.TextSize = 13
+	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "H  FLIGHT BRIEFING  |  F  FREE / CAPTURE CURSOR  |  R  RESET OUTSIDE ACTIVE ROUNDS")
+	controls.TextSize = 14
 	controls.TextXAlignment = Enum.TextXAlignment.Left
 	controls.TextWrapped = true
 	local button = Instance.new("TextButton")
 	button.Name = "Respawn"
-	button.Position = UDim2.new(1, -130, 0, 45)
+	button.Position = UDim2.new(1, -130, 1, -130)
 	button.Size = UDim2.fromOffset(108, 30)
 	button.BackgroundColor3 = Color3.fromRGB(28, 43, 57)
 	button.TextColor3 = Color3.fromRGB(220, 240, 250)
@@ -134953,14 +134961,15 @@ function HUDController.Start(respawn: () -> ())
 	board.Name = "Scoreboard"
 	board.AnchorPoint = Vector2.new(1, 0)
 	board.Position = UDim2.new(1, -20, 0, 84)
-	board.Size = UDim2.fromOffset(260, 48)
+	board.Size = UDim2.fromOffset(320, 48)
 	board.BackgroundColor3 = Color3.fromRGB(13, 23, 33)
 	board.BackgroundTransparency = 0.18
 	board.BorderSizePixel = 0
 	board.Parent = gui
-	local header = label(board, "ScoreTitle", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 0, 18), "PILOT                     SCORE   K   D")
+	local header = label(board, "ScoreTitle", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 0, 18), ("%-14s %5s %5s %6s"):format("PILOT", "SCORE", "KILLS", "DEATHS"))
 	header.TextXAlignment = Enum.TextXAlignment.Left
 	header.TextSize = 12
+	header.Font = Enum.Font.Code
 	type ScoreEntry = {player: Player, score: number, kills: number, deaths: number}
 	local scoreRows: {TextLabel} = {}
 	local scoreCache: {[number]: {score: number, kills: number, deaths: number}} = {}
@@ -134986,17 +134995,18 @@ function HUDController.Start(respawn: () -> ())
 			if a.kills ~= b.kills then return a.kills > b.kills end
 			return a.player.UserId < b.player.UserId
 		end)
-		board.Size = UDim2.fromOffset(260, 28 + #roster * 20)
+		board.Size = UDim2.fromOffset(320, 28 + #roster * 20)
 		for index, entry in roster do
 			local row = scoreRows[index]
 			if not row then
 				row = label(board, "ScoreRow" .. index, UDim2.fromOffset(10, 24 + (index - 1) * 20), UDim2.new(1, -20, 0, 18), "")
 				row.TextSize = 13
+				row.Font = Enum.Font.Code
 				row.TextXAlignment = Enum.TextXAlignment.Left
 				scoreRows[index] = row
 			end
 			row.Position = UDim2.fromOffset(10, 24 + (index - 1) * 20)
-			row.Text = ("%-14s %5d %3d %3d"):format(string.sub(entry.player.Name, 1, 14), entry.score, entry.kills, entry.deaths)
+			row.Text = ("%-14s %5d %5d %6d"):format(string.sub(entry.player.Name, 1, 14), entry.score, entry.kills, entry.deaths)
 			row.TextColor3 = if entry.player == Players.LocalPlayer then Color3.fromRGB(112, 230, 255) else Color3.fromRGB(218, 239, 250)
 			row.Visible = true
 		end
@@ -135160,6 +135170,7 @@ return WeaponController
 						<ProtectedString name="Source"><![CDATA[--!strict
 
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
 local CombatFXController = {}
@@ -135182,8 +135193,61 @@ end
 function CombatFXController.Start(combatFX: RemoteEvent)
 	assert(not started, "CombatFXController already started")
 	started = true
-	combatFX.OnClientEvent:Connect(function(kind: string, first: Vector3, second: Vector3?)
-		if kind == "Laser" and second then
+	local feedbackGui = Instance.new("ScreenGui")
+	feedbackGui.Name = "CombatFeedback"
+	feedbackGui.ResetOnSpawn = false
+	feedbackGui.IgnoreGuiInset = true
+	feedbackGui.DisplayOrder = 13
+	feedbackGui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local hitMarker = Instance.new("TextLabel")
+	hitMarker.Name = "HitConfirm"
+	hitMarker.AnchorPoint = Vector2.new(0.5, 0.5)
+	hitMarker.Position = UDim2.fromScale(0.5, 0.5)
+	hitMarker.Size = UDim2.fromOffset(34, 34)
+	hitMarker.BackgroundTransparency = 1
+	hitMarker.Text = "×"
+	hitMarker.TextColor3 = Color3.fromRGB(255, 255, 255)
+	hitMarker.TextStrokeColor3 = Color3.fromRGB(7, 17, 25)
+	hitMarker.TextStrokeTransparency = 0.1
+	hitMarker.Font = Enum.Font.GothamBold
+	hitMarker.TextSize = 30
+	hitMarker.Visible = false
+	hitMarker.Parent = feedbackGui
+
+	local damageNotice = Instance.new("TextLabel")
+	damageNotice.Name = "DamageNotice"
+	damageNotice.AnchorPoint = Vector2.new(0.5, 0.5)
+	damageNotice.Position = UDim2.new(0.5, 0, 0.58, 0)
+	damageNotice.Size = UDim2.fromOffset(280, 32)
+	damageNotice.BackgroundTransparency = 1
+	damageNotice.TextStrokeColor3 = Color3.fromRGB(7, 17, 25)
+	damageNotice.TextStrokeTransparency = 0.15
+	damageNotice.Font = Enum.Font.GothamBold
+	damageNotice.TextSize = 18
+	damageNotice.Visible = false
+	damageNotice.Parent = feedbackGui
+	local hitGeneration = 0
+	local damageGeneration = 0
+
+	combatFX.OnClientEvent:Connect(function(kind: string, first: any, second: any)
+		if kind == "HitConfirm" then
+			hitGeneration += 1
+			local generation = hitGeneration
+			hitMarker.Visible = true
+			task.delay(0.2, function()
+				if hitGeneration == generation then hitMarker.Visible = false end
+			end)
+		elseif kind == "ShieldHit" or kind == "HullHit" then
+			damageGeneration += 1
+			local generation = damageGeneration
+			damageNotice.Text = if kind == "ShieldHit" then "SHIELD HIT" else "HULL HIT"
+			damageNotice.TextColor3 = if kind == "ShieldHit" then Color3.fromRGB(112, 230, 255) else Color3.fromRGB(255, 155, 132)
+			damageNotice.Visible = true
+			task.delay(0.75, function()
+				if damageGeneration == generation then damageNotice.Visible = false end
+			end)
+		elseif kind == "Laser" and typeof(first) == "Vector3" and typeof(second) == "Vector3" then
 			local delta = second - first
 			local length = delta.Magnitude
 			if length < 0.05 then return end
@@ -135191,13 +135255,13 @@ function CombatFXController.Start(combatFX: RemoteEvent)
 			tracer.Size = Vector3.new(0.09, 0.09, length)
 			tracer.CFrame = CFrame.lookAt(first, second) * CFrame.new(0, 0, -length / 2)
 			Debris:AddItem(tracer, 0.09)
-		elseif kind == "Impact" then
+		elseif kind == "Impact" and typeof(first) == "Vector3" then
 			local flash = makeEffectPart("LaserImpact", Color3.fromRGB(150, 245, 255))
 			flash.Shape = Enum.PartType.Ball
 			flash.Size = Vector3.one * 0.7
 			flash.CFrame = CFrame.new(first)
 			Debris:AddItem(flash, 0.14)
-		elseif kind == "Explosion" then
+		elseif kind == "Explosion" and typeof(first) == "Vector3" then
 			local pulse = makeEffectPart("ShipExplosion", Color3.fromRGB(255, 142, 70))
 			pulse.Shape = Enum.PartType.Ball
 			pulse.Size = Vector3.one * 1.2
@@ -135283,7 +135347,7 @@ return PickupController
 						<UniqueId name="UniqueId">3c9626157fc275620adeb0c8000009ff</UniqueId>
 					</Properties>
 				</Item>
-			<Item class="ModuleScript" referent="RBXB5D28C3BE8B9409A91CD6631970D6B38">
+				<Item class="ModuleScript" referent="RBXBCA7DD83AECD4ACB9C3AB2CB4722A2B9">
 					<Properties>
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[--!strict
@@ -135335,7 +135399,7 @@ function MatchHUDController.Start()
 	subtitle.BackgroundTransparency = 1
 	subtitle.TextColor3 = Color3.fromRGB(198, 216, 228)
 	subtitle.Font = Enum.Font.GothamMedium
-	subtitle.TextSize = 12
+	subtitle.TextSize = 14
 	subtitle.Text = "WAITING FOR MATCH STATE"
 	subtitle.Parent = panel
 
@@ -135447,9 +135511,8 @@ function MatchHUDController.Start()
 end
 
 return MatchHUDController
-
 ]]></ProtectedString>
-						<string name="ScriptGuid">{B5D28C3B-E8B9-409A-91CD-6631970D6B38}</string>
+						<string name="ScriptGuid">{DDA20BF2-4542-4958-8325-E1AE80DF007D}</string>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -135458,9 +135521,234 @@ return MatchHUDController
 						<BinaryString name="SerializedOverrides"></BinaryString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-						<UniqueId name="UniqueId">b5d28c3be8b9409a91cd6631970d6b38</UniqueId>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000f64</UniqueId>
 					</Properties>
-				</Item></Item>
+				</Item>
+				<Item class="ModuleScript" referent="RBXAE6C33320C30477B91DD482DCF228D0F">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local TutorialController = {}
+local started = false
+
+local function makeLabel(parent: Instance, name: string, position: UDim2, size: UDim2, text: string, textSize: number): TextLabel
+	local result = Instance.new("TextLabel")
+	result.Name = name
+	result.Position = position
+	result.Size = size
+	result.BackgroundTransparency = 1
+	result.TextColor3 = Color3.fromRGB(226, 241, 250)
+	result.TextStrokeColor3 = Color3.fromRGB(5, 11, 18)
+	result.TextStrokeTransparency = 0.72
+	result.Font = Enum.Font.GothamMedium
+	result.TextSize = textSize
+	result.Text = text
+	result.TextWrapped = true
+	result.TextXAlignment = Enum.TextXAlignment.Left
+	result.Parent = parent
+	return result
+end
+
+function TutorialController.Start(setInputBlocked: (boolean) -> ())
+	assert(not started, "TutorialController already started")
+	started = true
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "FlightBriefing"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 12
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local backdrop = Instance.new("Frame")
+	backdrop.Name = "Backdrop"
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.BackgroundColor3 = Color3.fromRGB(3, 8, 14)
+	backdrop.BackgroundTransparency = 0.38
+	backdrop.BorderSizePixel = 0
+	backdrop.Visible = true
+	backdrop.Parent = gui
+
+	local panel = Instance.new("Frame")
+	panel.Name = "BriefingPanel"
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Position = UDim2.fromScale(0.5, 0.5)
+	panel.Size = UDim2.new(0.88, 0, 0, 360)
+	panel.BackgroundColor3 = Color3.fromRGB(13, 25, 37)
+	panel.BorderSizePixel = 0
+	panel.Parent = gui
+	local sizeConstraint = Instance.new("UISizeConstraint")
+	sizeConstraint.MinSize = Vector2.new(280, 360)
+	sizeConstraint.MaxSize = Vector2.new(520, 360)
+	sizeConstraint.Parent = panel
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = panel
+	local border = Instance.new("UIStroke")
+	border.Color = Color3.fromRGB(66, 157, 191)
+	border.Thickness = 1
+	border.Transparency = 0.2
+	border.Parent = panel
+
+	local title = makeLabel(panel, "Title", UDim2.fromOffset(18, 14), UDim2.new(1, -36, 0, 28), "FLIGHT BRIEFING", 20)
+	title.Font = Enum.Font.GothamBold
+	title.TextColor3 = Color3.fromRGB(112, 230, 255)
+	local objective = makeLabel(panel, "Objective", UDim2.fromOffset(18, 44), UDim2.new(1, -36, 0, 24), "ANARCHY  •  FIRST TO 20 KILLS", 14)
+	objective.Font = Enum.Font.GothamBold
+	local divider = Instance.new("Frame")
+	divider.Name = "Divider"
+	divider.Position = UDim2.fromOffset(18, 74)
+	divider.Size = UDim2.new(1, -36, 0, 1)
+	divider.BackgroundColor3 = Color3.fromRGB(66, 157, 191)
+	divider.BackgroundTransparency = 0.35
+	divider.BorderSizePixel = 0
+	divider.Parent = panel
+
+	local controls = makeLabel(panel, "Controls", UDim2.fromOffset(18, 86), UDim2.new(1, -36, 0, 96),
+		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM + LASER   MOUSE / LEFT CLICK\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
+	controls.TextYAlignment = Enum.TextYAlignment.Top
+
+	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 116),
+		"100 HULL. SHIELDS absorb hits before hull.\nFly through glowing orbs to collect pickups.\nSCORE/K = KILLS; D = DEATHS.\nRounds last 7:00. First to 20 kills wins.\nAt 7:00, highest score wins; a tie draws.\nR resets only between rounds.\nMissile packs give reserve ammo; launcher is not enabled yet.", 13)
+	rules.TextYAlignment = Enum.TextYAlignment.Top
+	rules.TextColor3 = Color3.fromRGB(192, 211, 225)
+
+	local close = Instance.new("TextButton")
+	close.Name = "Close"
+	close.AnchorPoint = Vector2.new(1, 1)
+	close.Position = UDim2.new(1, -16, 1, -12)
+	close.Size = UDim2.fromOffset(110, 28)
+	close.BackgroundColor3 = Color3.fromRGB(29, 61, 78)
+	close.TextColor3 = Color3.fromRGB(239, 249, 255)
+	close.Font = Enum.Font.GothamBold
+	close.TextSize = 13
+	close.Text = "CLOSE  •  H"
+	close.AutoButtonColor = true
+	close.Parent = panel
+	local closeCorner = Instance.new("UICorner")
+	closeCorner.CornerRadius = UDim.new(0, 5)
+	closeCorner.Parent = close
+
+	local toggle = Instance.new("TextButton")
+	toggle.Name = "ToggleBriefing"
+	toggle.AnchorPoint = Vector2.new(0, 1)
+	toggle.Position = UDim2.new(0, 22, 1, -130)
+	toggle.Size = UDim2.fromOffset(108, 30)
+	toggle.BackgroundColor3 = Color3.fromRGB(28, 43, 57)
+	toggle.TextColor3 = Color3.fromRGB(220, 240, 250)
+	toggle.Font = Enum.Font.GothamMedium
+	toggle.TextSize = 13
+	toggle.Text = "HELP  /  H"
+	toggle.AutoButtonColor = true
+	toggle.Parent = gui
+	local toggleCorner = Instance.new("UICorner")
+	toggleCorner.CornerRadius = UDim.new(0, 5)
+	toggleCorner.Parent = toggle
+
+	local function setOpen(isOpen: boolean)
+		panel.Visible = isOpen
+		backdrop.Visible = isOpen
+		toggle.Text = if isOpen then "CLOSE  /  H" else "HELP  /  H"
+		setInputBlocked(isOpen)
+	end
+	close.Activated:Connect(function() setOpen(false) end)
+	toggle.Activated:Connect(function() setOpen(not panel.Visible) end)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or input.KeyCode ~= Enum.KeyCode.H then return end
+		setOpen(not panel.Visible)
+	end)
+
+	setOpen(true)
+end
+
+return TutorialController
+]]></ProtectedString>
+						<string name="ScriptGuid">{6243F6A7-4BC2-418D-8B43-E4E67E1B111C}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">TutorialController</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800001479</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBX92EA6A92BBC6431495FC0A6F5ED58B89">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+local ContentProvider = game:GetService("ContentProvider")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local Config = require(ReplicatedStorage.Shared.Config.AudioConfig)
+
+local AudioController = {}
+local started = false
+
+function AudioController.Start(combatFX: RemoteEvent)
+	assert(not started, "AudioController already started")
+	started = true
+	local folder = Instance.new("Folder")
+	folder.Name = "ProjectDescentAudio"
+	folder.Parent = SoundService
+	local sounds: {[string]: Sound} = {}
+	local preload: {Instance} = {}
+	for name, cue in Config do
+		local sound = Instance.new("Sound")
+		sound.Name = name
+		sound.SoundId = cue.SoundId
+		sound.Volume = cue.Volume
+		sound.Looped = false
+		sound.Parent = folder
+		sounds[name] = sound
+		table.insert(preload, sound)
+	end
+
+	-- These personal cues use four reusable, non-positional sounds. They are
+	-- driven by accepted shots and damage confirmed by the server.
+	combatFX.OnClientEvent:Connect(function(kind: string)
+		local sound = sounds[kind]
+		if not sound then return end
+		sound:Stop()
+		sound.TimePosition = 0
+		sound:Play()
+	end)
+
+	-- Asset loading must not block flight, HUD, or controller startup.
+	task.spawn(function()
+		local ok, err = pcall(function()
+			ContentProvider:PreloadAsync(preload, function(contentId, status)
+				if status ~= Enum.AssetFetchStatus.Success then
+					warn(("[Project Descent] Audio asset unavailable: %s (%s)"):format(contentId, status.Name))
+				end
+			end)
+		end)
+		if not ok then warn("[Project Descent] Audio preload failed: " .. tostring(err)) end
+	end)
+end
+
+return AudioController
+]]></ProtectedString>
+						<string name="ScriptGuid">{97CC31FD-5D8F-4B72-9191-81B37D9CD402}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">AudioController</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800001d88</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
 			<Item class="LocalScript" referent="RBX507D537415064C0E909C569C09C49DDD">
 				<Properties>
 					<ProtectedString name="Source"><![CDATA[--!strict
@@ -135480,8 +135768,10 @@ if ProjectConfig.GameplayEnabled then
 	local Camera = require(controllers:WaitForChild("CameraController"))
 	local HUD = require(controllers:WaitForChild("HUDController"))
 	local MatchHUD = require(controllers:WaitForChild("MatchHUDController"))
+	local Tutorial = require(controllers:WaitForChild("TutorialController"))
 	local Weapon = require(controllers:WaitForChild("WeaponController"))
 	local CombatFX = require(controllers:WaitForChild("CombatFXController"))
+	local Audio = require(controllers:WaitForChild("AudioController"))
 	local Pickups = require(controllers:WaitForChild("PickupController"))
 	local reset = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SandboxRespawn") :: RemoteEvent
 	local firePrimary = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FirePrimary") :: RemoteEvent
@@ -135492,8 +135782,10 @@ if ProjectConfig.GameplayEnabled then
 	Camera.Start()
 	HUD.Start(respawn)
 	MatchHUD.Start()
+	Tutorial.Start(Input.SetBlocked)
 	Weapon.Start(firePrimary)
 	CombatFX.Start(combatFX)
+	Audio.Start(combatFX)
 	Pickups.Start()
 	local ships = workspace:WaitForChild("Ships")
 	local function added(ship: Instance)
@@ -136104,7 +136396,7 @@ return table.freeze({
 						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a02</UniqueId>
 					</Properties>
 				</Item>
-			<Item class="ModuleScript" referent="RBX19FC0A6F6CAE498F96CD4FEA3D936D38">
+				<Item class="ModuleScript" referent="RBX2AD8EB239367473A8B57B449A360E75C">
 					<Properties>
 						<Content name="LinkedSource"><null></null></Content>
 						<ProtectedString name="Source"><![CDATA[--!strict
@@ -136117,8 +136409,9 @@ return table.freeze({
 	ReadyCountdownSeconds = 5,
 	ResultsDurationSeconds = 8,
 })
+
 ]]></ProtectedString>
-						<string name="ScriptGuid">{19FC0A6F-6CAE-498F-96CD-4FEA3D936D38}</string>
+						<string name="ScriptGuid">{E8FA9776-D3DD-4559-8257-8750FF23123F}</string>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
@@ -136127,9 +136420,39 @@ return table.freeze({
 						<BinaryString name="SerializedOverrides"></BinaryString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-						<UniqueId name="UniqueId">19fc0a6f6cae498f96cd4fea3d936d38</UniqueId>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000f66</UniqueId>
 					</Properties>
-				</Item></Item>
+				</Item>
+				<Item class="ModuleScript" referent="RBXDD9DC94FE7674E35A7C04FB72D6B26CD">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[--!strict
+
+export type Cue = { SoundId: string, Volume: number }
+
+local cues: {[string]: Cue} = {
+	LaserShot = { SoundId = "rbxassetid://79168356351508", Volume = 0.24 },
+	HitConfirm = { SoundId = "rbxassetid://73462767631327", Volume = 0.35 },
+	ShieldHit = { SoundId = "rbxassetid://122141914056928", Volume = 0.32 },
+	HullHit = { SoundId = "rbxassetid://103995857628923", Volume = 0.32 },
+}
+
+for _, cue in cues do table.freeze(cue) end
+return table.freeze(cues)
+]]></ProtectedString>
+						<string name="ScriptGuid">{C11F0693-9A93-4D98-A90C-BAAB35DE8E35}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">AudioConfig</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">3c9626157fc275620adeb0c800001d8a</UniqueId>
+					</Properties>
+				</Item>
+			</Item>
 			<Item class="Folder" referent="RBXE9BBD2CC39E44805BA8B7953FE48CBE9">
 				<Properties>
 					<Color3 name="IconTint">
@@ -136761,6 +137084,7 @@ local function onFirePrimary(player: Player, aimDirection: any)
 	local endpoint = if result then result.Position else origin + direction * Config.PrimaryRange
 	makeTracer(origin, endpoint)
 	local fx = ReplicatedStorage.Remotes:FindFirstChild("CombatFX") :: RemoteEvent?
+	if fx then fx:FireClient(player, "LaserShot") end
 	if result and fx then fx:FireAllClients("Impact", endpoint) end
 
 	if result then
@@ -136773,9 +137097,13 @@ local function onFirePrimary(player: Player, aimDirection: any)
 				if not ShipService.IsSpawnProtected(targetPlayer) then
 					local oldHealth = targetPlayer:GetAttribute("Health")
 					if typeof(oldHealth) == "number" and oldHealth > 0 then
-						local hullDamage = PickupService.AbsorbShieldDamage(player, PickupService.GetPrimaryDamage(player))
+						local hullDamage = PickupService.AbsorbShieldDamage(targetPlayer, PickupService.GetPrimaryDamage(player))
 						local newHealth = math.max(0, oldHealth - hullDamage)
 						ShipService.SetHealth(targetPlayer, newHealth)
+						if fx then
+							fx:FireClient(targetPlayer, if hullDamage > 0 then "HullHit" else "ShieldHit")
+							fx:FireClient(player, "HitConfirm")
+						end
 						if newHealth <= 0 then
 							local killed = ShipService.Eliminate(targetPlayer)
 							if killed then
@@ -137333,9 +137661,9 @@ local function loadSpawnPoints()
 	end
 	if #taggedMarkers == 0 then
 		-- Keep a previously saved M4 place playable when its Edit DataModel predates M5.
-		-- The resulting markers still use the same CollectionService contract as authored points.
+		-- Generated markers use the same CollectionService contract as authored points.
 		local spawnCenter = markers:FindFirstChild("Spawn_Central")
-		assert(spawnCenter and spawnCenter:IsA("BasePart"), "Arena's central FlightSpawn marker is missing")
+		assert(spawnCenter and spawnCenter:IsA("BasePart"), "Arena central FlightSpawn marker is missing")
 		local cellSize = pvpArena:GetAttribute("CellSize")
 		assert(typeof(cellSize) == "number" and cellSize > 0, "Arena CellSize is missing")
 		local runtimeMarkers = markers:FindFirstChild("PickupSpawnsRuntime")
@@ -137530,6 +137858,7 @@ function PickupService.Start()
 end
 
 return PickupService
+
 ]]></ProtectedString>
 					<string name="ScriptGuid">{6B2CC658-56E4-431C-A7B7-E9E025E545EA}</string>
 					<BinaryString name="AttributesSerialize"></BinaryString>
@@ -137543,7 +137872,7 @@ return PickupService
 					<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000a04</UniqueId>
 				</Properties>
 			</Item>
-		<Item class="ModuleScript" referent="RBXE83529F685264744B400EFDCA534022A">
+			<Item class="ModuleScript" referent="RBX688924F5347E45B79C0943DA3FB4F507">
 				<Properties>
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[--!strict
@@ -137835,8 +138164,9 @@ function MatchService.Start()
 end
 
 return MatchService
+
 ]]></ProtectedString>
-					<string name="ScriptGuid">{E83529F6-8526-4744-B400-EFDCA534022A}</string>
+					<string name="ScriptGuid">{41ACBD49-091F-4805-9698-913129EDA4A2}</string>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
@@ -137845,9 +138175,10 @@ return MatchService
 					<BinaryString name="SerializedOverrides"></BinaryString>
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					<UniqueId name="UniqueId">e83529f685264744b400efdca534022a</UniqueId>
+					<UniqueId name="UniqueId">3c9626157fc275620adeb0c800000f68</UniqueId>
 				</Properties>
-			</Item></Item>
+			</Item>
+		</Item>
 		<Item class="Script" referent="RBXC0D2348AD4184072BA3472C5981677BB">
 			<Properties>
 				<ProtectedString name="Source"><![CDATA[--!strict

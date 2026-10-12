@@ -33,9 +33,11 @@ Client to server messages express input or intent. The client never reports auth
 | MatchState | Server → All Clients | RemoteEvent | M6 implemented: publish canonical phase, score target, timer, result, and player count |
 | GetMatchState | Client → Server | RemoteFunction | M6 implemented: request the current server snapshot; no payload |
 | PlayerKilled / ScoreUpdated | Server → Client | RemoteEvent | M3 implemented: publish server-decided kills and scoreboard values |
-| CombatFX | Server → All Clients | RemoteEvent | Implemented in M2: impact/explosion presentation only; never changes gameplay |
+| CombatFX | Server → All / Individual Clients | RemoteEvent | Impact/explosion presentation to all clients; accepted `LaserShot` and `HitConfirm` cues to the shooter, `ShieldHit` / `HullHit` to the target; never changes gameplay |
 
 Match state messages are implemented in M6. State updates are server-originated; clients only request an initial snapshot. The snapshot has no client-to-server rate-limited mutation path.
+
+M7 audio and feedback reuse `CombatFX`. `LaserShot` is emitted only after the firing player's request passes the server checks. `HitConfirm` and incoming-damage cues follow a successful authoritative hit with spawn protection checked. The target's shield absorbs damage; any remainder reduces the target's hull. `ShieldHit` means the shield absorbed all damage; `HullHit` takes priority when any damage reaches the hull, including partial shield overflow. Clients use these messages for UI and local audio only.
 
 ## Validation rules
 

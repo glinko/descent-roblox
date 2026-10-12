@@ -109,7 +109,7 @@ M4 acceptance passed in local Studio. The one-client run covered both directions
 - [x] Verify HUD resource values, a single active timer, combined timers, and pickup confirmation.
 - [x] Remove the five authored tags temporarily in Edit and launch Play; verify the M4 compatibility fallback generates five tagged markers and active visuals. Stop Play and restore all five authored tags.
 - [x] Inspect final Play Output; only expected M5 ready messages were present. Stop Play and leave Studio in Edit.
-- [ ] Reopen the saved M5 baseline in Studio. The exact pre-M6 M5 place is now retained at `../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx`, but that baseline was not reopened before M6 work began. The current M6 place has been saved and XML-validated; its Studio reopen check is also pending.
+- [ ] Reopen the saved M5 baseline in Studio. The exact pre-M6 M5 place is retained at `../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx`, but that baseline was not reopened before M6 work began. This is separate from the current M6 place, which the owner confirmed reopening on 2026-10-12 (see M6 acceptance below).
 
 M5 gameplay acceptance passed in local Studio on 2026-10-12. The five tagged markers remain in the saved M6 place, and the pre-M6 snapshot preserves the prior M5 state. The M5 gameplay evidence is in [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md).
 
@@ -121,7 +121,7 @@ M5 gameplay acceptance passed in local Studio on 2026-10-12. The five tagged mar
 - [x] One-client M6 startup smoke showed the match HUD and expected server/client readiness messages; a server-emitted target snapshot rendered the winner, target, and 20-kill result text.
 - [x] Remove the temporary Studio-only acceptance probe; verify it is absent from the active DataModel and saved place.
 - [x] Save M6 scripts/config/HUD into `ProjectDescent.rbxlx`; verify well-formed XML, preservation of all 1,361 prior instances/referents, three new ModuleScripts, and exact source match for all ten changed/new Luau scripts. Preserve the prior M5 file byte-for-byte.
-- [ ] Reopen the saved M6 place in Studio and verify the M6 DataModel loads. Windows desktop control could not initialize in this session, so this remains pending.
+- [x] The owner reopened the saved M6 place in Studio and confirmed it looked correct on 2026-10-12 (user-reported confirmation).
 
 The target test used a temporary server-side Studio probe to call the same `ScoreService.RecordElimination` method used by authoritative combat, then verified MatchService's target transition and restart. It did not simulate twenty player-fired laser hits. HUD text was checked separately in one-client Play; the two-client visual probe could not start because the test clients failed to join during its timeout. Timeout testing used a temporary 12-second round config to avoid a seven-minute wait; the production 420-second value was restored. The two-client runtime gate passed. Four/eight-client scale checks remain deferred from M3. See [evidence/M6_ANARCHY_20261012.md](evidence/M6_ANARCHY_20261012.md).
 
@@ -135,4 +135,17 @@ The target test used a temporary server-side Studio probe to call the same `Scor
 | M3 | saved project place and uncommitted source tree | Two-client authoritative movement/combat, replicated score/respawn, disconnect cleanup; four-client scale attempt | Two-client gate passed. Four-client startup hit the 8 GB machine's memory limit; eight-client run pending. Place save complete; commit and scale checks remain open. | evidence/M3_ACCEPTANCE_20261012.md |
 | M4 | saved and reopened `ProjectDescent.rbxlx` | Generate arena; fly all loops, shafts, and diagonal in both directions; check protection, collisions, visuals, and two-client spawn assignment | Passed locally: 925 cells, 845 walls, 8 indexed spawns; route, collision, 2-second shield, save/reopen, and Output checks passed. Four/eight-client tests remain deferred. | evidence/M4_BUILD_20261012.md; evidence/m4-arena-overview-20261012.jpg |
 | M5 | saved M5 snapshot; current place advanced to M6 | Five pickup types, invalid distance, one-time collection, effects, respawn, reset, and fallback markers | One-client gameplay gate passed; M5 saved-place reopen remains pending. Four/eight-client tests remain deferred. | evidence/M5_PICKUPS_20261012.md; ../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx |
-| M6 | saved `ProjectDescent.rbxlx`; 2 clients | Target at 20 server-recorded kills; timeout tie; result presentation; stat reset and automatic restart | Runtime gate passed. XML/source consistency verified; Studio reopen remains pending. Four/eight-client tests remain deferred. | evidence/M6_ANARCHY_20261012.md |
+| M6 | saved `ProjectDescent.rbxlx`; 2 clients | Target at 20 server-recorded kills; timeout tie; result presentation; stat reset and automatic restart | Runtime gate passed. XML/source consistency verified; owner confirmed the place reopened correctly. Four/eight-client tests remain deferred. | evidence/M6_ANARCHY_20261012.md |
+
+## M7 Readability and closed test
+
+- [x] First-run briefing explains keyboard/mouse flight, cursor capture, hull/shield, pickup collection, score target, timer, and the current missile limitation; H opens/closes it.
+- [x] In a two-client local Studio session, a server-raycast hit reduced the target's hull from 100 to 65; the shooter received `HitConfirm` with its marker visible, and the target received `HullHit` with its `HULL HIT` notice visible.
+- [x] In the Studio capture, hull, resource bar, scoreboard, match text, controls, and briefing were legible without overlap in the measured viewport.
+- [x] Capture before/after scene-performance snapshots with SceneAnalysisService and record the measured viewport and counts.
+- [x] Author and import original laser/hit/shield/hull WAV cues, record their Roblox asset IDs, and wire playback. All four loaded and emitted Played/Ended once in a solo server-event probe; the shooter-side shot/hit-confirm cues and target hull-hit cue also played during the two-client hit path.
+- [x] Save the M7 DataModel into `ProjectDescent.rbxlx`; all nine changed/new sources match the saved XML and no temporary test fixture remains.
+- [x] The owner confirmed the uncoached participant walkthrough and human listening check passed on 2026-10-12; the checklist records the sign-off. Detailed tester comments/device information were not supplied.
+- [ ] Keep four/eight-client M3 scale checks deferred until the owner frees Windows resources.
+
+The M7 implementation and measured baseline are recorded in [evidence/M7_READABILITY_20261012.md](evidence/M7_READABILITY_20261012.md). The two-client server damage and shooter/target feedback path passed after reboot. The owner confirmed the uncoached closed-test and human listening checks passed. The original audio assets are imported and connected. Four/eight-client M3 scale checks remain deferred and are not part of the M7 gate.

@@ -15,8 +15,10 @@ if ProjectConfig.GameplayEnabled then
 	local Camera = require(controllers:WaitForChild("CameraController"))
 	local HUD = require(controllers:WaitForChild("HUDController"))
 	local MatchHUD = require(controllers:WaitForChild("MatchHUDController"))
+	local Tutorial = require(controllers:WaitForChild("TutorialController"))
 	local Weapon = require(controllers:WaitForChild("WeaponController"))
 	local CombatFX = require(controllers:WaitForChild("CombatFXController"))
+	local Audio = require(controllers:WaitForChild("AudioController"))
 	local Pickups = require(controllers:WaitForChild("PickupController"))
 	local reset = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SandboxRespawn") :: RemoteEvent
 	local firePrimary = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FirePrimary") :: RemoteEvent
@@ -27,8 +29,10 @@ if ProjectConfig.GameplayEnabled then
 	Camera.Start()
 	HUD.Start(respawn)
 	MatchHUD.Start()
+	Tutorial.Start(Input.SetBlocked)
 	Weapon.Start(firePrimary)
 	CombatFX.Start(combatFX)
+	Audio.Start(combatFX)
 	Pickups.Start()
 	local ships = workspace:WaitForChild("Ships")
 	local function added(ship: Instance)

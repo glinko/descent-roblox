@@ -1,0 +1,12 @@
+{
+  "creatorUserId": "11791775554",
+  "creatorName": "videntiumbias",
+  "importedAt": "2026-10-12",
+  "uploadFeeRobux": 0,
+  "assets": {
+    "laser-shot.wav": "79168356351508",
+    "hit-confirm.wav": "73462767631327",
+    "shield-hit.wav": "122141914056928",
+    "hull-hit.wav": "103995857628923"
+  }
+}

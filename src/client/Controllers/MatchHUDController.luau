@@ -47,7 +47,7 @@ function MatchHUDController.Start()
 	subtitle.BackgroundTransparency = 1
 	subtitle.TextColor3 = Color3.fromRGB(198, 216, 228)
 	subtitle.Font = Enum.Font.GothamMedium
-	subtitle.TextSize = 12
+	subtitle.TextSize = 14
 	subtitle.Text = "WAITING FOR MATCH STATE"
 	subtitle.Parent = panel
 

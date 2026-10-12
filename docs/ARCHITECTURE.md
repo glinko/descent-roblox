@@ -90,6 +90,7 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 - Server Services.CombatService accepts only normalized aim direction from FirePrimary, derives the muzzle from the server's current ship, validates alive/cooldown/aim, performs the raycast, and updates server-owned player health. A hit on world geometry blocks damage. Studio-only shot counters expose accepted/rejected requests for gate evidence.
 - ShipService owns `Health`, `MaxHealth`, `Alive`, and `SpawnProtected`; a short ForceField bubble and HUD status show spawn protection. It destroys an eliminated ship and schedules its respawn. Reset requests cannot override a death timer.
 - WeaponController sends camera aim intent on left click. CombatFXController draws local impact and explosion effects; the server's short tracer replicates to clients. The HUD reads replicated health attributes.
+- AudioController keeps four reusable client-local Sound objects under `SoundService.ProjectDescentAudio`. Original audio asset IDs and volumes live in Shared/Config/AudioConfig. Accepted shots, confirmed hits, and incoming shield/hull damage use server-originated CombatFX messages; audio loading runs separately from controller startup.
 - No score, kill attribution, pickups, match loop, or server-authoritative ship movement is part of M2.
 
 ## Implemented M3 slice
@@ -119,6 +120,12 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 - `MatchService` publishes canonical `Waiting`, `Active`, and `Results` snapshots. It owns winner selection, deterministic timeout draws, no-contest handling, player-stat resets, and automatic restart. The client can request a snapshot but cannot submit match outcomes.
 - `CombatService` and `PickupService` only accept gameplay intents while a round is Active. `ShipService` refuses the manual reset request during an active round; the server still handles death respawn.
 - `MatchHUDController` renders the phase, countdown, kill target, player count, winner/draw, and restart time. It disables the manual reset control while a round is live.
+
+## M7 readability and feedback
+
+- `TutorialController` provides the first-run flight briefing. `HUDController` keeps controls, hull/shield/resources, scoreboard, and combat feed visible; `MatchHUDController` presents round state.
+- `CombatService` emits feedback only after server-accepted shots/hits. `CombatFXController` routes cosmetic UI effects, while `AudioController` plays the original imported audio cues locally. Neither client controller decides damage or score.
+- The M7 two-client technical gate and owner-reported uncoached walkthrough/listening checks passed on 2026-10-12. Four/eight-client M3 runs remain deferred.
 
 ## Authority boundaries
 
