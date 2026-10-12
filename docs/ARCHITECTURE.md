@@ -59,7 +59,7 @@ Workspace
 - Projectiles
 - Runtime
 
-Only objects for completed M0/M1 and the current M2 combat sandbox should exist until later milestones pass their gates.
+Preserve the M1 sandbox and starter scene. M4 adds only the separately named `Workspace.Arena.PvPArena`; do not add M5 pickups, M6 match rules, or later systems before their gates pass.
 
 ## Source-to-DataModel mapping
 
@@ -73,7 +73,7 @@ Roblox Script Sync supports syncing a folder or an individual script. Folder roo
 
 ## Startup
 
-M0 bootstraps are preserved in Git tag m0-foundation. M2 starts ShipService and CombatService on the server and InputController, FlightController, CameraController, HUDController, WeaponController and CombatFXController on the client. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
+M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and FlightService before ShipService and CombatService on the server. FlightService owns the ship assemblies and simulates validated input on the server. The client FlightController samples controls and sends sequenced input snapshots; it does not write force, angular velocity, or assembly position. CameraController follows replicated physics. HUDController displays server-published score, kills and deaths. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
 
 ## Implemented M1 slice
 
@@ -92,6 +92,20 @@ M0 bootstraps are preserved in Git tag m0-foundation. M2 starts ShipService and 
 - WeaponController sends camera aim intent on left click. CombatFXController draws local impact and explosion effects; the server's short tracer replicates to clients. The HUD reads replicated health attributes.
 - No score, kill attribution, pickups, match loop, or server-authoritative ship movement is part of M2.
 
+## Implemented M3 slice
+
+- `ShipService` explicitly sets each ship assembly's network owner to the server with `SetNetworkOwner(nil)` and preserves `Player.ReplicationFocus`. Ships and health/alive attributes remain server-created and are cleaned up on `PlayerRemoving`.
+- `FlightService` receives `ShipInput` as an `UnreliableRemoteEvent` at a client target rate of 30 snapshots/s. It checks a token-bucket rate, strictly increasing sequence, finite bounded translation/rotation, alive state, and the current server ship before accepting controls. It applies the M1 acceleration, damping, rotation and wall-sweep logic to server-owned assemblies. Inputs expire after 0.2 seconds without a fresh packet.
+- `ScoreService` owns `Score`, `Kills` and `Deaths` attributes and publishes `ScoreUpdated` and `PlayerKilled` events. A confirmed lethal server laser hit gives the attacker one kill/score and the victim one death. The HUD shows the replicated table and kill feed.
+- Server ownership removes client authority over ship physics. This M3 slice does not include client prediction; latency feel must be evaluated before any prediction work is added.
+
+## M4 arena construction in progress
+
+- The one-time scene builder in `tools/BuildPvPArena.luau` lays out a 336 × 176 × 336 stud compact arena at a separate world origin. It preserves existing scene content and aborts if a completed `PvPArena` already exists.
+- Cells form a central hub and four side hubs, a main outer loop, an upper loop, a lower reactor loop, a diagonal shortcut, and five two-cell-wide vertical shafts. The builder checks connectivity and named room entrances before creating parts; adjacent boundary faces are merged into larger anchored panels.
+- It creates eight tagged spawn markers with a higher `SpawnPriority`; `SpawnService` prefers this arena and assigns stable indexed markers to up to eight players. The M1 spawn remains the fallback.
+- M4 is not installed in the live place yet. The source builder and static topology checks are ready; Studio application, visual inspection, and flight/collision acceptance remain open.
+
 ## Authority boundaries
 
-Server authority applies to health, damage, deaths, kills, score, weapon cooldown and ammunition, pickup availability, respawn, and match state. Clients send input or intent and render the replicated result. Network ownership and flight replication are an explicit M3 decision; do not treat local physics as authoritative merely because it feels responsive.
+Server authority applies to health, damage, deaths, kills, score, weapon cooldown and ammunition, pickup availability, respawn, match state, and M3 ship simulation. Clients send bounded input or intent and render the replicated result.

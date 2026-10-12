@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local ShipService = require(script.Parent.ShipService)
+local ScoreService = require(script.Parent.ScoreService)
 
 local CombatService = {}
 local lastShotAt: {[Player]: number} = {}
@@ -139,7 +140,10 @@ local function onFirePrimary(player: Player, aimDirection: any)
 						ShipService.SetHealth(targetPlayer, newHealth)
 						if newHealth <= 0 then
 							local killed = ShipService.Eliminate(targetPlayer)
-							if killed and fx then fx:FireAllClients("Explosion", endpoint) end
+							if killed then
+								ScoreService.RecordElimination(player, targetPlayer)
+								if fx then fx:FireAllClients("Explosion", endpoint) end
+							end
 						end
 					end
 				end

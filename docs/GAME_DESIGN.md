@@ -23,6 +23,8 @@ After Anarchy works, a later mode can add a reactor critical warning and a timed
 
 The first PvP arena should be compact enough to learn and should combine large rooms, narrow corridors, horizontal/diagonal links, vertical shafts, loops, and landmarks. Important zones should have multiple routes so a player can pursue or break line of sight.
 
+The M4 layout keeps the existing M1 flight course and adds a separate compact arena with a central cross, four cardinal hubs, an outer loop, a diagonal shortcut, upper/lower loops, five vertical shafts, eight indexed spawn positions, and a reactor landmark. See [M4_ARENA_LAYOUT.md](M4_ARENA_LAYOUT.md) for the route and DataModel contract.
+
 ## Originality
 
 Use original naming, geometry, code, music, sound, and UI. Do not import a classic game's map, models, textures, audio, or branding.

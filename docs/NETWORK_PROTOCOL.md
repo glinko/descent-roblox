@@ -1,6 +1,6 @@
 # Network protocol
 
-M1 flight input stays local to the owned physical assembly. M2 adds one reliable client intent and one server-only cosmetic event.
+M3 sends flight intent to the server and gives ship assemblies to the server for simulation. M2 adds a separate reliable client firing intent and a server-only cosmetic event.
 
 ## Implemented messages
 
@@ -10,7 +10,9 @@ M1 flight input stays local to the owned physical assembly. M2 adds one reliable
 
 Player attributes `Health`, `MaxHealth`, and `Alive` are replicated server state used by the HUD. `ReplicatedStorage.Remotes.CombatFX` is server-to-client cosmetic-only: it sends impact/explosion positions and cannot change gameplay. The short neon tracer is created on the server. In Studio, server-set `M2AcceptedShots`, `M2RejectedShots`, and `M2LastShotRejection` attributes provide acceptance-test diagnostics; they are not set in published servers.
 
-Flight input stays local to the owned physical assembly in M1. There is no claim of competitive movement validation. Network ownership and prediction remain part of M3.
+`ReplicatedStorage.Remotes.ShipInput` is an `UnreliableRemoteEvent` from client to server with `(sequence: number, translation: Vector3, rotation: Vector3)`. The target send rate is 30 packets/s. Sequence values are positive, integral, strictly increasing per client, and limited to the exactly representable integer range. The server applies a token-bucket limit of 45 packets/s with a burst of 8, rejects non-finite or out-of-range vectors and rejects input from dead players or players without their current ship. Translation is bounded to unit magnitude; pitch/yaw input is bounded to twice maximum angular speed and roll to configured roll speed. Accepted controls expire after 0.2 seconds without a fresh packet. Because unreliable messages may be lost or reordered, stale sequence numbers are ignored and a lost packet is not retransmitted. The server applies the same arcade acceleration, damping, angular response and collision sweep to the ship assembly. `ShipService` sets assembly network ownership to the server with `SetNetworkOwner(nil)`.
+
+`ReplicatedStorage.Remotes.ScoreUpdated` is server-to-all-clients and carries `(userId, score, kills, deaths)`. `ReplicatedStorage.Remotes.PlayerKilled` carries `(killerUserId, victimUserId)` after a server-confirmed lethal hit. The server owns the corresponding replicated Player attributes. A kill currently awards one score point and one kill; the victim receives one death. Join/leave cleanup destroys only the departing player's generated ship and releases its spawn slot.
 
 ## Message direction
 
@@ -18,21 +20,22 @@ Client to server messages express input or intent. The client never reports auth
 
 | Message | Direction | Planned transport | Server responsibility |
 |---|---|---|---|
-| ShipInput | Client → Server | UnreliableRemoteEvent after M3 design review | Validate shape, range, rate, player/ship state; use as input only |
+| ShipInput | Client → Server | UnreliableRemoteEvent | M3 implemented: validate sequence/shape/range/rate/alive ship; server simulates physics |
 | FirePrimary | Client → Server | RemoteEvent | Implemented in M2: check alive state, cooldown, aim; derive muzzle; authoritative raycast and damage |
 | CollectPickup intent, if needed | Client → Server | RemoteEvent | Recheck pickup existence, distance, availability, and effect |
 | MatchState | Server → Client | RemoteEvent | Send canonical state and timer |
-| PlayerKilled / ScoreUpdated | Server → Client | RemoteEvent | Publish server-decided results |
+| PlayerKilled / ScoreUpdated | Server → Client | RemoteEvent | M3 implemented: publish server-decided kills and scoreboard values |
 | CombatFX | Server → All Clients | RemoteEvent | Implemented in M2: impact/explosion presentation only; never changes gameplay |
 
-ShipInput and pickup/match messages remain unimplemented. Specify their payload types and rate limits before M3/M5/M6 implementation.
+Pickup and match messages remain unimplemented. Specify their payload types and rate limits before M5/M6 implementation.
 
 ## Validation rules
 
 - Reject malformed, NaN, infinite, out-of-range, and stale inputs.
 - Apply server-side per-player rate limits.
 - Derive player identity from the remote sender, never from a client-supplied user id.
-- Derive muzzle and origin from the player's current server-observed ship; clients do not supply an origin. Flight movement authority remains an M3 concern.
+- Derive muzzle and origin from the player's current server-observed ship; clients do not supply an origin.
+- Ship movement accepts only bounded, sequenced controls at a server-enforced rate. Server simulation owns the assembly; clients never submit a position or velocity.
 - Check cooldown server-side.
 - Perform server raycast and apply damage on the server.
 - Revalidate pickup distance and availability on the server.

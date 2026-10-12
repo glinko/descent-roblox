@@ -1,5 +1,6 @@
 --!strict
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Flight = require(script.Parent.FlightController)
 local Input = require(script.Parent.InputController)
@@ -31,7 +32,7 @@ function HUDController.Start(respawn: () -> ())
 	local crosshair = label(gui, "Crosshair", UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(30, 30), "+")
 	crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
 	crosshair.TextSize = 26
-	local title = label(gui, "Title", UDim2.fromOffset(22, 44), UDim2.fromOffset(400, 30), "PROJECT DESCENT  /  COMBAT SANDBOX")
+	local title = label(gui, "Title", UDim2.fromOffset(22, 44), UDim2.fromOffset(220, 30), "PROJECT DESCENT")
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	local healthText = label(gui, "Health", UDim2.fromOffset(22, 78), UDim2.fromOffset(210, 24), "HULL  100 / 100")
 	healthText.TextXAlignment = Enum.TextXAlignment.Left
@@ -65,6 +66,103 @@ function HUDController.Start(respawn: () -> ())
 	button.Text = "RESET / R"
 	button.Parent = gui
 	button.Activated:Connect(respawn)
+	local board = Instance.new("Frame")
+	board.Name = "Scoreboard"
+	board.AnchorPoint = Vector2.new(1, 0)
+	board.Position = UDim2.new(1, -20, 0, 84)
+	board.Size = UDim2.fromOffset(260, 48)
+	board.BackgroundColor3 = Color3.fromRGB(13, 23, 33)
+	board.BackgroundTransparency = 0.18
+	board.BorderSizePixel = 0
+	board.Parent = gui
+	local header = label(board, "ScoreTitle", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 0, 18), "PILOT                     SCORE   K   D")
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.TextSize = 12
+	type ScoreEntry = {player: Player, score: number, kills: number, deaths: number}
+	local scoreRows: {TextLabel} = {}
+	local scoreCache: {[number]: {score: number, kills: number, deaths: number}} = {}
+	local scoreRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("ScoreUpdated") :: RemoteEvent
+	local killedRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("PlayerKilled") :: RemoteEvent
+	local function readStat(player: Player, name: string): number
+		local value = player:GetAttribute(name)
+		return if typeof(value) == "number" then value else 0
+	end
+	local function renderScoreboard()
+		local roster: {ScoreEntry} = {}
+		for _, otherPlayer in Players:GetPlayers() do
+			local cached = scoreCache[otherPlayer.UserId]
+			table.insert(roster, {
+				player = otherPlayer,
+				score = if cached then cached.score else readStat(otherPlayer, "Score"),
+				kills = if cached then cached.kills else readStat(otherPlayer, "Kills"),
+				deaths = if cached then cached.deaths else readStat(otherPlayer, "Deaths"),
+			})
+		end
+		table.sort(roster, function(a: ScoreEntry, b: ScoreEntry): boolean
+			if a.score ~= b.score then return a.score > b.score end
+			if a.kills ~= b.kills then return a.kills > b.kills end
+			return a.player.UserId < b.player.UserId
+		end)
+		board.Size = UDim2.fromOffset(260, 28 + #roster * 20)
+		for index, entry in roster do
+			local row = scoreRows[index]
+			if not row then
+				row = label(board, "ScoreRow" .. index, UDim2.fromOffset(10, 24 + (index - 1) * 20), UDim2.new(1, -20, 0, 18), "")
+				row.TextSize = 13
+				row.TextXAlignment = Enum.TextXAlignment.Left
+				scoreRows[index] = row
+			end
+			row.Position = UDim2.fromOffset(10, 24 + (index - 1) * 20)
+			row.Text = ("%-14s %5d %3d %3d"):format(string.sub(entry.player.Name, 1, 14), entry.score, entry.kills, entry.deaths)
+			row.TextColor3 = if entry.player == Players.LocalPlayer then Color3.fromRGB(112, 230, 255) else Color3.fromRGB(218, 239, 250)
+			row.Visible = true
+		end
+		for index = #roster + 1, #scoreRows do scoreRows[index].Visible = false end
+	end
+	local function watchScore(player: Player)
+		local function refresh()
+			scoreCache[player.UserId] = {
+				score = readStat(player, "Score"),
+				kills = readStat(player, "Kills"),
+				deaths = readStat(player, "Deaths"),
+			}
+			renderScoreboard()
+		end
+		for _, attribute in {"Score", "Kills", "Deaths"} do
+			player:GetAttributeChangedSignal(attribute):Connect(refresh)
+		end
+		refresh()
+	end
+	for _, otherPlayer in Players:GetPlayers() do watchScore(otherPlayer) end
+	Players.PlayerAdded:Connect(watchScore)
+	Players.PlayerRemoving:Connect(function(otherPlayer)
+		scoreCache[otherPlayer.UserId] = nil
+		task.defer(renderScoreboard)
+	end)
+	scoreRemote.OnClientEvent:Connect(function(userId: any, score: any, kills: any, deaths: any)
+		if typeof(userId) ~= "number" or typeof(score) ~= "number"
+			or typeof(kills) ~= "number" or typeof(deaths) ~= "number" then return end
+		scoreCache[userId] = {score = score, kills = kills, deaths = deaths}
+		renderScoreboard()
+	end)
+	local feed = label(gui, "KillFeed", UDim2.new(0.5, -210, 0, 115), UDim2.fromOffset(420, 28), "")
+	feed.TextSize = 18
+	feed.Visible = false
+	local feedGeneration = 0
+	killedRemote.OnClientEvent:Connect(function(killerUserId: any, victimUserId: any)
+		if typeof(killerUserId) ~= "number" or typeof(victimUserId) ~= "number" then return end
+		local killer = Players:GetPlayerByUserId(killerUserId)
+		local victim = Players:GetPlayerByUserId(victimUserId)
+		if not killer or not victim then return end
+		feedGeneration += 1
+		local generation = feedGeneration
+		feed.Text = killer.Name .. "  >  " .. victim.Name
+		feed.TextColor3 = if killer == Players.LocalPlayer then Color3.fromRGB(112, 230, 255) else Color3.fromRGB(255, 185, 116)
+		feed.Visible = true
+		task.delay(3, function()
+			if feedGeneration == generation then feed.Visible = false end
+		end)
+	end)
 	RunService.RenderStepped:Connect(function()
 		local ship = Flight.GetShip()
 		local root = if ship and ship.Parent then ship.PrimaryPart else nil

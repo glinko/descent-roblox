@@ -67,6 +67,36 @@ M0 final acceptance is recorded in [evidence/M0_ACCEPTANCE_20261011.md](evidence
 
 M2 acceptance is recorded in [evidence/M2_ACCEPTANCE_20261012.md](evidence/M2_ACCEPTANCE_20261012.md), with damage HUD and spawn-shield captures at [evidence/m2-combat-sandbox-20261012.png](evidence/m2-combat-sandbox-20261012.png) and [evidence/m2-spawn-shield-20261012.png](evidence/m2-spawn-shield-20261012.png).
 
+## M3 Multiplayer foundation acceptance
+
+- [x] The server creates exactly one ship per player and removes the departing player's ship on leave.
+- [x] Ship assemblies are explicitly server-owned; clients send bounded, sequenced input snapshots at a limited rate, and the server simulates resulting flight physics.
+- [x] A stale sequence is rejected; normal 30 Hz client input moved the ship without rejection. Malformed-payload and burst-rate rejection still need a clean acceptance check.
+- [x] Server-owned health, `Alive`, score, kills, deaths, elimination, kill feed and respawn state were observed in the two-client run.
+- [x] Two-player Server & Clients scenario passed with no duplicate ships, stale runtime ships, incorrect score, or Project Descent runtime errors.
+- [ ] Four-client and eight-client ship count, ownership, movement and cleanup. The owner deferred these scale runs until Windows resources have been cleaned up; the four-client attempt failed with `not enough memory`, and eight clients were not attempted.
+- [x] Return Studio to Edit mode and confirm the temporary in-memory M3 diagnostic is absent after restarting the stuck session.
+- [x] Save the source place with current M3 services and M4 DataModel; the file on disk contains `FlightService`, `ScoreService`, and `PvPArena`.
+
+M3 two-client acceptance passed. Four/eight-client scale checks remain pending by owner direction. The source place has now been saved with current M3 modules and the M4 arena; the earlier four-client startup failed with `not enough memory`, and eight clients were not attempted. M4 work proceeds while those checks wait; this does not claim the scale gate is complete. See [evidence/M3_ACCEPTANCE_20261012.md](evidence/M3_ACCEPTANCE_20261012.md).
+
+## M4 PvP greybox arena acceptance
+
+- [x] Apply `tools/BuildPvPArena.luau` in the local Edit DataModel; verify it creates `Workspace.Arena.PvPArena` and preserves `FlightSandbox`, Baseplate, and SpawnLocation.
+- [x] Builder topology check reports one connected component, 925 interior cells, and valid authored entrances; Studio reports 845 merged wall panels.
+- [x] Confirm eight tagged markers have unique indices 1–8 and priority 100.
+- [x] Confirm each spawn marker has at least four studs of clearance from generated hull walls.
+- [x] One-client smoke test: spawn one server-owned ship, move forward and reverse, climb to the upper central room, descend the central shaft to the reactor level, and enter the lower east tunnel. Health remained 100; the server rejected zero input snapshots.
+- [x] Confirm the central, outer, upper, and lower routes, diagonal shortcut, and all five vertical shafts through one-client Studio flight.
+- [x] In a two-client test, confirm the server assigns distinct indexed spawn points and creates one alive, server-owned ship per player.
+- [x] Verify spawn-protection timing and shield behavior during its active window. Do not run the deferred four/eight-player scale tests.
+- [x] Fly the main, upper, and lower loops in both directions; fly the diagonal shortcut in both directions; check wall contact and recovery at several orientations.
+- [x] Inspect Studio Output: solo Play emitted the M3 server/client readiness messages only. Record geometry counts.
+- [x] Save the current place and confirm the on-disk file contains M4 arena and M3 services.
+- [x] Reopen the saved place; capture and review a representative viewport.
+
+M4 acceptance passed in local Studio. The one-client run covered both directions of the main, upper, and lower loops, the diagonal shortcut, and all five vertical shafts. Spawn protection lasted the configured two seconds; wall contacts were recoverable; final Output was clean; and the saved place reopened with its arena and scripts intact. Four/eight-client scale runs remain deferred by owner direction and were not attempted. The measured model bounds are 338 × 178 × 338 studs around the intended 336 × 176 × 336 interior. M5 pickups are next. See [M4_ARENA_LAYOUT.md](M4_ARENA_LAYOUT.md) and [evidence/M4_BUILD_20261012.md](evidence/M4_BUILD_20261012.md).
+
 ## Evidence log
 
 | Milestone | Place/source revision | Scenario | Output and result | Evidence |
@@ -74,3 +104,5 @@ M2 acceptance is recorded in [evidence/M2_ACCEPTANCE_20261012.md](evidence/M2_AC
 | M0 | m0-foundation | Save/reopen, bidirectional sync, blank start/stop | Passed; two readiness messages, no warnings/errors | evidence/M0_ACCEPTANCE_20261011.md; viewport image |
 | M1 | m1-flight-sandbox | Axes, full turns, reversible route, collision recovery, devices and reset | Passed in local Studio; clean final Output | evidence/M1_ACCEPTANCE_20261012.md; M1_RESULTS_20261012.json; viewport |
 | M2 | working tree before commit | Two-client laser damage, cooldown/malformed rejection, wall blocking, death, shield and respawn | Passed in local Server & Clients; server Output clean; built-in offline-client warning recorded | evidence/M2_ACCEPTANCE_20261012.md; m2-combat-sandbox-20261012.png |
+| M3 | saved project place and uncommitted source tree | Two-client authoritative movement/combat, replicated score/respawn, disconnect cleanup; four-client scale attempt | Two-client gate passed. Four-client startup hit the 8 GB machine's memory limit; eight-client run pending. Place save complete; commit and scale checks remain open. | evidence/M3_ACCEPTANCE_20261012.md |
+| M4 | saved and reopened `ProjectDescent.rbxlx` | Generate arena; fly all loops, shafts, and diagonal in both directions; check protection, collisions, visuals, and two-client spawn assignment | Passed locally: 925 cells, 845 walls, 8 indexed spawns; route, collision, 2-second shield, save/reopen, and Output checks passed. Four/eight-client tests remain deferred. | evidence/M4_BUILD_20261012.md; evidence/m4-arena-overview-20261012.jpg |

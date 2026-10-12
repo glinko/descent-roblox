@@ -65,7 +65,7 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** two test players can fire, hit, take server-applied damage, die, and respawn; malformed or out-of-cooldown fire intents are rejected.
 
-**M2 acceptance:** passed in local Roblox Studio Server & Clients on 2026-10-12. See [evidence/M2_ACCEPTANCE_20261012.md](evidence/M2_ACCEPTANCE_20261012.md). M3 remains the next milestone; client-owned flight physics have not yet been made server-authoritative.
+**M2 acceptance:** passed in local Roblox Studio Server & Clients on 2026-10-12. See [evidence/M2_ACCEPTANCE_20261012.md](evidence/M2_ACCEPTANCE_20261012.md).
 
 ## M3 — Multiplayer foundation
 
@@ -80,6 +80,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** Studio Server & Clients runs a two-player scenario without duplicate ships, stale instances, incorrect score, or server/client runtime errors. Increase to four and then eight only after the two-player gate passes.
 
+**M3 status:** two-client acceptance passed in local Studio on 2026-10-12. The owner deferred four- and eight-client scale runs until Windows resources have been cleaned up; the earlier four-client attempt failed with `not enough memory`, and eight clients were not attempted. Those checks remain pending and are not reported as passed. Studio was recovered from the stuck Play session and is now in Edit. M3 source was restored and saved with the current place; the owner explicitly authorized beginning M4 while scale checks wait. See [evidence/M3_ACCEPTANCE_20261012.md](evidence/M3_ACCEPTANCE_20261012.md).
+
 ## M4 — PvP greybox arena
 
 **Goal:** build a compact, legible map that supports pursuit and escape in 6DOF.
@@ -92,6 +94,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 - Map dimensions and sightlines tuned with multiplayer playtests.
 
 **Exit gate:** players can navigate the full loop, recognize major landmarks, and find more than one route out of each central combat area.
+
+**Implementation status:** M4 acceptance passed in local Studio on 2026-10-12. The saved and reopened place contains a connected arena with 925 interior cells, 845 merged wall panels, eight indexed spawn markers, and the reactor landmark; the M1 sandbox, Baseplate, and SpawnLocation remain present. A one-client flight run traversed the main, upper, and lower loops and diagonal shortcut in both directions, and tested all five vertical shafts upward and downward. Wall contacts were recoverable, spawn protection matched its configured two-second interval, and a separate two-client run assigned distinct spawn markers. Final Play Output contained only the expected M3 readiness messages. A viewport overview is saved at [evidence/m4-arena-overview-20261012.jpg](evidence/m4-arena-overview-20261012.jpg). The owner-deferred four/eight-client scale tests remain open from M3; they were not run. See [M4_ARENA_LAYOUT.md](M4_ARENA_LAYOUT.md) and [evidence/M4_BUILD_20261012.md](evidence/M4_BUILD_20261012.md). M5 pickups are next.
 
 ## M5 — Pickups
 

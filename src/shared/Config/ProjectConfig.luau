@@ -2,7 +2,7 @@
 
 local ProjectConfig = {
 	Name = "Project Descent",
-	Milestone = "M2",
+	Milestone = "M3",
 	GameplayEnabled = true,
 }
 

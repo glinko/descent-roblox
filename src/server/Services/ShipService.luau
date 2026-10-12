@@ -38,7 +38,8 @@ function ShipService.Spawn(player: Player): Model
 	ship.Name = "Ship_" .. player.UserId
 	ship.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	ship:SetAttribute("OwnerUserId", player.UserId)
-	ship:SetAttribute("Milestone", "M2")
+	ship:SetAttribute("Milestone", "M3")
+	ship:SetAttribute("FlightAuthority", "Server")
 	local root = Instance.new("Part")
 	root.Name = "Root"
 	root.Size = Vector3.new(2, 2, 2)
@@ -94,12 +95,20 @@ function ShipService.Spawn(player: Player): Model
 	rotation.Parent = root
 	ship.Parent = workspace.Ships
 	player.ReplicationFocus = root
-	root:SetNetworkOwner(player)
+	local canSetOwner, ownershipReason = root:CanSetNetworkOwnership()
+	assert(canSetOwner, ownershipReason)
+	root:SetNetworkOwner(nil)
 	ships[player] = ship
 	player:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
 	player:SetAttribute("Health", CombatConfig.MaxHealth)
 	player:SetAttribute("Alive", true)
 	player:SetAttribute("SpawnProtected", true)
+	player:SetAttribute("FlightAuthority", "Server")
+	if RunService:IsStudio() then
+		player:SetAttribute("M3AcceptedInputs", 0)
+		player:SetAttribute("M3RejectedInputs", 0)
+		player:SetAttribute("M3LastInputRejection", nil)
+	end
 	ship:SetAttribute("Health", CombatConfig.MaxHealth)
 	ship:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
 	protectedUntil[player] = os.clock() + CombatConfig.SpawnProtection

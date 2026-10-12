@@ -2,16 +2,18 @@
 
 ## Current scope
 
-- Work only on the current milestone. Do not begin the next milestone until its acceptance gate in docs/ROADMAP.md passes.
-- Current sequence: M0 foundation, M1 Flight Sandbox, M2 Combat Sandbox, then M3 Multiplayer foundation.
+- Work only on the active milestone; do not advance until its acceptance gate passes unless the owner explicitly changes scope. Current owner direction allows M4 while M3's deferred scale checks remain pending.
+- Current sequence: M0 foundation, M1 Flight Sandbox, M2 Combat Sandbox, M3 Multiplayer foundation, then M4 PvP greybox arena.
+- M3 two-client acceptance passed. The owner deferred four/eight-client scale runs until Windows resources are cleaned up; keep those checks pending, but proceed with M4 as explicitly requested.
 - M0 must contain setup and bootstrapping only. Do not add flight, combat, lobby, matchmaking, progression, or monetization code to M0.
 - M1 is complete only when the flight acceptance checks in docs/MVP.md pass in local Roblox Studio.
 - M2 is complete only when two local test players can damage, kill, and respawn through the server and malformed/cooldown fire requests are rejected.
+- Do not report M3 four/eight-client checks as passed until they are run after the owner frees Windows resources.
 
 ## Roblox Studio
 
-- Use the locally installed Roblox Studio instance and its built-in Studio MCP connection.
-- Do not use the windows-remote Roblox bridge or remote computer-control skill.
+- Use the locally installed Roblox Studio instance. Prefer its built-in Studio MCP connection for DataModel, script, and playtest operations.
+- Studio MCP is the preferred path, not a hard requirement. If it is unavailable, unresponsive, reports contradictory state, or blocks necessary work, use available Windows computer-control tools, including the Windows remote bridge when needed, to inspect and operate the locally installed Roblox Studio and recover or restart it. Before terminating processes, identify the Studio parent and its test children; avoid unrelated processes.
 - Inspect the open DataModel before changing it. Preserve unrelated places, instances, and local edits.
 - Do not publish or upload the experience. Do not insert third-party free models.
 - Keep changes small enough to inspect and test in Studio.

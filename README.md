@@ -4,9 +4,9 @@ A compact 6DOF arcade PvP arena project for Roblox. The movement is inspired by 
 
 ## Status
 
-M0 and M1 Flight Sandbox are complete and verified in local Roblox Studio. Next milestone: M2 Combat Sandbox.
+M0 and M1 are complete. M2 combat and the two-client M3 foundation acceptance passed in local Roblox Studio; four- and eight-client scale checks remain deferred until Windows resources are freed. M4 arena acceptance passed locally: the saved and reopened place passed route, shaft, collision, spawn-protection, viewport, and two-client distinct-spawn checks. M5 pickups are next; see [docs/MVP.md](docs/MVP.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
-ProjectDescent.rbxlx is the saved project place. The flight sandbox contains an original physical ship, 6DOF arcade controls, chase camera, crosshair, speed/status HUD, server reset and a reversible greybox loop with horizontal tunnels and vertical shafts. No combat, pickups, match loop or monetization is implemented.
+`ProjectDescent.rbxlx` is the saved project place and includes the latest M3 source restoration and M4 arena. The flight sandbox contains an original physical ship, 6DOF arcade controls, chase camera, crosshair, speed/status HUD, server reset, and a reversible greybox loop. The arena builder produces a separate connected PvP space. Pickups and the match loop are later milestone work.
 
 ## Project files
 
@@ -22,7 +22,7 @@ ProjectDescent.rbxlx is the saved project place. The flight sandbox contains an 
 
 ## Local workflow
 
-Use the locally installed Roblox Studio and its built-in Studio MCP connection. Do not use the windows-remote Roblox bridge.
+Use the locally installed Roblox Studio and prefer its built-in Studio MCP connection. If MCP is unavailable or blocks necessary work, use the available local Windows computer-control tools as a fallback. Do not publish the experience.
 
 The connected Script Sync roots map as follows:
 
@@ -38,7 +38,7 @@ In Studio's Sync to… folder picker, choose the parent directory: src for Share
 
 ## Current verification
 
-M0/M1 acceptance results are recorded in docs/MVP.md and docs/evidence. Open ProjectDescent.rbxlx in local Studio and start Play to fly. Click the game viewport to activate it; F releases/reacquires the cursor.
+M0–M4 acceptance results are recorded in docs/MVP.md and docs/evidence. The M4 overview is [docs/evidence/m4-arena-overview-20261012.jpg](docs/evidence/m4-arena-overview-20261012.jpg). Open `ProjectDescent.rbxlx` in local Studio and start Play to fly. Click the game viewport to activate it; F releases/reacquires the cursor.
 
 ## Flight controls
 
@@ -47,4 +47,4 @@ M0/M1 acceptance results are recorded in docs/MVP.md and docs/evidence. Open Pro
 - R or RESET: return to the safe start. F: release/capture cursor.
 - The camera follows ship orientation through complete rotations; there is no fixed gameplay up direction.
 
-FlightConfig contains tuning values. The sandbox is single-player flight verification; competitive movement validation and multiplayer acceptance remain M3 work.
+FlightConfig contains tuning values. The M3 two-client acceptance passed; four/eight-client scale checks remain deferred. M4 greybox flight and collision acceptance passed; pickups in M5 are next.
