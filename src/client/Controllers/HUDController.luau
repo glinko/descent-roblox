@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local Flight = require(script.Parent.FlightController)
 local Input = require(script.Parent.InputController)
 local HUDController = {}
@@ -49,6 +50,28 @@ function HUDController.Start(respawn: () -> ())
 	healthFill.BackgroundColor3 = Color3.fromRGB(88, 220, 180)
 	healthFill.BorderSizePixel = 0
 	healthFill.Parent = healthBack
+	local resources = label(gui, "Resources", UDim2.fromOffset(22, 117), UDim2.fromOffset(410, 22), "SHIELD  0 / 100  |  ENERGY  0 / 100  |  MISSILES  0 / 12")
+	resources.TextXAlignment = Enum.TextXAlignment.Left
+	resources.TextSize = 13
+	local upgrades = label(gui, "Upgrades", UDim2.fromOffset(22, 139), UDim2.fromOffset(410, 20), "PICKUPS  fly through glowing orbs")
+	upgrades.TextXAlignment = Enum.TextXAlignment.Left
+	upgrades.TextSize = 13
+	local pickupNotice = label(gui, "PickupNotice", UDim2.new(0.5, -180, 0, 148), UDim2.fromOffset(360, 26), "")
+	pickupNotice.TextSize = 18
+	pickupNotice.Visible = false
+	local pickupFeedback = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("PickupFeedback") :: RemoteEvent
+	local noticeGeneration = 0
+	pickupFeedback.OnClientEvent:Connect(function(message: any)
+		if typeof(message) ~= "string" then return end
+		noticeGeneration += 1
+		local generation = noticeGeneration
+		pickupNotice.Text = "PICKUP  " .. message
+		pickupNotice.TextColor3 = Color3.fromRGB(160, 242, 255)
+		pickupNotice.Visible = true
+		task.delay(2.5, function()
+			if noticeGeneration == generation then pickupNotice.Visible = false end
+		end)
+	end)
 	local status = label(gui, "Status", UDim2.new(0, 22, 1, -88), UDim2.new(1, -44, 0, 25), "Waiting for ship...")
 	status.TextXAlignment = Enum.TextXAlignment.Left
 	local controls = label(gui, "Controls", UDim2.new(0, 22, 1, -55), UDim2.new(1, -44, 0, 40), "WASD move  |  Space / Ctrl vertical  |  Mouse aim  |  LMB laser  |  Q / E roll  |  R reset  |  F cursor")
@@ -163,12 +186,47 @@ function HUDController.Start(respawn: () -> ())
 			if feedGeneration == generation then feed.Visible = false end
 		end)
 	end)
+	local lastResources = ""
+	local lastUpgrades = ""
 	RunService.RenderStepped:Connect(function()
 		local ship = Flight.GetShip()
 		local root = if ship and ship.Parent then ship.PrimaryPart else nil
 		local player = Players.LocalPlayer
 		local health = player:GetAttribute("Health")
 		local maxHealth = player:GetAttribute("MaxHealth")
+		local shield = player:GetAttribute("Shield")
+		local maxShield = player:GetAttribute("MaxShield")
+		local energy = player:GetAttribute("Energy")
+		local maxEnergy = player:GetAttribute("MaxEnergy")
+		local missiles = player:GetAttribute("MissileAmmo")
+		local maxMissiles = player:GetAttribute("MaxMissileAmmo")
+		if typeof(shield) == "number" and typeof(maxShield) == "number"
+			and typeof(energy) == "number" and typeof(maxEnergy) == "number"
+			and typeof(missiles) == "number" and typeof(maxMissiles) == "number" then
+			local resourceText = ("SHIELD  %d / %d  |  ENERGY  %d / %d  |  MISSILES  %d / %d")
+				:format(shield, maxShield, energy, maxEnergy, missiles, maxMissiles)
+			if resourceText ~= lastResources then
+				resources.Text = resourceText
+				lastResources = resourceText
+			end
+		end
+		local serverNow = workspace:GetServerTimeNow()
+		local laserExpires = player:GetAttribute("LaserUpgradeExpiresAt")
+		local rapidExpires = player:GetAttribute("RapidFireExpiresAt")
+		local laserRemaining = if typeof(laserExpires) == "number" then math.max(0, math.ceil(laserExpires - serverNow)) else 0
+		local rapidRemaining = if typeof(rapidExpires) == "number" then math.max(0, math.ceil(rapidExpires - serverNow)) else 0
+		local activeUpgrades: {string} = {}
+		if laserRemaining > 0 then
+			table.insert(activeUpgrades, ("LASER +%d  %ds"):format(PickupConfig.LaserDamageBonus, laserRemaining))
+		end
+		if rapidRemaining > 0 then
+			table.insert(activeUpgrades, ("RAPID FIRE  %ds"):format(rapidRemaining))
+		end
+		local upgradeText = if #activeUpgrades > 0 then table.concat(activeUpgrades, "   |   ") else "PICKUPS  fly through glowing orbs"
+		if upgradeText ~= lastUpgrades then
+			upgrades.Text = upgradeText
+			lastUpgrades = upgradeText
+		end
 		if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 			local ratio = math.clamp(health / maxHealth, 0, 1)
 			local protected = player:GetAttribute("SpawnProtected") == true

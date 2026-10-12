@@ -95,7 +95,23 @@ M3 two-client acceptance passed. Four/eight-client scale checks remain pending b
 - [x] Save the current place and confirm the on-disk file contains M4 arena and M3 services.
 - [x] Reopen the saved place; capture and review a representative viewport.
 
-M4 acceptance passed in local Studio. The one-client run covered both directions of the main, upper, and lower loops, the diagonal shortcut, and all five vertical shafts. Spawn protection lasted the configured two seconds; wall contacts were recoverable; final Output was clean; and the saved place reopened with its arena and scripts intact. Four/eight-client scale runs remain deferred by owner direction and were not attempted. The measured model bounds are 338 × 178 × 338 studs around the intended 336 × 176 × 336 interior. M5 pickups are next. See [M4_ARENA_LAYOUT.md](M4_ARENA_LAYOUT.md) and [evidence/M4_BUILD_20261012.md](evidence/M4_BUILD_20261012.md).
+M4 acceptance passed in local Studio. The one-client run covered both directions of the main, upper, and lower loops, the diagonal shortcut, and all five vertical shafts. Spawn protection lasted the configured two seconds; wall contacts were recoverable; final Output was clean; and the saved place reopened with its arena and scripts intact. Four/eight-client scale runs remain deferred by owner direction and were not attempted. The measured model bounds are 338 × 178 × 338 studs around the intended 336 × 176 × 336 interior. See [M4_ARENA_LAYOUT.md](M4_ARENA_LAYOUT.md) and [evidence/M4_BUILD_20261012.md](evidence/M4_BUILD_20261012.md).
+
+## M5 Pickup acceptance
+
+- [x] Add five tagged arena spawn markers for Shield, Energy, Laser Upgrade, Missile Pack, and Rapid Fire using shared arena cell offsets.
+- [x] Start a one-client local Studio Play session; verify five active server-created visuals, alive ship, 100 hull, zero resources, and the ready messages in Output.
+- [x] Send a valid marker index from outside collection range; the server rejects it as too far and leaves all five pickups available.
+- [x] Collect Shield once, verify +50 shield, reject duplicate collection, and verify the pickup returns after a one-second temporary test override. Remove the override from the Edit DataModel afterward.
+- [x] At maximum shield, verify the no-effect pickup remains available. Confirm 35 incoming damage is absorbed by shield first; remaining damage then reduces hull.
+- [x] Collect Energy (+25), Laser Upgrade (+15 damage for 20 seconds), Missile Pack (+3 reserve missiles), and Rapid Fire (0.2-second primary cooldown for 15 seconds); verify server-side effective damage/cooldown and replicated attributes.
+- [x] Use the normal reset remote; verify the new ship resets shield, energy, missiles, and timed upgrades, and restores 100 hull.
+- [x] Verify HUD resource values, a single active timer, combined timers, and pickup confirmation.
+- [x] Remove the five authored tags temporarily in Edit and launch Play; verify the M4 compatibility fallback generates five tagged markers and active visuals. Stop Play and restore all five authored tags.
+- [x] Inspect final Play Output; only expected M5 ready messages were present. Stop Play and leave Studio in Edit.
+- [ ] Save the active M5 DataModel into ProjectDescent.rbxlx and reopen it. This remains pending because the Windows Computer Use helper failed before opening a window, and the Studio client keyboard route did not save the place.
+
+M5 gameplay acceptance passed in local Studio on 2026-10-12. The active Edit DataModel contains five tagged pickup markers and the temporary test respawn override has been removed. The saved place file has not yet been updated or reopened, so persistence is not claimed. The four/eight-client scale runs remain deferred from M3 and were not run. Detailed values and the save limitation are recorded in [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md).
 
 ## Evidence log
 

@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local ShipService = require(script.Parent.ShipService)
 local ScoreService = require(script.Parent.ScoreService)
+local PickupService = require(script.Parent.PickupService)
 
 local CombatService = {}
 local lastShotAt: {[Player]: number} = {}
@@ -79,7 +80,7 @@ local function onFirePrimary(player: Player, aimDirection: any)
 	end
 
 	local now = os.clock()
-	if now - (lastShotAt[player] or -math.huge) < Config.PrimaryCooldown then
+	if now - (lastShotAt[player] or -math.huge) < PickupService.GetPrimaryCooldown(player) then
 		reject(player, "cooldown")
 		return
 	end
@@ -136,7 +137,8 @@ local function onFirePrimary(player: Player, aimDirection: any)
 				if not ShipService.IsSpawnProtected(targetPlayer) then
 					local oldHealth = targetPlayer:GetAttribute("Health")
 					if typeof(oldHealth) == "number" and oldHealth > 0 then
-						local newHealth = math.max(0, oldHealth - Config.PrimaryDamage)
+						local hullDamage = PickupService.AbsorbShieldDamage(player, PickupService.GetPrimaryDamage(player))
+						local newHealth = math.max(0, oldHealth - hullDamage)
 						ShipService.SetHealth(targetPlayer, newHealth)
 						if newHealth <= 0 then
 							local killed = ShipService.Eliminate(targetPlayer)

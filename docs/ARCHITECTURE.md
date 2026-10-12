@@ -59,7 +59,7 @@ Workspace
 - Projectiles
 - Runtime
 
-Preserve the M1 sandbox and starter scene. M4 adds only the separately named `Workspace.Arena.PvPArena`; do not add M5 pickups, M6 match rules, or later systems before their gates pass.
+Preserve the M1 sandbox and starter scene. M4 adds the separately named `Workspace.Arena.PvPArena`; M5 places tagged pickup markers inside that arena and creates its replicated visuals under `Workspace.Runtime.Pickups`.
 
 ## Source-to-DataModel mapping
 
@@ -99,12 +99,19 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 - `ScoreService` owns `Score`, `Kills` and `Deaths` attributes and publishes `ScoreUpdated` and `PlayerKilled` events. A confirmed lethal server laser hit gives the attacker one kill/score and the victim one death. The HUD shows the replicated table and kill feed.
 - Server ownership removes client authority over ship physics. This M3 slice does not include client prediction; latency feel must be evaluated before any prediction work is added.
 
-## M4 arena construction in progress
+## M4 arena
 
 - The one-time scene builder in `tools/BuildPvPArena.luau` lays out a 336 × 176 × 336 stud compact arena at a separate world origin. It preserves existing scene content and aborts if a completed `PvPArena` already exists.
 - Cells form a central hub and four side hubs, a main outer loop, an upper loop, a lower reactor loop, a diagonal shortcut, and five two-cell-wide vertical shafts. The builder checks connectivity and named room entrances before creating parts; adjacent boundary faces are merged into larger anchored panels.
 - It creates eight tagged spawn markers with a higher `SpawnPriority`; `SpawnService` prefers this arena and assigns stable indexed markers to up to eight players. The M1 spawn remains the fallback.
-- M4 is not installed in the live place yet. The source builder and static topology checks are ready; Studio application, visual inspection, and flight/collision acceptance remain open.
+- The M4 builder was applied and accepted in local Studio. Its 925-cell connected interior, 845 merged walls, eight player spawns, and tested routes are documented in `docs/M4_ARENA_LAYOUT.md` and `docs/evidence/M4_BUILD_20261012.md`.
+
+## M5 pickups
+
+- `PickupConfig` owns pickup amounts, limits, colors, collection distance, request throttling, timed-effect duration, and default respawn time.
+- `PickupService` loads the CollectionService-tagged `PickupSpawn` markers, creates original neon pickup visuals, and handles `CollectPickup` intents. If an older saved M4 place has no pickup tags, it creates defaults from shared cell-offset configuration around the central player-spawn marker and tags those parts through the same contract. It validates the player, current live ship, active marker index, server-observed distance, request rate, and whether the effect changes state before consuming the pickup.
+- Shield adds up to 50 points (capped at 100) and absorbs laser damage before hull health. Energy adds 25 (capped at 100). Missile Pack adds three reserve missiles (capped at 12); missile firing remains future work. Laser Upgrade adds 15 primary damage for 20 seconds; Rapid Fire changes the server cooldown to 0.2 seconds for 15 seconds. Recollecting either timed upgrade extends its duration up to twice the base duration. Both timers reset on ship respawn.
+- Pickup visuals replicate under `Workspace.Runtime.Pickups`, disappear server-side once collected, and respawn after 25 seconds by default. The client scans nearby active visuals and sends only the marker index; server distance/rate/state checks remain authoritative. Player attributes supply the HUD's resource and timer display.
 
 ## Authority boundaries
 

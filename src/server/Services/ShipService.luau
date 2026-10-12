@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.FlightConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local FlightMath = require(ReplicatedStorage.Shared.Math.FlightMath)
 local SpawnService = require(script.Parent.SpawnService)
 
@@ -38,7 +39,7 @@ function ShipService.Spawn(player: Player): Model
 	ship.Name = "Ship_" .. player.UserId
 	ship.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	ship:SetAttribute("OwnerUserId", player.UserId)
-	ship:SetAttribute("Milestone", "M3")
+	ship:SetAttribute("Milestone", "M5")
 	ship:SetAttribute("FlightAuthority", "Server")
 	local root = Instance.new("Part")
 	root.Name = "Root"
@@ -101,6 +102,14 @@ function ShipService.Spawn(player: Player): Model
 	ships[player] = ship
 	player:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
 	player:SetAttribute("Health", CombatConfig.MaxHealth)
+	player:SetAttribute("MaxShield", PickupConfig.MaxShield)
+	player:SetAttribute("Shield", 0)
+	player:SetAttribute("MaxEnergy", PickupConfig.MaxEnergy)
+	player:SetAttribute("Energy", 0)
+	player:SetAttribute("MaxMissileAmmo", PickupConfig.MaxMissileAmmo)
+	player:SetAttribute("MissileAmmo", 0)
+	player:SetAttribute("LaserUpgradeExpiresAt", 0)
+	player:SetAttribute("RapidFireExpiresAt", 0)
 	player:SetAttribute("Alive", true)
 	player:SetAttribute("SpawnProtected", true)
 	player:SetAttribute("FlightAuthority", "Server")
@@ -111,6 +120,14 @@ function ShipService.Spawn(player: Player): Model
 	end
 	ship:SetAttribute("Health", CombatConfig.MaxHealth)
 	ship:SetAttribute("MaxHealth", CombatConfig.MaxHealth)
+	ship:SetAttribute("MaxShield", PickupConfig.MaxShield)
+	ship:SetAttribute("Shield", 0)
+	ship:SetAttribute("MaxEnergy", PickupConfig.MaxEnergy)
+	ship:SetAttribute("Energy", 0)
+	ship:SetAttribute("MaxMissileAmmo", PickupConfig.MaxMissileAmmo)
+	ship:SetAttribute("MissileAmmo", 0)
+	ship:SetAttribute("LaserUpgradeExpiresAt", 0)
+	ship:SetAttribute("RapidFireExpiresAt", 0)
 	protectedUntil[player] = os.clock() + CombatConfig.SpawnProtection
 	local generation = (respawnGeneration[player] or 0) + 1
 	respawnGeneration[player] = generation

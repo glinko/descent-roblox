@@ -111,6 +111,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Exit gate:** each pickup can be collected once per availability window, applies only its intended effect, and cannot be duplicated by repeated or remote client requests.
 
+**Implementation status:** M5 runtime acceptance passed in one-client local Studio on 2026-10-12. All five effects, server-side distance/rate checks, one-time availability, timed respawn, HUD state, and clean Output were verified. The active Edit DataModel has the five tagged markers; place save/reopen remains pending because Windows desktop control could not initialize. See [evidence/M5_PICKUPS_20261012.md](evidence/M5_PICKUPS_20261012.md). The M3 four/eight-client checks remain deferred and were not run.
+
 ## M6 — Anarchy match loop
 
 **Goal:** deliver the first complete playable mode.

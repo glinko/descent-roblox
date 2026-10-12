@@ -9,6 +9,7 @@ if ProjectConfig.GameplayEnabled then
 	require(script.Parent.Services.ScoreService).Start()
 	require(script.Parent.Services.FlightService).Start()
 	require(script.Parent.Services.ShipService).Start()
+	require(script.Parent.Services.PickupService).Start()
 	require(script.Parent.Services.CombatService).Start()
 end
 print(("[Project Descent] %s server ready"):format(ProjectConfig.Milestone))

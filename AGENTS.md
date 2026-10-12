@@ -2,9 +2,9 @@
 
 ## Current scope
 
-- Work only on the active milestone; do not advance until its acceptance gate passes unless the owner explicitly changes scope. Current owner direction allows M4 while M3's deferred scale checks remain pending.
-- Current sequence: M0 foundation, M1 Flight Sandbox, M2 Combat Sandbox, M3 Multiplayer foundation, then M4 PvP greybox arena.
-- M3 two-client acceptance passed. The owner deferred four/eight-client scale runs until Windows resources are cleaned up; keep those checks pending, but proceed with M4 as explicitly requested.
+- Work only on the active milestone; do not advance until its acceptance gate passes unless the owner explicitly changes scope. M5 runtime acceptance passed; save/reopen the active place before starting M6.
+- Current sequence: M0 foundation, M1 Flight Sandbox, M2 Combat Sandbox, M3 Multiplayer foundation, M4 PvP greybox arena, M5 pickups, then M6 match loop.
+- M3 two-client acceptance passed. The owner deferred four/eight-client scale runs until Windows resources are cleaned up; keep those checks pending. M5 pickup acceptance passed in Studio, but its place-file save/reopen check remains pending.
 - M0 must contain setup and bootstrapping only. Do not add flight, combat, lobby, matchmaking, progression, or monetization code to M0.
 - M1 is complete only when the flight acceptance checks in docs/MVP.md pass in local Roblox Studio.
 - M2 is complete only when two local test players can damage, kill, and respawn through the server and malformed/cooldown fire requests are rejected.

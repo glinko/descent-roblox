@@ -16,6 +16,7 @@ if ProjectConfig.GameplayEnabled then
 	local HUD = require(controllers:WaitForChild("HUDController"))
 	local Weapon = require(controllers:WaitForChild("WeaponController"))
 	local CombatFX = require(controllers:WaitForChild("CombatFXController"))
+	local Pickups = require(controllers:WaitForChild("PickupController"))
 	local reset = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SandboxRespawn") :: RemoteEvent
 	local firePrimary = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("FirePrimary") :: RemoteEvent
 	local combatFX = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CombatFX") :: RemoteEvent
@@ -26,6 +27,7 @@ if ProjectConfig.GameplayEnabled then
 	HUD.Start(respawn)
 	Weapon.Start(firePrimary)
 	CombatFX.Start(combatFX)
+	Pickups.Start()
 	local ships = workspace:WaitForChild("Ships")
 	local function added(ship: Instance)
 		if not ship:IsA("Model") then return end
