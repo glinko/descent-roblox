@@ -48,13 +48,13 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 	panel.Name = "BriefingPanel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.new(0.88, 0, 0, 360)
+	panel.Size = UDim2.new(0.88, 0, 0, 420)
 	panel.BackgroundColor3 = Color3.fromRGB(13, 25, 37)
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
 	local sizeConstraint = Instance.new("UISizeConstraint")
-	sizeConstraint.MinSize = Vector2.new(280, 360)
-	sizeConstraint.MaxSize = Vector2.new(520, 360)
+	sizeConstraint.MinSize = Vector2.new(280, 420)
+	sizeConstraint.MaxSize = Vector2.new(520, 420)
 	sizeConstraint.Parent = panel
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -79,12 +79,12 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 	divider.BorderSizePixel = 0
 	divider.Parent = panel
 
-	local controls = makeLabel(panel, "Controls", UDim2.fromOffset(18, 86), UDim2.new(1, -36, 0, 96),
-		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM + LASER   MOUSE / LEFT CLICK\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
+	local controls = makeLabel(panel, "Controls", UDim2.fromOffset(18, 86), UDim2.new(1, -36, 0, 110),
+		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM   MOUSE\nLASER   HOLD LEFT CLICK  •  10 / SEC\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
 	controls.TextYAlignment = Enum.TextYAlignment.Top
 
-	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 124),
-		"HULL 100; shields absorb hits first.\nFly through glowing orbs for pickups.\nSCORE/K = KILLS; D = DEATHS.\nFirst to 20 kills wins; kills earn +100.\nAt 7:00: 10s warning, then 45s escape.\nFly through the green reactor exit.\nEscape +300; first +200; survive +100.\nR resets between rounds; missiles are reserve only.", 12)
+	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 204), UDim2.new(1, -36, 0, 170),
+		"HULL 100; shields absorb hits first.\nLaser overheats after 3s of continuous fire.\nRelease early: cooling scales with heat.\nFull overheat: 6-second recovery.\nFly through glowing orbs for pickups.\nSCORE/K = KILLS; D = DEATHS.\nFirst to 20 kills wins; kills earn +100.\nAt 7:00: 10s warning, then 45s escape.\nFly through the green reactor exit.\nEscape +300; first +200; survive +100.\nR resets between rounds; missiles are reserve only.", 12)
 	rules.TextYAlignment = Enum.TextYAlignment.Top
 	rules.TextColor3 = Color3.fromRGB(192, 211, 225)
 

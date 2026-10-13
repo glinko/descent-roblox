@@ -135736,6 +135736,7 @@ return CameraController
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local Flight = require(script.Parent.FlightController)
 local Input = require(script.Parent.InputController)
@@ -135790,6 +135791,22 @@ function HUDController.Start(respawn: () -> ())
 	local upgrades = label(gui, "Upgrades", UDim2.fromOffset(22, 139), UDim2.fromOffset(410, 20), "PICKUPS  fly through glowing orbs")
 	upgrades.TextXAlignment = Enum.TextXAlignment.Left
 	upgrades.TextSize = 13
+	local weaponHeatText = label(gui, "WeaponHeat", UDim2.fromOffset(22, 161), UDim2.fromOffset(300, 18), "LASER  10 SHOTS/S  •  READY")
+	weaponHeatText.TextXAlignment = Enum.TextXAlignment.Left
+	weaponHeatText.TextSize = 13
+	local weaponHeatBack = Instance.new("Frame")
+	weaponHeatBack.Name = "WeaponHeatBarBack"
+	weaponHeatBack.Position = UDim2.fromOffset(22, 181)
+	weaponHeatBack.Size = UDim2.fromOffset(210, 7)
+	weaponHeatBack.BackgroundColor3 = Color3.fromRGB(32, 43, 56)
+	weaponHeatBack.BorderSizePixel = 0
+	weaponHeatBack.Parent = gui
+	local weaponHeatFill = Instance.new("Frame")
+	weaponHeatFill.Name = "WeaponHeatBarFill"
+	weaponHeatFill.Size = UDim2.fromScale(0, 1)
+	weaponHeatFill.BackgroundColor3 = Color3.fromRGB(88, 220, 230)
+	weaponHeatFill.BorderSizePixel = 0
+	weaponHeatFill.Parent = weaponHeatBack
 	local pickupNotice = label(gui, "PickupNotice", UDim2.new(0.5, -180, 0, 148), UDim2.fromOffset(360, 26), "")
 	pickupNotice.TextSize = 18
 	pickupNotice.Visible = false
@@ -135963,6 +135980,44 @@ function HUDController.Start(respawn: () -> ())
 			upgrades.Text = upgradeText
 			lastUpgrades = upgradeText
 		end
+		local weaponMode = player:GetAttribute("PrimaryWeaponState")
+		local heatAtStart = player:GetAttribute("PrimaryHeat")
+		local weaponPhaseStart = player:GetAttribute("PrimaryStateStartedAt")
+		local weaponPhaseDuration = player:GetAttribute("PrimaryStateDuration")
+		local heat = if typeof(heatAtStart) == "number" then math.clamp(heatAtStart, 0, 1) else 0
+		local phaseRemaining = 0
+		if typeof(weaponPhaseStart) == "number" and typeof(weaponPhaseDuration) == "number" then
+			local elapsed = math.max(0, serverNow - weaponPhaseStart)
+			phaseRemaining = math.max(0, weaponPhaseDuration - elapsed)
+			if weaponMode == "Firing" then
+				heat = math.clamp(heat + elapsed / CombatConfig.PrimaryOverheatSeconds, 0, 1)
+			elseif weaponMode == "Cooling" then
+				heat = if weaponPhaseDuration > 0 then heat * (phaseRemaining / weaponPhaseDuration) else 0
+			elseif weaponMode == "Overheated" then
+				heat = if phaseRemaining > 0 then 1 else 0
+			end
+		end
+		local rapidActive = rapidRemaining > 0
+		local shotsPerSecond = if rapidActive then 1 / PickupConfig.RapidFireCooldown else 1 / CombatConfig.PrimaryCooldown
+		local heatPercent = math.floor(heat * 100 + 0.5)
+		if weaponMode == "Overheated" and phaseRemaining > 0 then
+			weaponHeatText.Text = ("LASER OVERHEATED  •  %0.1fs"):format(phaseRemaining)
+			weaponHeatText.TextColor3 = Color3.fromRGB(255, 112, 96)
+		elseif weaponMode == "Cooling" and phaseRemaining > 0 then
+			weaponHeatText.Text = ("LASER COOLING  •  %d%%  •  %0.1fs"):format(heatPercent, phaseRemaining)
+			weaponHeatText.TextColor3 = Color3.fromRGB(255, 194, 94)
+		elseif weaponMode == "Firing" then
+			weaponHeatText.Text = ("LASER HEAT  %d%%  •  %d SHOTS/S"):format(heatPercent, math.floor(shotsPerSecond + 0.5))
+			weaponHeatText.TextColor3 = if heat >= 0.8 then Color3.fromRGB(255, 150, 90) else Color3.fromRGB(218, 239, 250)
+		else
+			weaponHeatText.Text = ("LASER  %d SHOTS/S  •  READY"):format(math.floor(shotsPerSecond + 0.5))
+			weaponHeatText.TextColor3 = Color3.fromRGB(112, 230, 255)
+		end
+		weaponHeatFill.Size = UDim2.fromScale(heat, 1)
+		weaponHeatFill.BackgroundColor3 = if weaponMode == "Overheated" then Color3.fromRGB(255, 78, 72)
+			elseif heat >= 0.8 then Color3.fromRGB(255, 153, 76)
+			elseif weaponMode == "Cooling" then Color3.fromRGB(255, 198, 80)
+			else Color3.fromRGB(88, 220, 230)
 		if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 			local ratio = math.clamp(health / maxHealth, 0, 1)
 			local protected = player:GetAttribute("SpawnProtected") == true
@@ -136000,6 +136055,10 @@ return HUDController
 						<ProtectedString name="Source"><![CDATA[--!strict
 
 local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local Input = require(script.Parent.InputController)
 
 local WeaponController = {}
@@ -136008,11 +136067,49 @@ local started = false
 function WeaponController.Start(firePrimary: RemoteEvent)
 	assert(not started, "WeaponController already started")
 	started = true
+	local player = Players.LocalPlayer
+	local firing = false
+	local aimAccumulator = 0
+
+	local function sendAim()
+		local camera = workspace.CurrentCamera
+		if camera then firePrimary:FireServer(camera.CFrame.LookVector) end
+	end
+
+	local function stopFiring()
+		if not firing then return end
+		firing = false
+		aimAccumulator = 0
+		firePrimary:FireServer()
+	end
+
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed or input.UserInputType ~= Enum.UserInputType.MouseButton1 or not Input.IsCaptured() then return end
-		local camera = workspace.CurrentCamera
-		if not camera then return end
-		firePrimary:FireServer(camera.CFrame.LookVector)
+		if firing then return end
+		firing = true
+		aimAccumulator = 0
+		sendAim()
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then stopFiring() end
+	end)
+	UserInputService.WindowFocusReleased:Connect(stopFiring)
+	player:GetAttributeChangedSignal("Alive"):Connect(function()
+		if player:GetAttribute("Alive") ~= true then stopFiring() end
+	end)
+
+	RunService.Heartbeat:Connect(function(deltaTime)
+		if not firing then return end
+		if not Input.IsCaptured() then
+			stopFiring()
+			return
+		end
+
+		aimAccumulator += deltaTime
+		if aimAccumulator >= CombatConfig.PrimaryAimUpdateSeconds then
+			aimAccumulator %= CombatConfig.PrimaryAimUpdateSeconds
+			sendAim()
+		end
 	end)
 end
 
@@ -136464,13 +136561,13 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 	panel.Name = "BriefingPanel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.new(0.88, 0, 0, 360)
+	panel.Size = UDim2.new(0.88, 0, 0, 420)
 	panel.BackgroundColor3 = Color3.fromRGB(13, 25, 37)
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
 	local sizeConstraint = Instance.new("UISizeConstraint")
-	sizeConstraint.MinSize = Vector2.new(280, 360)
-	sizeConstraint.MaxSize = Vector2.new(520, 360)
+	sizeConstraint.MinSize = Vector2.new(280, 420)
+	sizeConstraint.MaxSize = Vector2.new(520, 420)
 	sizeConstraint.Parent = panel
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 8)
@@ -136495,12 +136592,12 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 	divider.BorderSizePixel = 0
 	divider.Parent = panel
 
-	local controls = makeLabel(panel, "Controls", UDim2.fromOffset(18, 86), UDim2.new(1, -36, 0, 96),
-		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM + LASER   MOUSE / LEFT CLICK\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
+	local controls = makeLabel(panel, "Controls", UDim2.fromOffset(18, 86), UDim2.new(1, -36, 0, 110),
+		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM   MOUSE\nLASER   HOLD LEFT CLICK  •  10 / SEC\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
 	controls.TextYAlignment = Enum.TextYAlignment.Top
 
-	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 124),
-		"HULL 100; shields absorb hits first.\nFly through glowing orbs for pickups.\nSCORE/K = KILLS; D = DEATHS.\nFirst to 20 kills wins; kills earn +100.\nAt 7:00: 10s warning, then 45s escape.\nFly through the green reactor exit.\nEscape +300; first +200; survive +100.\nR resets between rounds; missiles are reserve only.", 12)
+	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 204), UDim2.new(1, -36, 0, 170),
+		"HULL 100; shields absorb hits first.\nLaser overheats after 3s of continuous fire.\nRelease early: cooling scales with heat.\nFull overheat: 6-second recovery.\nFly through glowing orbs for pickups.\nSCORE/K = KILLS; D = DEATHS.\nFirst to 20 kills wins; kills earn +100.\nAt 7:00: 10s warning, then 45s escape.\nFly through the green reactor exit.\nEscape +300; first +200; survive +100.\nR resets between rounds; missiles are reserve only.", 12)
 	rules.TextYAlignment = Enum.TextYAlignment.Top
 	rules.TextColor3 = Color3.fromRGB(192, 211, 225)
 
@@ -137160,7 +137257,11 @@ return table.freeze({
 return table.freeze({
 	MaxHealth = 100,
 	PrimaryDamage = 35,
-	PrimaryCooldown = 0.35,
+	PrimaryCooldown = 1 / 10,
+	PrimaryAimUpdateSeconds = 1 / 20,
+	PrimaryOverheatSeconds = 3,
+	PrimaryCoolingSeconds = 3,
+	PrimaryOverheatLockSeconds = 6,
 	PrimaryRange = 500,
 	MaxAimAngleDegrees = 65,
 	RespawnDelay = 3,
@@ -137271,7 +137372,7 @@ return table.freeze({
 	LaserDamageBonus = 15,
 	LaserDuration = 20,
 	LaserMaxDuration = 40,
-	RapidFireCooldown = 0.2,
+	RapidFireCooldown = 1 / 20,
 	RapidFireDuration = 15,
 	RapidFireMaxDuration = 30,
 	CollectRadius = 10,
@@ -137284,7 +137385,6 @@ return table.freeze({
 	Types = types,
 	SpawnPoints = spawnPoints,
 })
-
 ]]></ProtectedString>
 						<string name="ScriptGuid">{A659FE99-FCDF-4D82-9BC9-F0AE47134CA0}</string>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -137317,7 +137417,6 @@ return table.freeze({
 	ReadyCountdownSeconds = 5,
 	ResultsDurationSeconds = 8,
 })
-
 ]]></ProtectedString>
 						<string name="ScriptGuid">{E8FA9776-D3DD-4559-8257-8750FF23123F}</string>
 						<BinaryString name="AttributesSerialize"></BinaryString>
@@ -137879,7 +137978,18 @@ local PickupService = require(script.Parent.PickupService)
 local MatchService = require(script.Parent.MatchService)
 
 local CombatService = {}
-local lastShotAt: {[Player]: number} = {}
+type WeaponMode = "Ready" | "Firing" | "Cooling" | "Overheated"
+type PrimaryWeaponState = {
+	held: boolean,
+	mode: WeaponMode,
+	modeStartedAt: number,
+	modeDuration: number,
+	heatAtStart: number,
+	nextShotAt: number,
+	lastAimUpdateAt: number,
+	lastAimDirection: Vector3?,
+}
+local weaponStates: {[Player]: PrimaryWeaponState} = {}
 local started = false
 
 local function getOrCreateRemote(name: string): RemoteEvent
@@ -137895,7 +138005,7 @@ local function getOrCreateRemote(name: string): RemoteEvent
 	return remote
 end
 
-local function recordStudioResult(player: Player, reason: string?)
+local function recordStudioResult(player: Player, reason: string?, shotAt: number?)
 	if not RunService:IsStudio() then return end
 	if reason then
 		player:SetAttribute("M2RejectedShots", (player:GetAttribute("M2RejectedShots") or 0) + 1)
@@ -137903,11 +138013,122 @@ local function recordStudioResult(player: Player, reason: string?)
 	else
 		player:SetAttribute("M2AcceptedShots", (player:GetAttribute("M2AcceptedShots") or 0) + 1)
 		player:SetAttribute("M2LastShotRejection", nil)
+		if shotAt then
+			local previousAt = player:GetAttribute("M2LastAcceptedShotAt")
+			if typeof(previousAt) == "number" then
+				player:SetAttribute("M2LastAcceptedShotInterval", shotAt - previousAt)
+			else
+				player:SetAttribute("M2FirstAcceptedShotAt", shotAt)
+			end
+			player:SetAttribute("M2LastAcceptedShotAt", shotAt)
+		end
 	end
 end
 
 local function reject(player: Player, reason: string)
 	recordStudioResult(player, reason)
+end
+
+local function publishWeaponState(player: Player, state: PrimaryWeaponState)
+	player:SetAttribute("PrimaryWeaponState", state.mode)
+	player:SetAttribute("PrimaryHeat", state.heatAtStart)
+	player:SetAttribute("PrimaryStateStartedAt", state.modeStartedAt)
+	player:SetAttribute("PrimaryStateDuration", state.modeDuration)
+end
+
+local function getWeaponState(player: Player): PrimaryWeaponState
+	local existing = weaponStates[player]
+	if existing then return existing end
+	local now = Workspace:GetServerTimeNow()
+	local state: PrimaryWeaponState = {
+		held = false,
+		mode = "Ready",
+		modeStartedAt = now,
+		modeDuration = 0,
+		heatAtStart = 0,
+		nextShotAt = now,
+		lastAimUpdateAt = -math.huge,
+		lastAimDirection = nil,
+	}
+	weaponStates[player] = state
+	publishWeaponState(player, state)
+	return state
+end
+
+local function getHeat(state: PrimaryWeaponState, now: number): number
+	if state.mode == "Firing" then
+		return math.clamp(state.heatAtStart + (now - state.modeStartedAt) / Config.PrimaryOverheatSeconds, 0, 1)
+	elseif state.mode == "Cooling" then
+		if state.modeDuration <= 0 then return 0 end
+		local remaining = math.clamp(1 - (now - state.modeStartedAt) / state.modeDuration, 0, 1)
+		return state.heatAtStart * remaining
+	elseif state.mode == "Overheated" then
+		return if now < state.modeStartedAt + state.modeDuration then 1 else 0
+	end
+	return 0
+end
+
+local function setReady(player: Player, state: PrimaryWeaponState, at: number)
+	state.mode = "Ready"
+	state.modeStartedAt = at
+	state.modeDuration = 0
+	state.heatAtStart = 0
+	state.nextShotAt = at
+	publishWeaponState(player, state)
+end
+
+local function beginFiring(player: Player, state: PrimaryWeaponState, at: number)
+	state.mode = "Firing"
+	state.modeStartedAt = at
+	state.modeDuration = Config.PrimaryOverheatSeconds
+	state.heatAtStart = 0
+	state.nextShotAt = at
+	publishWeaponState(player, state)
+end
+
+local function beginOverheat(player: Player, state: PrimaryWeaponState, at: number)
+	state.mode = "Overheated"
+	state.modeStartedAt = at
+	state.modeDuration = Config.PrimaryOverheatLockSeconds
+	state.heatAtStart = 1
+	publishWeaponState(player, state)
+end
+
+local function beginCooling(player: Player, state: PrimaryWeaponState, now: number)
+	local heat = getHeat(state, now)
+	if heat <= 0 then
+		setReady(player, state, now)
+		return
+	end
+	state.mode = "Cooling"
+	state.modeStartedAt = now
+	state.modeDuration = heat * Config.PrimaryCoolingSeconds
+	state.heatAtStart = heat
+	publishWeaponState(player, state)
+end
+
+local function advanceWeaponState(player: Player, state: PrimaryWeaponState, now: number)
+	if state.mode == "Firing" then
+		local overheatAt = state.modeStartedAt + Config.PrimaryOverheatSeconds
+		if now >= overheatAt then beginOverheat(player, state, overheatAt) end
+	elseif state.mode == "Cooling" or state.mode == "Overheated" then
+		local readyAt = state.modeStartedAt + state.modeDuration
+		if now >= readyAt then
+			if state.held then beginFiring(player, state, readyAt) else setReady(player, state, readyAt) end
+		end
+	end
+end
+
+local function stopFiring(player: Player)
+	local state = weaponStates[player]
+	if not state or not state.held then return end
+	local now = Workspace:GetServerTimeNow()
+	advanceWeaponState(player, state, now)
+	state.held = false
+	state.lastAimDirection = nil
+	if state.mode == "Firing" then
+		beginCooling(player, state, now)
+	end
 end
 
 local function findOwnedShip(instance: Instance): Model?
@@ -137940,7 +138161,7 @@ local function makeTracer(origin: Vector3, endpoint: Vector3)
 	game:GetService("Debris"):AddItem(tracer, 0.09)
 end
 
-local function onFirePrimary(player: Player, aimDirection: any)
+local function firePrimaryShot(player: Player, direction: Vector3, shotAt: number)
 	if not MatchService.IsActive() then
 		reject(player, "match-not-active")
 		return
@@ -137949,27 +138170,9 @@ local function onFirePrimary(player: Player, aimDirection: any)
 		reject(player, "not-alive")
 		return
 	end
-
-	local now = os.clock()
-	if now - (lastShotAt[player] or -math.huge) < PickupService.GetPrimaryCooldown(player) then
-		reject(player, "cooldown")
-		return
-	end
-	lastShotAt[player] = now
-
-	if typeof(aimDirection) ~= "Vector3" or not FlightMath.IsFinite(aimDirection) then
-		reject(player, "invalid-direction")
-		return
-	end
-	local magnitude = aimDirection.Magnitude
-	if magnitude < 0.9 or magnitude > 1.1 then
-		reject(player, "invalid-magnitude")
-		return
-	end
-	local direction = aimDirection.Unit
 	local ship = ShipService.GetShip(player)
 	local root = if ship then ship.PrimaryPart else nil
-	if not ship or not root or player:GetAttribute("Alive") ~= true then
+	if not ship or not root then
 		reject(player, "missing-ship")
 		return
 	end
@@ -137977,7 +138180,6 @@ local function onFirePrimary(player: Player, aimDirection: any)
 		reject(player, "implausible-aim")
 		return
 	end
-
 	local muzzle = root:FindFirstChild("PrimaryMuzzle")
 	if not muzzle or not muzzle:IsA("Attachment") then
 		reject(player, "missing-muzzle")
@@ -137988,6 +138190,7 @@ local function onFirePrimary(player: Player, aimDirection: any)
 		reject(player, "invalid-origin")
 		return
 	end
+
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = {ship}
@@ -138028,17 +138231,103 @@ local function onFirePrimary(player: Player, aimDirection: any)
 			end
 		end
 	end
-	recordStudioResult(player, nil)
+	recordStudioResult(player, nil, shotAt)
 end
 
+local function fireIfDue(player: Player, state: PrimaryWeaponState, now: number)
+	if not state.held or state.mode ~= "Firing" or now < state.nextShotAt then return end
+	local direction = state.lastAimDirection
+	if not direction then
+		stopFiring(player)
+		return
+	end
+	local cooldown = PickupService.GetPrimaryCooldown(player)
+	state.nextShotAt += cooldown
+	if state.nextShotAt <= now then
+		state.nextShotAt += (math.floor((now - state.nextShotAt) / cooldown) + 1) * cooldown
+	end
+	firePrimaryShot(player, direction, now)
+end
+
+local function onFirePrimary(player: Player, aimDirection: any)
+	if aimDirection == nil then
+		stopFiring(player)
+		return
+	end
+	if not MatchService.IsActive() then
+		stopFiring(player)
+		reject(player, "match-not-active")
+		return
+	end
+	if player:GetAttribute("Alive") ~= true then
+		stopFiring(player)
+		reject(player, "not-alive")
+		return
+	end
+	if typeof(aimDirection) ~= "Vector3" or not FlightMath.IsFinite(aimDirection) then
+		reject(player, "invalid-direction")
+		return
+	end
+	local magnitude = aimDirection.Magnitude
+	if magnitude < 0.9 or magnitude > 1.1 then
+		reject(player, "invalid-magnitude")
+		return
+	end
+	local direction = aimDirection.Unit
+	local ship = ShipService.GetShip(player)
+	local root = if ship then ship.PrimaryPart else nil
+	if not ship or not root then
+		reject(player, "missing-ship")
+		return
+	end
+	if direction:Dot(root.CFrame.LookVector) < math.cos(math.rad(Config.MaxAimAngleDegrees)) then
+		reject(player, "implausible-aim")
+		return
+	end
+	local muzzle = root:FindFirstChild("PrimaryMuzzle")
+	if not muzzle or not muzzle:IsA("Attachment") or not FlightMath.IsFinite(muzzle.WorldPosition) then
+		reject(player, "invalid-muzzle")
+		return
+	end
+
+	local now = Workspace:GetServerTimeNow()
+	local state = getWeaponState(player)
+	if now - state.lastAimUpdateAt < Config.PrimaryAimUpdateSeconds * 0.5 then return end
+	state.lastAimUpdateAt = now
+	state.lastAimDirection = direction
+	advanceWeaponState(player, state, now)
+	state.held = true
+	if state.mode == "Ready" then beginFiring(player, state, now) end
+	fireIfDue(player, state, now)
+end
 function CombatService.Start()
 	assert(not started, "CombatService already started")
 	started = true
 	local firePrimary = getOrCreateRemote("FirePrimary")
 	getOrCreateRemote("CombatFX")
 	firePrimary.OnServerEvent:Connect(onFirePrimary)
+	local function initializePlayer(player: Player)
+		getWeaponState(player)
+		player:GetAttributeChangedSignal("Alive"):Connect(function()
+			if player:GetAttribute("Alive") ~= true then stopFiring(player) end
+		end)
+	end
+	Players.PlayerAdded:Connect(initializePlayer)
+	for _, player in Players:GetPlayers() do initializePlayer(player) end
 	Players.PlayerRemoving:Connect(function(player)
-		lastShotAt[player] = nil
+		weaponStates[player] = nil
+	end)
+	RunService.Heartbeat:Connect(function()
+		local now = Workspace:GetServerTimeNow()
+		for player, state in weaponStates do
+			advanceWeaponState(player, state, now)
+			if state.held and (not MatchService.IsActive() or player:GetAttribute("Alive") ~= true
+				or now - state.lastAimUpdateAt > 0.5) then
+				stopFiring(player)
+			else
+				fireIfDue(player, state, now)
+			end
+		end
 	end)
 end
 

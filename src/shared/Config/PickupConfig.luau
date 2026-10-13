@@ -61,7 +61,7 @@ return table.freeze({
 	LaserDamageBonus = 15,
 	LaserDuration = 20,
 	LaserMaxDuration = 40,
-	RapidFireCooldown = 0.2,
+	RapidFireCooldown = 1 / 20,
 	RapidFireDuration = 15,
 	RapidFireMaxDuration = 30,
 	CollectRadius = 10,

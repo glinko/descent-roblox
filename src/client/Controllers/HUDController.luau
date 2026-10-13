@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
 local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local Flight = require(script.Parent.FlightController)
 local Input = require(script.Parent.InputController)
@@ -56,6 +57,22 @@ function HUDController.Start(respawn: () -> ())
 	local upgrades = label(gui, "Upgrades", UDim2.fromOffset(22, 139), UDim2.fromOffset(410, 20), "PICKUPS  fly through glowing orbs")
 	upgrades.TextXAlignment = Enum.TextXAlignment.Left
 	upgrades.TextSize = 13
+	local weaponHeatText = label(gui, "WeaponHeat", UDim2.fromOffset(22, 161), UDim2.fromOffset(300, 18), "LASER  10 SHOTS/S  •  READY")
+	weaponHeatText.TextXAlignment = Enum.TextXAlignment.Left
+	weaponHeatText.TextSize = 13
+	local weaponHeatBack = Instance.new("Frame")
+	weaponHeatBack.Name = "WeaponHeatBarBack"
+	weaponHeatBack.Position = UDim2.fromOffset(22, 181)
+	weaponHeatBack.Size = UDim2.fromOffset(210, 7)
+	weaponHeatBack.BackgroundColor3 = Color3.fromRGB(32, 43, 56)
+	weaponHeatBack.BorderSizePixel = 0
+	weaponHeatBack.Parent = gui
+	local weaponHeatFill = Instance.new("Frame")
+	weaponHeatFill.Name = "WeaponHeatBarFill"
+	weaponHeatFill.Size = UDim2.fromScale(0, 1)
+	weaponHeatFill.BackgroundColor3 = Color3.fromRGB(88, 220, 230)
+	weaponHeatFill.BorderSizePixel = 0
+	weaponHeatFill.Parent = weaponHeatBack
 	local pickupNotice = label(gui, "PickupNotice", UDim2.new(0.5, -180, 0, 148), UDim2.fromOffset(360, 26), "")
 	pickupNotice.TextSize = 18
 	pickupNotice.Visible = false
@@ -229,6 +246,44 @@ function HUDController.Start(respawn: () -> ())
 			upgrades.Text = upgradeText
 			lastUpgrades = upgradeText
 		end
+		local weaponMode = player:GetAttribute("PrimaryWeaponState")
+		local heatAtStart = player:GetAttribute("PrimaryHeat")
+		local weaponPhaseStart = player:GetAttribute("PrimaryStateStartedAt")
+		local weaponPhaseDuration = player:GetAttribute("PrimaryStateDuration")
+		local heat = if typeof(heatAtStart) == "number" then math.clamp(heatAtStart, 0, 1) else 0
+		local phaseRemaining = 0
+		if typeof(weaponPhaseStart) == "number" and typeof(weaponPhaseDuration) == "number" then
+			local elapsed = math.max(0, serverNow - weaponPhaseStart)
+			phaseRemaining = math.max(0, weaponPhaseDuration - elapsed)
+			if weaponMode == "Firing" then
+				heat = math.clamp(heat + elapsed / CombatConfig.PrimaryOverheatSeconds, 0, 1)
+			elseif weaponMode == "Cooling" then
+				heat = if weaponPhaseDuration > 0 then heat * (phaseRemaining / weaponPhaseDuration) else 0
+			elseif weaponMode == "Overheated" then
+				heat = if phaseRemaining > 0 then 1 else 0
+			end
+		end
+		local rapidActive = rapidRemaining > 0
+		local shotsPerSecond = if rapidActive then 1 / PickupConfig.RapidFireCooldown else 1 / CombatConfig.PrimaryCooldown
+		local heatPercent = math.floor(heat * 100 + 0.5)
+		if weaponMode == "Overheated" and phaseRemaining > 0 then
+			weaponHeatText.Text = ("LASER OVERHEATED  •  %0.1fs"):format(phaseRemaining)
+			weaponHeatText.TextColor3 = Color3.fromRGB(255, 112, 96)
+		elseif weaponMode == "Cooling" and phaseRemaining > 0 then
+			weaponHeatText.Text = ("LASER COOLING  •  %d%%  •  %0.1fs"):format(heatPercent, phaseRemaining)
+			weaponHeatText.TextColor3 = Color3.fromRGB(255, 194, 94)
+		elseif weaponMode == "Firing" then
+			weaponHeatText.Text = ("LASER HEAT  %d%%  •  %d SHOTS/S"):format(heatPercent, math.floor(shotsPerSecond + 0.5))
+			weaponHeatText.TextColor3 = if heat >= 0.8 then Color3.fromRGB(255, 150, 90) else Color3.fromRGB(218, 239, 250)
+		else
+			weaponHeatText.Text = ("LASER  %d SHOTS/S  •  READY"):format(math.floor(shotsPerSecond + 0.5))
+			weaponHeatText.TextColor3 = Color3.fromRGB(112, 230, 255)
+		end
+		weaponHeatFill.Size = UDim2.fromScale(heat, 1)
+		weaponHeatFill.BackgroundColor3 = if weaponMode == "Overheated" then Color3.fromRGB(255, 78, 72)
+			elseif heat >= 0.8 then Color3.fromRGB(255, 153, 76)
+			elseif weaponMode == "Cooling" then Color3.fromRGB(255, 198, 80)
+			else Color3.fromRGB(88, 220, 230)
 		if typeof(health) == "number" and typeof(maxHealth) == "number" and maxHealth > 0 then
 			local ratio = math.clamp(health / maxHealth, 0, 1)
 			local protected = player:GetAttribute("SpawnProtected") == true
