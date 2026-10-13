@@ -5,9 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
+local FlightConfig = require(ReplicatedStorage.Shared.Config.FlightConfig)
 local ShipService = require(script.Parent.ShipService)
+local ScoreService = require(script.Parent.ScoreService)
 
-type Phase = "Waiting" | "Active" | "Results"
+type Phase = "Waiting" | "Active" | "Warning" | "Escape" | "Results"
+type ExitState = "Locked" | "Warning" | "Open"
 
 local MatchService = {}
 local started = false
@@ -17,14 +20,26 @@ local phaseEndsAt = 0
 local winnerUserId = 0
 local winnerName = ""
 local winningKills = 0
+local winningScore = 0
 local stateReason = "NeedPlayers"
 local stateRevision = 0
 local transitionToken = 0
 local matchState: RemoteEvent
 local requestMatchState: RemoteFunction
+local exitModel: Model? = nil
+local exitSensor: BasePart? = nil
+local exitGate: BasePart? = nil
+local exitBeacon: BillboardGui? = nil
+local exitLamp: PointLight? = nil
+local exitLabel: TextLabel? = nil
+local exitFrame: {BasePart} = {}
+local escapedPlayers: {[Player]: boolean} = {}
+local firstEscapeUserId = 0
 local killConnections: {[Player]: RBXScriptConnection} = {}
 local beginRound: () -> ()
 local refreshWaiting: () -> ()
+local startWarning: () -> ()
+local completeEscapePhase: () -> ()
 
 local function getOrCreateRemoteEvent(name: string): RemoteEvent
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -61,10 +76,32 @@ local function playerKills(player: Player): number
 	return if typeof(kills) == "number" and kills >= 0 then math.floor(kills) else 0
 end
 
+local function playerScore(player: Player): number
+	local score = player:GetAttribute("Score")
+	return if typeof(score) == "number" and score >= 0 then math.floor(score) else 0
+end
+
 local function ensureStats(player: Player)
 	if player:GetAttribute("Score") == nil then player:SetAttribute("Score", 0) end
 	if player:GetAttribute("Kills") == nil then player:SetAttribute("Kills", 0) end
 	if player:GetAttribute("Deaths") == nil then player:SetAttribute("Deaths", 0) end
+	if player:GetAttribute("Escaped") == nil then player:SetAttribute("Escaped", false) end
+end
+
+local function isCombatPhase(value: Phase): boolean
+	return value == "Active" or value == "Warning" or value == "Escape"
+end
+
+local function isLivePhase(value: Phase): boolean
+	return isCombatPhase(value)
+end
+
+local function escapedCount(): number
+	local count = 0
+	for player, escaped in escapedPlayers do
+		if escaped and player.Parent == Players then count += 1 end
+	end
+	return count
 end
 
 local function snapshot(): {[string]: any}
@@ -80,18 +117,83 @@ local function snapshot(): {[string]: any}
 		winnerUserId = winnerUserId,
 		winnerName = winnerName,
 		winningKills = winningKills,
+		winningScore = winningScore,
+		escapedCount = escapedCount(),
 		reason = stateReason,
 	}
 end
 
 local function publish()
 	stateRevision += 1
+	local state = snapshot()
 	Workspace:SetAttribute("MatchPhase", phase)
 	Workspace:SetAttribute("MatchPhaseEndsAt", phaseEndsAt)
 	Workspace:SetAttribute("MatchRound", roundNumber)
 	Workspace:SetAttribute("MatchWinnerUserId", winnerUserId)
+	Workspace:SetAttribute("MatchWinnerScore", winningScore)
+	Workspace:SetAttribute("MatchEscapedCount", state.escapedCount)
 	Workspace:SetAttribute("MatchEndReason", stateReason)
-	matchState:FireAllClients(snapshot())
+	matchState:FireAllClients(state)
+end
+
+local function setExitState(nextState: ExitState)
+	local model = exitModel
+	local sensor = exitSensor
+	if not model or not sensor then return end
+
+	local color = if nextState == "Open" then Color3.fromRGB(75, 255, 165)
+		elseif nextState == "Warning" then Color3.fromRGB(255, 184, 70)
+		else Color3.fromRGB(255, 86, 72)
+	for _, part in exitFrame do part.Color = color end
+	local gate = exitGate
+	if gate then
+		gate.Color = color
+		gate.Transparency = if nextState == "Open" then 0.82 elseif nextState == "Warning" then 0.48 else 0.34
+	end
+	if exitLamp then
+		exitLamp.Color = color
+		exitLamp.Enabled = nextState ~= "Locked"
+	end
+	if exitLabel then
+		exitLabel.TextColor3 = color
+		exitLabel.Text = if nextState == "Open" then "ESCAPE  •  FLY THROUGH"
+			elseif nextState == "Warning" then "REACTOR CRITICAL  •  EXIT LOCKED"
+			else "REACTOR EXIT  •  LOCKED"
+	end
+	if exitBeacon then exitBeacon.Enabled = nextState ~= "Locked" end
+	sensor.CanTouch = nextState == "Open"
+	model:SetAttribute("ExitState", nextState)
+end
+
+local function findExit(): boolean
+	local arena = Workspace:FindFirstChild("Arena")
+	local pvpArena = if arena then arena:FindFirstChild("PvPArena") else nil
+	local landmarks = if pvpArena then pvpArena:FindFirstChild("Landmarks") else nil
+	local model = if landmarks then landmarks:FindFirstChild("MeltdownExit") else nil
+	if not model or not model:IsA("Model") then return false end
+	local sensor = model:FindFirstChild("EscapeTrigger", true)
+	local gate = model:FindFirstChild("GatePanel", true)
+	local beacon = model:FindFirstChild("ExitBeacon", true)
+	local label = if beacon then beacon:FindFirstChild("Label", true) else nil
+	if not sensor or not sensor:IsA("BasePart") or not gate or not gate:IsA("BasePart")
+		or not beacon or not beacon:IsA("BillboardGui") or not label or not label:IsA("TextLabel") then
+		return false
+	end
+
+	exitModel = model
+	exitSensor = sensor
+	exitGate = gate
+	exitBeacon = beacon
+	exitLabel = label
+	local lamp = gate:FindFirstChild("ExitLamp")
+	exitLamp = if lamp and lamp:IsA("PointLight") then lamp else nil
+	table.clear(exitFrame)
+	for _, name in {"FrameLeft", "FrameRight", "FrameTop", "FrameBottom"} do
+		local part = model:FindFirstChild(name, true)
+		if not part or not part:IsA("BasePart") then return false end
+		table.insert(exitFrame, part)
+	end
+	return true
 end
 
 local function canStartRound(): (boolean, string)
@@ -101,16 +203,18 @@ local function canStartRound(): (boolean, string)
 	return true, "Starting"
 end
 
-local function finishRound(reason: string, winner: Player?, tieKills: number?)
-	if phase ~= "Active" then return end
+local function finishRound(reason: string, winner: Player?, tieKills: number?, tieScore: number?)
+	if not isLivePhase(phase) then return end
 	phase = "Results"
 	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.ResultsDurationSeconds
 	winnerUserId = if winner then winner.UserId else 0
 	winnerName = if winner then winner.Name else ""
 	winningKills = if winner then playerKills(winner) else tieKills or 0
+	winningScore = if winner then playerScore(winner) else tieScore or 0
 	stateReason = reason
 	transitionToken += 1
 	local token = transitionToken
+	setExitState("Locked")
 	publish()
 
 	task.delay(MatchConfig.ResultsDurationSeconds, function()
@@ -120,38 +224,150 @@ local function finishRound(reason: string, winner: Player?, tieKills: number?)
 		winnerUserId = 0
 		winnerName = ""
 		winningKills = 0
+		winningScore = 0
 		stateReason = "NeedPlayers"
 		refreshWaiting()
 	end)
 end
 
-local function resolveTimeout()
-	if phase ~= "Active" then return end
-	local count = playerCount()
-	if count < MatchConfig.MinimumPlayers or count > MatchConfig.MaximumPlayers then
+local function resolveMeltdownWinner()
+	if phase ~= "Escape" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
 		finishRound("NoContest", nil)
 		return
 	end
 
+	local highestScore = -1
 	local highestKills = -1
 	local leader: Player? = nil
 	local tied = false
 	for _, player in Players:GetPlayers() do
+		local score = playerScore(player)
 		local kills = playerKills(player)
-		if kills > highestKills then
+		if score > highestScore or (score == highestScore and kills > highestKills) then
+			highestScore = score
 			highestKills = kills
 			leader = player
 			tied = false
-		elseif kills == highestKills then
+		elseif score == highestScore and kills == highestKills then
 			tied = true
 		end
 	end
 
 	if tied or not leader then
-		finishRound("TimeDraw", nil, highestKills)
+		finishRound("MeltdownDraw", nil, highestKills, highestScore)
 	else
-		finishRound("Time", leader)
+		finishRound("Meltdown", leader)
 	end
+end
+
+local function playerFromShipPart(part: Instance): Player?
+	local node: Instance? = part
+	while node and node ~= Workspace.Ships do
+		if node:IsA("Model") then
+			local ownerUserId = node:GetAttribute("OwnerUserId")
+			if typeof(ownerUserId) == "number" then
+				local player = Players:GetPlayerByUserId(ownerUserId)
+				if player and ShipService.GetShip(player) == node then return player end
+			end
+		end
+		node = node.Parent
+	end
+	return nil
+end
+
+function MatchService.TryEscape(player: Player): boolean
+	local sensor = exitSensor
+	if phase ~= "Escape" or not sensor or player.Parent ~= Players
+		or player:GetAttribute("Alive") ~= true or escapedPlayers[player] then return false end
+	local ship = ShipService.GetShip(player)
+	local root = if ship then ship.PrimaryPart else nil
+	if not root or not root:IsA("BasePart") then return false end
+
+	local localPosition = sensor.CFrame:PointToObjectSpace(root.Position)
+	local halfSize = sensor.Size * 0.5
+	local margin = FlightConfig.HullRadius
+	if math.abs(localPosition.X) > halfSize.X + margin
+		or math.abs(localPosition.Y) > halfSize.Y + margin
+		or math.abs(localPosition.Z) > halfSize.Z + margin then return false end
+
+	escapedPlayers[player] = true
+	player:SetAttribute("Escaped", true)
+	ScoreService.AddPoints(player, MatchConfig.EscapeScore)
+	if firstEscapeUserId == 0 then
+		firstEscapeUserId = player.UserId
+		ScoreService.AddPoints(player, MatchConfig.FirstEscapeBonus)
+	end
+	print(("[Project Descent] M8 escape accepted for %s (round %d)"):format(player.Name, roundNumber))
+	publish()
+	return true
+end
+
+local function onExitTouched(hit: BasePart)
+	local player = playerFromShipPart(hit)
+	if player then MatchService.TryEscape(player) end
+end
+
+local function enterEscape()
+	if phase ~= "Warning" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
+		finishRound("NoContest", nil)
+		return
+	end
+	phase = "Escape"
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.EscapeDurationSeconds
+	stateReason = "Escape"
+	setExitState("Open")
+	transitionToken += 1
+	local token = transitionToken
+	publish()
+	task.delay(MatchConfig.EscapeDurationSeconds, function()
+		if not started or transitionToken ~= token or phase ~= "Escape" then return end
+		completeEscapePhase()
+	end)
+end
+
+startWarning = function()
+	if phase ~= "Active" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
+		finishRound("NoContest", nil)
+		return
+	end
+	phase = "Warning"
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.ReactorWarningSeconds
+	stateReason = "ReactorCritical"
+	setExitState("Warning")
+	transitionToken += 1
+	local token = transitionToken
+	publish()
+	task.delay(MatchConfig.ReactorWarningSeconds, function()
+		if not started or transitionToken ~= token or phase ~= "Warning" then return end
+		enterEscape()
+	end)
+end
+
+completeEscapePhase = function()
+	if phase ~= "Escape" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
+		finishRound("NoContest", nil)
+		return
+	end
+
+	for _, player in Players:GetPlayers() do
+		if escapedPlayers[player] then
+			if player:GetAttribute("Alive") == true then
+				ScoreService.AddPoints(player, MatchConfig.SurvivalBonus)
+			end
+		elseif player:GetAttribute("Alive") == true then
+			local eliminated = ShipService.Eliminate(player, false)
+			if eliminated then ScoreService.RecordEnvironmentalDeath(player) end
+		end
+	end
+	resolveMeltdownWinner()
 end
 
 beginRound = function()
@@ -160,12 +376,14 @@ beginRound = function()
 
 	transitionToken += 1
 	local token = transitionToken
+	table.clear(escapedPlayers)
+	firstEscapeUserId = 0
 	for _, player in Players:GetPlayers() do
 		ensureStats(player)
 		player:SetAttribute("Score", 0)
 		player:SetAttribute("Kills", 0)
 		player:SetAttribute("Deaths", 0)
-		-- A new round starts from a clean ship and pickup loadout.
+		player:SetAttribute("Escaped", false)
 		ShipService.Spawn(player)
 	end
 
@@ -175,10 +393,12 @@ beginRound = function()
 	winnerUserId = 0
 	winnerName = ""
 	winningKills = 0
+	winningScore = 0
 	stateReason = "Active"
+	setExitState("Locked")
 	publish()
 	task.delay(MatchConfig.RoundDurationSeconds, function()
-		if started and transitionToken == token and phase == "Active" then resolveTimeout() end
+		if started and transitionToken == token and phase == "Active" then startWarning() end
 	end)
 end
 
@@ -213,7 +433,7 @@ refreshWaiting = function()
 end
 
 local function onKillsChanged(player: Player)
-	if phase == "Active" and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
+	if isLivePhase(phase) and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
 		finishRound("Target", player)
 	end
 end
@@ -231,7 +451,7 @@ local function onPlayerAdded(player: Player)
 	watchPlayer(player)
 	if phase == "Waiting" then
 		refreshWaiting()
-	elseif phase == "Active" then
+	elseif isLivePhase(phase) then
 		local count = playerCount()
 		if count > MatchConfig.MaximumPlayers then
 			finishRound("NoContest", nil)
@@ -247,9 +467,10 @@ local function onPlayerRemoving(player: Player)
 	local connection = killConnections[player]
 	if connection then connection:Disconnect() end
 	killConnections[player] = nil
+	escapedPlayers[player] = nil
 	task.defer(function()
 		if not started then return end
-		if phase == "Active" then
+		if isLivePhase(phase) then
 			local count = playerCount()
 			if count < MatchConfig.MinimumPlayers or count > MatchConfig.MaximumPlayers then
 				finishRound("NoContest", nil)
@@ -265,7 +486,7 @@ local function onPlayerRemoving(player: Player)
 end
 
 function MatchService.IsActive(): boolean
-	return phase == "Active"
+	return isCombatPhase(phase)
 end
 
 function MatchService.Start()
@@ -276,6 +497,11 @@ function MatchService.Start()
 	requestMatchState.OnServerInvoke = function(_player: Player)
 		return snapshot()
 	end
+	assert(findExit(), "M8 requires Workspace.Arena.PvPArena.Landmarks.MeltdownExit")
+	setExitState("Locked")
+	local sensor = exitSensor
+	assert(sensor, "M8 exit trigger was not resolved")
+	sensor.Touched:Connect(onExitTouched)
 	phase = "Waiting"
 	phaseEndsAt = 0
 	Workspace:SetAttribute("MatchPhase", phase)
@@ -283,7 +509,7 @@ function MatchService.Start()
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, player in Players:GetPlayers() do watchPlayer(player) end
 	refreshWaiting()
-	print("[Project Descent] M6 match service ready")
+	print("[Project Descent] M8 Meltdown match service ready")
 end
 
 return MatchService

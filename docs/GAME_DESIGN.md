@@ -15,9 +15,11 @@ Fly through a compact 6DOF arena, find another player, engage, escape through al
 
 Two pilots are required to start. A five-second ready countdown precedes a round. If the timer expires with tied kill counts, the result is a draw. If the live player count leaves the 2–8 range during a round, the round ends as no contest. Results remain visible for eight seconds before the next ready countdown. The server owns match state, score, winner selection, and round resets.
 
-## Later mode: Meltdown
+## M8 mode extension: Meltdown
 
-After Anarchy works, a later mode can add a reactor critical warning and a timed escape phase. Players can continue fighting during the escape. Escape and survival scores must be tuned and server-verified. This mode is outside M0/M1.
+M8 keeps the proven Anarchy match and its first-to-20-kills target. If the seven-minute combat timer ends before someone reaches 20 kills, the reactor enters a 10-second critical warning, then a 45-second escape window. Combat and pickup collection stay live through both phases. The exit is a neon gate in the reactor room; it opens green for the escape phase, and a ship must pass through it while alive to escape.
+
+The server awards +100 per kill, +300 for escaping, a one-time +200 bonus to the first escaper, and +100 to escaped pilots who are still alive when the window closes. Players who fail to escape are eliminated by the reactor. The server resolves the final winner from score, then kills; equal score and kills is a draw. These values are centralized in `MatchConfig`. The local experience is unpublished, so live ConfigService rollout is not configured.
 
 ## Map design
 

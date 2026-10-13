@@ -155,7 +155,7 @@ function ShipService.SetHealth(player: Player, health: number)
 	if ship then ship:SetAttribute("Health", bounded) end
 end
 
-function ShipService.Eliminate(player: Player): boolean
+function ShipService.Eliminate(player: Player, scheduleRespawn: boolean?): boolean
 	if player:GetAttribute("Alive") ~= true then return false end
 	local ship = ships[player]
 	if ship then
@@ -170,17 +170,20 @@ function ShipService.Eliminate(player: Player): boolean
 	player:SetAttribute("SpawnProtected", false)
 	local generation = (respawnGeneration[player] or 0) + 1
 	respawnGeneration[player] = generation
-	task.delay(CombatConfig.RespawnDelay, function()
-		if player.Parent ~= Players or respawnGeneration[player] ~= generation then return end
-		if player:GetAttribute("Alive") == false then ShipService.Spawn(player) end
-	end)
+	if scheduleRespawn ~= false then
+		task.delay(CombatConfig.RespawnDelay, function()
+			if player.Parent ~= Players or respawnGeneration[player] ~= generation then return end
+			if player:GetAttribute("Alive") == false then ShipService.Spawn(player) end
+		end)
+	end
 	return true
 end
 
 function ShipService.RequestRespawn(player: Player): boolean
 	if player:GetAttribute("Alive") == false then return false end
 	-- A live reset would grant an extra protected ship during a competitive round.
-	if workspace:GetAttribute("MatchPhase") == "Active" then return false end
+	local phase = workspace:GetAttribute("MatchPhase")
+	if phase == "Active" or phase == "Warning" or phase == "Escape" then return false end
 	local now = os.clock()
 	if now - (lastReset[player] or -math.huge) < Config.RespawnCooldown then return false end
 	lastReset[player] = now

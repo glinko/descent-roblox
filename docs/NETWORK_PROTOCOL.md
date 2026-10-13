@@ -16,9 +16,9 @@ Player attributes `Health`, `MaxHealth`, `Alive`, `Shield`, `Energy`, `MissileAm
 
 `ReplicatedStorage.Remotes.ScoreUpdated` is server-to-all-clients and carries `(userId, score, kills, deaths)`. `ReplicatedStorage.Remotes.PlayerKilled` carries `(killerUserId, victimUserId)` after a server-confirmed lethal hit. The server owns the corresponding replicated Player attributes. A kill currently awards one score point and one kill; the victim receives one death. Join/leave cleanup destroys only the departing player's generated ship and releases its spawn slot.
 
-`ReplicatedStorage.Remotes.MatchState` is server-to-all-clients and carries a snapshot with `revision`, `phase` (`Waiting`, `Active`, or `Results`), `round`, `phaseEndsAt`, player bounds/count, `scoreLimit`, winner identity/name, `winningKills`, and `reason`. `Workspace:GetServerTimeNow()` anchors the countdown. `ReplicatedStorage.Remotes.GetMatchState` is a client-to-server RemoteFunction used once on HUD startup to fetch the current snapshot; it accepts no client-supplied state. The server also mirrors phase, end time, round, winner id, and end reason to `Workspace` attributes for inspection.
+`ReplicatedStorage.Remotes.MatchState` is server-to-all-clients and carries a snapshot with `revision`, `phase` (`Waiting`, `Active`, `Warning`, `Escape`, or `Results`), `round`, `phaseEndsAt`, player bounds/count, `scoreLimit`, winner identity/name, `winningKills`, `winningScore`, `escapedCount`, and `reason`. `Workspace:GetServerTimeNow()` anchors each countdown. `ReplicatedStorage.Remotes.GetMatchState` is a client-to-server RemoteFunction used once on HUD startup to fetch the current snapshot; it accepts no client-supplied state. The server mirrors phase, end time, round, winner, score, escape count, and end reason to `Workspace` attributes for inspection.
 
-`MatchService` starts a round only with 2–8 players, resets server score/kill/death attributes and ships, and ends the round at 20 server-recorded kills or after 420 seconds. Timeout leaders win; a tie is a draw. If the live player count leaves the supported range, the round is a no contest. Results last eight seconds, followed by a fresh five-second ready countdown. `FirePrimary` and `CollectPickup` are ignored outside Active; manual ship reset is disabled during an active round. No client sends a winner, score, phase, or timer result.
+`MatchService` starts a round only with 2–8 players, resets server score/kill/death/escape attributes and ships, and ends immediately at 20 server-recorded kills. If 420 seconds expire first, it enters a 10-second reactor warning and then a 45-second escape phase. Combat and pickups remain active in both phases. A server `Touched` listener accepts the reactor exit only when the hit belongs to that player's current ship, the player is alive, the phase is `Escape`, and the ship root is within the trigger bounds. It awards +300 escape points and +200 to the first escaper; escaped pilots still alive when time ends receive +100. Other living players are eliminated by the reactor and receive a death, without respawning before Results. The final winner is selected by score, then kills; equal values draw. If player count leaves the supported 2–8 range, the match ends as a no contest. Results last eight seconds, followed by a fresh five-second ready countdown. `FirePrimary` and `CollectPickup` are accepted during Active, Warning, and Escape; manual ship reset is disabled for all three. No client sends an escape result, winner, score, phase, or timer result.
 
 ## Message direction
 
@@ -30,12 +30,12 @@ Client to server messages express input or intent. The client never reports auth
 | FirePrimary | Client → Server | RemoteEvent | Implemented in M2: check alive state, cooldown, aim; derive muzzle; authoritative raycast and damage |
 | CollectPickup | Client → Server | RemoteEvent | M5 implemented: validate integer index, sender's live ship, request rate, active state and server-observed distance; apply the configured effect |
 | PickupFeedback | Server → Client | RemoteEvent | M5 implemented: display-only confirmation after the server applies a pickup |
-| MatchState | Server → All Clients | RemoteEvent | M6 implemented: publish canonical phase, score target, timer, result, and player count |
-| GetMatchState | Client → Server | RemoteFunction | M6 implemented: request the current server snapshot; no payload |
+| MatchState | Server → All Clients | RemoteEvent | M8 implemented: publish canonical phase, score target, timer, escape count, and results |
+| GetMatchState | Client → Server | RemoteFunction | M6/M8 implemented: request the current server snapshot; no payload |
 | PlayerKilled / ScoreUpdated | Server → Client | RemoteEvent | M3 implemented: publish server-decided kills and scoreboard values |
 | CombatFX | Server → All / Individual Clients | RemoteEvent | Impact/explosion presentation to all clients; accepted `LaserShot` and `HitConfirm` cues to the shooter, `ShieldHit` / `HullHit` to the target; never changes gameplay |
 
-Match state messages are implemented in M6. State updates are server-originated; clients only request an initial snapshot. The snapshot has no client-to-server rate-limited mutation path.
+Match state updates are server-originated; clients only request an initial snapshot. The snapshot has no client-to-server rate-limited mutation path. The reactor exit has no client remote: the server observes a ship touching its trigger and checks the player, phase, alive state, and server-owned ship position before awarding anything.
 
 M7 audio and feedback reuse `CombatFX`. `LaserShot` is emitted only after the firing player's request passes the server checks. `HitConfirm` and incoming-damage cues follow a successful authoritative hit with spawn protection checked. The target's shield absorbs damage; any remainder reduces the target's hull. `ShieldHit` means the shield absorbed all damage; `HullHit` takes priority when any damage reaches the hull, including partial shield overflow. Clients use these messages for UI and local audio only.
 
@@ -50,6 +50,7 @@ M7 audio and feedback reuse `CombatFX`. `LaserShot` is emitted only after the fi
 - Perform server raycast and apply damage on the server.
 - Revalidate pickup distance and availability on the server.
 - Keep round transitions, score-target decisions, timeout winner/draw selection, and no-contest handling on the server.
+- Keep reactor phase transitions, exit proximity/alive checks, escape awards, environmental deaths, and final score resolution on the server.
 - Ignore or log invalid requests without changing gameplay state.
 
 UnreliableRemoteEvent is suitable only for frequent replaceable input snapshots. Reliable RemoteEvents carry discrete actions and outcomes. Reconfirm current Roblox API behavior before implementing networking.

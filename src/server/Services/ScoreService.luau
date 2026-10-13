@@ -2,6 +2,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 
 local ScoreService = {}
 local started = false
@@ -45,11 +46,29 @@ function ScoreService.RecordElimination(killer: Player, victim: Player): boolean
 	publish(victim)
 	if killer.Parent == Players and killer ~= victim then
 		ensureStats(killer)
+		killer:SetAttribute("Score", (killer:GetAttribute("Score") :: number) + MatchConfig.KillScore)
 		killer:SetAttribute("Kills", (killer:GetAttribute("Kills") :: number) + 1)
-		killer:SetAttribute("Score", (killer:GetAttribute("Score") :: number) + 1)
 		publish(killer)
 		playerKilled:FireAllClients(killer.UserId, victim.UserId)
 	end
+	return true
+end
+
+function ScoreService.AddPoints(player: Player, points: number): boolean
+	if player.Parent ~= Players or points <= 0 or points ~= points or points == math.huge then return false end
+	ensureStats(player)
+	local currentScore = player:GetAttribute("Score") :: number
+	player:SetAttribute("Score", currentScore + math.floor(points))
+	publish(player)
+	return true
+end
+
+function ScoreService.RecordEnvironmentalDeath(victim: Player): boolean
+	if victim.Parent ~= Players then return false end
+	ensureStats(victim)
+	victim:SetAttribute("Deaths", (victim:GetAttribute("Deaths") :: number) + 1)
+	victim:SetAttribute("Alive", false)
+	publish(victim)
 	return true
 end
 

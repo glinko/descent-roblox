@@ -127,6 +127,13 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 - `CombatService` emits feedback only after server-accepted shots/hits. `CombatFXController` routes cosmetic UI effects, while `AudioController` plays the original imported audio cues locally. Neither client controller decides damage or score.
 - The M7 two-client technical gate and owner-reported uncoached walkthrough/listening checks passed on 2026-10-12. Four/eight-client M3 runs remain deferred.
 
+## M8 Meltdown
+
+- `MatchConfig` keeps phase durations and all point values in one shared module: 420 seconds of combat, 10 seconds of reactor warning, 45 seconds to escape, +100 per kill, +300 escape, +200 first escape, and +100 surviving escapees.
+- `MatchService` owns `Active → Warning → Escape → Results`; it keeps server combat and pickups active through Warning and Escape, publishes all phase/countdown/escape-count changes in `MatchState`, resets escape state each round, and resolves the final board by score then kills.
+- `Workspace.Arena.PvPArena.Landmarks.MeltdownExit` is authored original geometry with an invisible trigger. The server accepts `Touched` only from the player's current server-owned ship, while alive, in Escape, and inside the trigger bounds. Clients cannot submit an escape result.
+- A missed escape causes a server-recorded environmental death without a mid-results respawn. An escaped player receives survival points only if still alive at the end of the window.
+
 ## Authority boundaries
 
 Server authority applies to health, damage, deaths, kills, score, weapon cooldown and ammunition, pickup availability, respawn, match state, and M3 ship simulation. Clients send bounded input or intent and render the replicated result.

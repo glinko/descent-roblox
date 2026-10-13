@@ -68,7 +68,7 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 	local title = makeLabel(panel, "Title", UDim2.fromOffset(18, 14), UDim2.new(1, -36, 0, 28), "FLIGHT BRIEFING", 20)
 	title.Font = Enum.Font.GothamBold
 	title.TextColor3 = Color3.fromRGB(112, 230, 255)
-	local objective = makeLabel(panel, "Objective", UDim2.fromOffset(18, 44), UDim2.new(1, -36, 0, 24), "ANARCHY  •  FIRST TO 20 KILLS", 14)
+	local objective = makeLabel(panel, "Objective", UDim2.fromOffset(18, 44), UDim2.new(1, -36, 0, 24), "MELTDOWN  •  FIRST TO 20 KILLS", 14)
 	objective.Font = Enum.Font.GothamBold
 	local divider = Instance.new("Frame")
 	divider.Name = "Divider"
@@ -83,8 +83,8 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM + LASER   MOUSE / LEFT CLICK\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
 	controls.TextYAlignment = Enum.TextYAlignment.Top
 
-	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 116),
-		"100 HULL. SHIELDS absorb hits before hull.\nFly through glowing orbs to collect pickups.\nSCORE/K = KILLS; D = DEATHS.\nRounds last 7:00. First to 20 kills wins.\nAt 7:00, highest score wins; a tie draws.\nR resets only between rounds.\nMissile packs give reserve ammo; launcher is not enabled yet.", 13)
+	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 124),
+		"HULL 100; shields absorb hits first.\nFly through glowing orbs for pickups.\nSCORE/K = KILLS; D = DEATHS.\nFirst to 20 kills wins; kills earn +100.\nAt 7:00: 10s warning, then 45s escape.\nFly through the green reactor exit.\nEscape +300; first +200; survive +100.\nR resets between rounds; missiles are reserve only.", 12)
 	rules.TextYAlignment = Enum.TextYAlignment.Top
 	rules.TextColor3 = Color3.fromRGB(192, 211, 225)
 

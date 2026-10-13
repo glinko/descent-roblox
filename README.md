@@ -4,9 +4,9 @@ A compact 6DOF arcade PvP arena project for Roblox. The movement is inspired by 
 
 ## Status
 
-M0–M7 acceptance has passed in local Roblox Studio through the two-client match and feedback scenarios. The owner confirmed the M7 uncoached walkthrough and audio listening check on 2026-10-12; detailed tester notes were not supplied. M8 Meltdown is the active milestone. Four/eight-client M3 scale checks remain deferred until Windows resources are freed. A byte-for-byte pre-M6 M5 place is preserved at `snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx`. See [docs/MVP.md](docs/MVP.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/evidence/M6_ANARCHY_20261012.md](docs/evidence/M6_ANARCHY_20261012.md).
+M0–M8 implemented acceptance gates have passed in local Roblox Studio. M8's Active → Warning → Escape → Results flow passed in an accelerated one-client server harness; a production-config single-client smoke correctly waited for a second pilot. M8 was not tested as a two-client match, and its +100 kill award was not isolated in the M8 runtime harness. The owner confirmed the M7 uncoached walkthrough and audio listening check on 2026-10-12; detailed tester notes were not supplied. Four/eight-client M3 scale checks remain deferred until Windows resources are freed. A byte-for-byte pre-M6 M5 place is preserved at `snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx`. See [docs/MVP.md](docs/MVP.md), [docs/ROADMAP.md](docs/ROADMAP.md), and [docs/evidence/M8_MELTDOWN_20261012.md](docs/evidence/M8_MELTDOWN_20261012.md).
 
-`ProjectDescent.rbxlx` contains the locally saved M7 work, including the briefing, readable HUD, hit/damage feedback, original audio IDs, and audio controller. Nine changed/new script sources were checked against the saved XML, and no temporary test fixture remained. All four uploaded cues loaded and completed playback in a solo server-event probe. After the Windows reboot, the two-client authoritative hit path passed: the server reduced target hull from 100 to 65; the shooter received a visible hit marker; the target received a visible `HULL HIT` notice; and the corresponding shot, hit-confirm, and hull-hit sounds played. The owner confirmed the uncoached participant check and human listening check passed; detailed tester notes were not supplied. Four/eight-client M3 checks remain deferred. See [M7 two-client evidence](docs/evidence/M7_TWO_CLIENT_20261012.md) and [M7 audio evidence](docs/evidence/M7_AUDIO_20261012.md). The pre-M6 M5 file is retained as a rollback snapshot. Luau sources live in `src`; the Anarchy loop waits for two pilots, runs seven-minute rounds, ends at 20 kills or time, and restarts after results.
+`ProjectDescent.rbxlx` contains the saved M8 place, including the M7 briefing/HUD/audio work and the original Meltdown reactor exit. Six M8-related script sources were checked against the saved XML; the production minimum-player and timer values were restored, and no temporary test fixture remains. The accelerated one-client harness covered escape and missed-escape branches; it did not test a two-client M8 match. Four/eight-client M3 checks remain deferred. See [M8 evidence](docs/evidence/M8_MELTDOWN_20261012.md), [M7 two-client evidence](docs/evidence/M7_TWO_CLIENT_20261012.md), and [M7 audio evidence](docs/evidence/M7_AUDIO_20261012.md). The pre-M6 M5 file is retained as a rollback snapshot. Luau sources live in `src`; the Anarchy-based Meltdown mode waits for two pilots, runs seven-minute combat, then offers a 45-second escape phase and restarts after results.
 
 ## Project files
 
@@ -40,7 +40,7 @@ In Studio's Sync to… folder picker, choose the parent directory: src for Share
 
 ## Current verification
 
-M0–M7 acceptance results are recorded in docs/MVP.md and docs/evidence. The M4 overview is [docs/evidence/m4-arena-overview-20261012.jpg](docs/evidence/m4-arena-overview-20261012.jpg). Open `ProjectDescent.rbxlx` in local Studio and start Play to fly. Click the game viewport to activate it; F releases/reacquires the cursor. M8 Meltdown work is active.
+M0–M8 acceptance results and limitations are recorded in docs/MVP.md and docs/evidence. The M4 overview is [docs/evidence/m4-arena-overview-20261012.jpg](docs/evidence/m4-arena-overview-20261012.jpg). Open `ProjectDescent.rbxlx` in local Studio and start Play to fly. Click the game viewport to activate it; F releases/reacquires the cursor.
 
 ## Flight controls
 
@@ -49,4 +49,4 @@ M0–M7 acceptance results are recorded in docs/MVP.md and docs/evidence. The M4
 - R or RESET: return to the safe start. F: release/capture cursor.
 - The camera follows ship orientation through complete rotations; there is no fixed gameplay up direction.
 
-FlightConfig, PickupConfig, and MatchConfig contain shared tuning values. M3 two-client and M6 two-client acceptance passed; four/eight-client scale checks remain deferred. M4 greybox flight/collision, M5 pickup, M6 match loop, and M7 readability acceptance passed in local Studio. M8 Meltdown is in progress.
+FlightConfig, PickupConfig, and MatchConfig contain shared tuning values. M3 two-client and M6 two-client acceptance passed; four/eight-client scale checks remain deferred. M4 greybox flight/collision, M5 pickup, M6 match loop, M7 readability, and M8 single-client phase-flow acceptance passed in local Studio. See the M8 caveats above.

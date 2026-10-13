@@ -136,6 +136,7 @@ The target test used a temporary server-side Studio probe to call the same `Scor
 | M4 | saved and reopened `ProjectDescent.rbxlx` | Generate arena; fly all loops, shafts, and diagonal in both directions; check protection, collisions, visuals, and two-client spawn assignment | Passed locally: 925 cells, 845 walls, 8 indexed spawns; route, collision, 2-second shield, save/reopen, and Output checks passed. Four/eight-client tests remain deferred. | evidence/M4_BUILD_20261012.md; evidence/m4-arena-overview-20261012.jpg |
 | M5 | saved M5 snapshot; current place advanced to M6 | Five pickup types, invalid distance, one-time collection, effects, respawn, reset, and fallback markers | One-client gameplay gate passed; M5 saved-place reopen remains pending. Four/eight-client tests remain deferred. | evidence/M5_PICKUPS_20261012.md; ../snapshots/ProjectDescent-M5-before-M6-20261012.rbxlx |
 | M6 | saved `ProjectDescent.rbxlx`; 2 clients | Target at 20 server-recorded kills; timeout tie; result presentation; stat reset and automatic restart | Runtime gate passed. XML/source consistency verified; owner confirmed the place reopened correctly. Four/eight-client tests remain deferred. | evidence/M6_ANARCHY_20261012.md |
+| M8 | saved `ProjectDescent.rbxlx`; one-client accelerated Studio harness | Active → Warning → Escape → Results; real exit touch, escape/survival awards, reactor death, respawn block, restart/reset; production-config briefing smoke | Phase-flow gate passed; production timers and 2-player minimum restored; saved XML/source consistency verified. The +100 kill award was not isolated in the M8 runtime harness. M8 was not tested with two concurrent clients; M3 four/eight-client tests remain deferred. | [evidence/M8_MELTDOWN_20261012.md](evidence/M8_MELTDOWN_20261012.md) |
 
 ## M7 Readability and closed test
 
@@ -149,3 +150,15 @@ The target test used a temporary server-side Studio probe to call the same `Scor
 - [ ] Keep four/eight-client M3 scale checks deferred until the owner frees Windows resources.
 
 The M7 implementation and measured baseline are recorded in [evidence/M7_READABILITY_20261012.md](evidence/M7_READABILITY_20261012.md). The two-client server damage and shooter/target feedback path passed after reboot. The owner confirmed the uncoached closed-test and human listening checks passed. The original audio assets are imported and connected. Four/eight-client M3 scale checks remain deferred and are not part of the M7 gate.
+
+## M8 Meltdown
+
+- [x] Keep gameplay constants centralized in `MatchConfig`: seven-minute combat, ten-second reactor warning, 45-second escape, kill/escape/first-escape/survival points.
+- [x] Add original neon exit geometry to the reactor landmark and wire the server-side touch trigger.
+- [x] Publish `Warning` and `Escape` phases/countdowns in the server snapshot; keep firing and pickup collection active and disable manual reset.
+- [x] Validate escapes from the live ship, alive state, phase, and server-observed exit bounds; award first escape once.
+- [x] Wire server-authoritative +100 kill, +300 escape, +200 first escape, and +100 survival awards; missed escapees are eliminated without a Results-phase respawn.
+- [x] Run a short-duration local Studio playtest through Active → Warning → Escape → Results, verify the gate opens, escape/survival awards, missed-escape death, winner, restart, and inspect server/client Output. The M8 harness did not isolate a player kill or its +100 award.
+- [x] Save the production-tuned place and verify source/DataModel consistency. Keep M3 four/eight-client tests deferred.
+
+M8 phase-flow acceptance passed in local Studio with an accelerated, one-client server harness; the harness temporarily allowed one pilot and shortened timers, then restored the production configuration before saving. The escape branch exercised the real server `Touched` path and produced 600 total points (+300 escape, +200 first escape, +100 survival); the missed-escape branch recorded a reactor death, blocked respawn, and verified round restart/reset. Warning and escape HUD states and exit colors were inspected, and Output contained only expected service-ready messages. A production-config single-client smoke remained correctly at `WAITING FOR PILOTS • 1 / 2` and displayed the updated Meltdown briefing. The saved XML is well formed with 1,378 instances and one `MeltdownExit`; the changed M8 script sources match disk source after normalizing the serializer's trailing newline. This was not a two-client M8 match test. The owner-deferred M3 four/eight-client runs were not attempted. See [evidence/M8_MELTDOWN_20261012.md](evidence/M8_MELTDOWN_20261012.md).

@@ -132,24 +132,24 @@
 					<X>59.9466896</X>
 					<Y>257.497559</Y>
 					<Z>24.0414562</Z>
-					<R00>-0.72816366</R00>
-					<R01>-0.237325594</R01>
-					<R02>-0.643003941</R02>
-					<R10>1.4901163e-08</R10>
-					<R11>0.938139558</R11>
-					<R12>-0.346256912</R12>
-					<R20>0.685403228</R20>
-					<R21>-0.252131701</R21>
-					<R22>-0.683119237</R22>
+					<R00>-0.71083498</R00>
+					<R01>0.16895251</R01>
+					<R02>-0.682765543</R02>
+					<R10>-7.4505806e-09</R10>
+					<R11>0.970721543</R11>
+					<R12>0.240208104</R12>
+					<R20>0.703358889</R20>
+					<R21>0.170748323</R21>
+					<R22>-0.690022767</R22>
 				</CoordinateFrame>
 				<Ref name="CameraSubject">null</Ref>
 				<token name="CameraType">0</token>
 				<float name="FieldOfView">70</float>
 				<token name="FieldOfViewMode">0</token>
 				<CoordinateFrame name="Focus">
-					<X>506.332062</X>
-					<Y>497.87558</Y>
-					<Z>498.275604</Z>
+					<X>512</X>
+					<Y>98.4577866</Y>
+					<Z>480.899719</Z>
 					<R00>1</R00>
 					<R01>0</R01>
 					<R02>0</R02>
@@ -133820,6 +133820,872 @@ ABRACgAAAFBpY2t1cFR5cGUCCQAAAFJhcGlkRmlyZQ==]]></BinaryString>
 							</Properties>
 						</Item>
 					</Item>
+					<Item class="Model" referent="RBX40A0D676F63D4444A55D9E377D3F0EE9">
+						<Properties>
+							<token name="LevelOfDetail">0</token>
+							<CoordinateFrame name="ModelMeshCFrame">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+								<R00>1</R00>
+								<R01>0</R01>
+								<R02>0</R02>
+								<R10>0</R10>
+								<R11>1</R11>
+								<R12>0</R12>
+								<R20>0</R20>
+								<R21>0</R21>
+								<R22>1</R22>
+							</CoordinateFrame>
+							<SharedString name="ModelMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<Vector3 name="ModelMeshSize">
+								<X>0</X>
+								<Y>0</Y>
+								<Z>0</Z>
+							</Vector3>
+							<token name="ModelStreamingMode">0</token>
+							<bool name="NeedsPivotMigration">false</bool>
+							<Ref name="PrimaryPart">RBXE93931631D184CB18799FE9B3541A2C6</Ref>
+							<float name="ScaleFactor">1</float>
+							<SharedString name="SlimHash">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<OptionalCoordinateFrame name="WorldPivotData"></OptionalCoordinateFrame>
+							<BinaryString name="AttributesSerialize"><![CDATA[AgAAAAkAAABFeGl0U3RhdGUCBgAAAExvY2tlZBkAAABHZW5lcmF0ZWRCeVByb2plY3REZXNj
+ZW50AwE=]]></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+							<string name="Name">MeltdownExit</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+							<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008aa</UniqueId>
+						</Properties>
+						<Item class="Part" referent="RBX0870D790BDBB4770BEAEBA315F6F4A9E">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>505</X>
+									<Y>96</Y>
+									<Z>488</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">false</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4294923848</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">288</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0.0799999982</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1.39999998</X>
+									<Y>14</Y>
+									<Z>1.39999998</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">FrameLeft</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008ab</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBX405D6CC0F3F042EDACC71C33D2969C5D">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>519</X>
+									<Y>96</Y>
+									<Z>488</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">false</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4294923848</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">288</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0.0799999982</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>1.39999998</X>
+									<Y>14</Y>
+									<Z>1.39999998</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">FrameRight</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008ac</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBX915E1466A1B14DBC89661C4F942DC2D9">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>512</X>
+									<Y>103</Y>
+									<Z>488</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">false</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4294923848</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">288</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0.0799999982</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>15.3999996</X>
+									<Y>1.39999998</Y>
+									<Z>1.39999998</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">FrameTop</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008ad</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBX529FB68B4D4B4441935B3C0F14D44A15">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>512</X>
+									<Y>89</Y>
+									<Z>488</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">false</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4294923848</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">288</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0.0799999982</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>15.3999996</X>
+									<Y>1.39999998</Y>
+									<Z>1.39999998</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">FrameBottom</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008ae</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="Part" referent="RBXE93931631D184CB18799FE9B3541A2C6">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>512</X>
+									<Y>96</Y>
+									<Z>488</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">false</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4294923848</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">288</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">0.340000004</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>12</X>
+									<Y>12</Y>
+									<Z>0.449999988</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">GatePanel</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008af</UniqueId>
+							</Properties>
+							<Item class="PointLight" referent="RBX04DA38E32CF64B6D80AA1E36E62562D9">
+								<Properties>
+									<float name="Range">28</float>
+									<float name="Brightness">1.5</float>
+									<Color3 name="Color">
+										<R>1</R>
+										<G>0.337254912</G>
+										<B>0.282352954</B>
+									</Color3>
+									<bool name="Enabled">false</bool>
+									<bool name="Shadows">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">ExitLamp</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008b0</UniqueId>
+								</Properties>
+							</Item>
+						</Item>
+						<Item class="Part" referent="RBX60338DF351734EFEBF04F78C08424063">
+							<Properties>
+								<token name="shape">1</token>
+								<token name="formFactorRaw">1</token>
+								<bool name="Anchored">true</bool>
+								<bool name="AudioCanCollide">true</bool>
+								<float name="BackParamA">-0.5</float>
+								<float name="BackParamB">0.5</float>
+								<token name="BackSurface">0</token>
+								<token name="BackSurfaceInput">0</token>
+								<float name="BottomParamA">-0.5</float>
+								<float name="BottomParamB">0.5</float>
+								<token name="BottomSurface">4</token>
+								<token name="BottomSurfaceInput">0</token>
+								<CoordinateFrame name="CFrame">
+									<X>512</X>
+									<Y>96</Y>
+									<Z>488</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<bool name="CanCollide">false</bool>
+								<bool name="CanQuery">false</bool>
+								<bool name="CanTouch">false</bool>
+								<bool name="CastShadow">false</bool>
+								<string name="CollisionGroup">Default</string>
+								<int name="CollisionGroupId">0</int>
+								<Color3uint8 name="Color3uint8">4294967295</Color3uint8>
+								<PhysicalProperties name="CustomPhysicalProperties">
+									<CustomPhysics>false</CustomPhysics>
+								</PhysicalProperties>
+								<bool name="EnableFluidForces">true</bool>
+								<float name="FrontParamA">-0.5</float>
+								<float name="FrontParamB">0.5</float>
+								<token name="FrontSurface">0</token>
+								<token name="FrontSurfaceInput">0</token>
+								<float name="LeftParamA">-0.5</float>
+								<float name="LeftParamB">0.5</float>
+								<token name="LeftSurface">0</token>
+								<token name="LeftSurfaceInput">0</token>
+								<bool name="Locked">false</bool>
+								<bool name="Massless">false</bool>
+								<token name="Material">288</token>
+								<string name="MaterialVariantSerialized"></string>
+								<CoordinateFrame name="PivotOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+									<R00>1</R00>
+									<R01>0</R01>
+									<R02>0</R02>
+									<R10>0</R10>
+									<R11>1</R11>
+									<R12>0</R12>
+									<R20>0</R20>
+									<R21>0</R21>
+									<R22>1</R22>
+								</CoordinateFrame>
+								<float name="Reflectance">0</float>
+								<float name="RightParamA">-0.5</float>
+								<float name="RightParamB">0.5</float>
+								<token name="RightSurface">0</token>
+								<token name="RightSurfaceInput">0</token>
+								<int name="RootPriority">0</int>
+								<Vector3 name="RotVelocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="TopParamA">-0.5</float>
+								<float name="TopParamB">0.5</float>
+								<token name="TopSurface">3</token>
+								<token name="TopSurfaceInput">0</token>
+								<float name="Transparency">1</float>
+								<Vector3 name="Velocity">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="size">
+									<X>16</X>
+									<Y>18</Y>
+									<Z>3</Z>
+								</Vector3>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">EscapeTrigger</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008b1</UniqueId>
+							</Properties>
+						</Item>
+						<Item class="BillboardGui" referent="RBX6F4299E33EB344A29BA4F506EFEAC7A0">
+							<Properties>
+								<bool name="Active">false</bool>
+								<Ref name="Adornee">RBXE93931631D184CB18799FE9B3541A2C6</Ref>
+								<bool name="AlwaysOnTop">true</bool>
+								<float name="Brightness">1</float>
+								<bool name="ClipsDescendants">false</bool>
+								<float name="DistanceLowerLimit">0</float>
+								<float name="DistanceUpperLimit">-1</float>
+								<Vector3 name="ExtentsOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="ExtentsOffsetWorldSpace">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<float name="LightInfluence">0</float>
+								<float name="MaxDistance">INF</float>
+								<Ref name="PlayerToHideFrom">null</Ref>
+								<UDim2 name="Size">
+									<XS>0</XS>
+									<XO>280</XO>
+									<YS>0</YS>
+									<YO>54</YO>
+								</UDim2>
+								<Vector2 name="SizeOffset">
+									<X>0</X>
+									<Y>0</Y>
+								</Vector2>
+								<Vector3 name="StudsOffset">
+									<X>0</X>
+									<Y>0</Y>
+									<Z>0</Z>
+								</Vector3>
+								<Vector3 name="StudsOffsetWorldSpace">
+									<X>0</X>
+									<Y>11</Y>
+									<Z>0</Z>
+								</Vector3>
+								<bool name="Enabled">false</bool>
+								<bool name="ResetOnSpawn">true</bool>
+								<token name="ZIndexBehavior">0</token>
+								<bool name="AutoLocalize">true</bool>
+								<Ref name="RootLocalizationTable">null</Ref>
+								<token name="SelectionBehaviorDown">0</token>
+								<token name="SelectionBehaviorLeft">0</token>
+								<token name="SelectionBehaviorRight">0</token>
+								<token name="SelectionBehaviorUp">0</token>
+								<bool name="SelectionGroup">false</bool>
+								<BinaryString name="AttributesSerialize"></BinaryString>
+								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+								<bool name="DefinesCapabilities">false</bool>
+								<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+								<string name="Name">ExitBeacon</string>
+								<BinaryString name="SerializedOverrides"></BinaryString>
+								<int64 name="SourceAssetId">-1</int64>
+								<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+								<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008b2</UniqueId>
+							</Properties>
+							<Item class="TextLabel" referent="RBXC61DE80009ED4CBA9A24EA9F95C5FC2B">
+								<Properties>
+									<Font name="FontFace">
+										<Family><url>rbxasset://fonts/families/GothamSSm.json</url></Family>
+										<Weight>700</Weight>
+										<Style>Normal</Style>
+										<CachedFaceId><url>rbxasset://fonts/Montserrat-Bold.ttf</url></CachedFaceId>
+									</Font>
+									<float name="LineHeight">1</float>
+									<string name="LocalizationMatchIdentifier"></string>
+									<string name="LocalizationMatchedSourceText"></string>
+									<int name="MaxVisibleGraphemes">-1</int>
+									<string name="OpenTypeFeatures"></string>
+									<bool name="RichText">false</bool>
+									<string name="Text">REACTOR EXIT  &#226;&#128;&#162;  LOCKED</string>
+									<Color3 name="TextColor3">
+										<R>1</R>
+										<G>0.337254912</G>
+										<B>0.282352954</B>
+									</Color3>
+									<token name="TextDirection">0</token>
+									<bool name="TextScaled">false</bool>
+									<float name="TextSize">17</float>
+									<Color3 name="TextStrokeColor3">
+										<R>0</R>
+										<G>0</G>
+										<B>0</B>
+									</Color3>
+									<float name="TextStrokeTransparency">0.550000012</float>
+									<float name="TextTransparency">0</float>
+									<token name="TextTruncate">0</token>
+									<bool name="TextWrapped">false</bool>
+									<token name="TextXAlignment">2</token>
+									<token name="TextYAlignment">1</token>
+									<bool name="Active">false</bool>
+									<Vector2 name="AnchorPoint">
+										<X>0</X>
+										<Y>0</Y>
+									</Vector2>
+									<token name="AutomaticSize">0</token>
+									<Color3 name="BackgroundColor3">
+										<R>0.0392156877</R>
+										<G>0.0784313753</G>
+										<B>0.109803922</B>
+									</Color3>
+									<float name="BackgroundTransparency">0.140000001</float>
+									<Color3 name="BorderColor3">
+										<R>0.105882354</R>
+										<G>0.164705887</G>
+										<B>0.20784314</B>
+									</Color3>
+									<token name="BorderMode">0</token>
+									<int name="BorderSizePixel">0</int>
+									<bool name="ClipsDescendants">false</bool>
+									<bool name="Draggable">false</bool>
+									<bool name="Interactable">true</bool>
+									<int name="LayoutOrder">0</int>
+									<Ref name="NextSelectionDown">null</Ref>
+									<Ref name="NextSelectionLeft">null</Ref>
+									<Ref name="NextSelectionRight">null</Ref>
+									<Ref name="NextSelectionUp">null</Ref>
+									<UDim2 name="Position">
+										<XS>0</XS>
+										<XO>0</XO>
+										<YS>0</YS>
+										<YO>0</YO>
+									</UDim2>
+									<float name="Rotation">0</float>
+									<bool name="Selectable">false</bool>
+									<Ref name="SelectionImageObject">null</Ref>
+									<int name="SelectionOrder">0</int>
+									<token name="Sink">0</token>
+									<UDim2 name="Size">
+										<XS>1</XS>
+										<XO>0</XO>
+										<YS>1</YS>
+										<YO>0</YO>
+									</UDim2>
+									<token name="SizeConstraint">0</token>
+									<bool name="Visible">true</bool>
+									<int name="ZIndex">1</int>
+									<bool name="AutoLocalize">true</bool>
+									<Ref name="RootLocalizationTable">null</Ref>
+									<token name="SelectionBehaviorDown">0</token>
+									<token name="SelectionBehaviorLeft">0</token>
+									<token name="SelectionBehaviorRight">0</token>
+									<token name="SelectionBehaviorUp">0</token>
+									<bool name="SelectionGroup">false</bool>
+									<BinaryString name="AttributesSerialize"></BinaryString>
+									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+									<bool name="DefinesCapabilities">false</bool>
+									<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+									<string name="Name">Label</string>
+									<BinaryString name="SerializedOverrides"></BinaryString>
+									<int64 name="SourceAssetId">-1</int64>
+									<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+									<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008b3</UniqueId>
+								</Properties>
+								<Item class="UICorner" referent="RBXD1B10871E4F2449894C7E882CBB58EC6">
+									<Properties>
+										<UDim name="BottomLeftRadius">
+											<S>0</S>
+											<O>5</O>
+										</UDim>
+										<UDim name="BottomRightRadius">
+											<S>0</S>
+											<O>5</O>
+										</UDim>
+										<UDim name="TopLeftRadius">
+											<S>0</S>
+											<O>5</O>
+										</UDim>
+										<UDim name="TopRightRadius">
+											<S>0</S>
+											<O>5</O>
+										</UDim>
+										<BinaryString name="AttributesSerialize"></BinaryString>
+										<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+										<bool name="DefinesCapabilities">false</bool>
+										<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+										<string name="Name">UICorner</string>
+										<BinaryString name="SerializedOverrides"></BinaryString>
+										<int64 name="SourceAssetId">-1</int64>
+										<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+										<UniqueId name="UniqueId">21bcb15cbf05ebb60adee740000008b4</UniqueId>
+									</Properties>
+								</Item>
+							</Item>
+						</Item>
+					</Item>
 				</Item>
 			</Item>
 		</Item>
@@ -135389,7 +136255,7 @@ function MatchHUDController.Start()
 	title.TextColor3 = Color3.fromRGB(112, 230, 255)
 	title.Font = Enum.Font.GothamBold
 	title.TextSize = 18
-	title.Text = "ANARCHY  •  CONNECTING"
+	title.Text = "MELTDOWN  •  CONNECTING"
 	title.Parent = panel
 
 	local subtitle = Instance.new("TextLabel")
@@ -135424,19 +136290,32 @@ function MatchHUDController.Start()
 		local nextTitle: string
 		local nextSubtitle: string
 		if phase == "Active" then
-			nextTitle = ("ANARCHY  •  ROUND %02d  •  %s"):format(state.round :: number, formatTime(remaining))
+			nextTitle = ("MELTDOWN  •  ROUND %02d  •  %s"):format(state.round :: number, formatTime(remaining))
 			nextSubtitle = ("FIRST TO %d KILLS  •  %d / %d PILOTS"):format(
 				state.scoreLimit :: number,
 				state.playerCount :: number,
 				state.maximumPlayers :: number
 			)
 			title.TextColor3 = Color3.fromRGB(112, 230, 255)
+		elseif phase == "Warning" then
+			nextTitle = "REACTOR CRITICAL  •  " .. formatTime(remaining)
+			nextSubtitle = ("ESCAPE OPENS IN %s  •  COMBAT LIVE  •  %d / %d PILOTS"):format(
+				formatTime(remaining),
+				state.playerCount :: number,
+				state.maximumPlayers :: number
+			)
+			title.TextColor3 = Color3.fromRGB(255, 184, 70)
+		elseif phase == "Escape" then
+			nextTitle = "ESCAPE  •  " .. formatTime(remaining)
+			nextSubtitle = ("FLY THROUGH GREEN REACTOR EXIT  •  %d ESCAPED  •  COMBAT LIVE"):format(state.escapedCount :: number)
+			title.TextColor3 = Color3.fromRGB(90, 255, 170)
 		elseif phase == "Results" then
 			local reason = state.reason :: string
 			local winner = state.winnerName :: string
-			if reason == "TimeDraw" then
-				nextTitle = "ROUND DRAW"
-				nextSubtitle = ("TIME EXPIRED  •  %d KILLS EACH  •  RESTART IN %s"):format(
+			if reason == "MeltdownDraw" then
+				nextTitle = "MELTDOWN DRAW"
+				nextSubtitle = ("TIED AT %d SCORE  •  %d KILLS  •  RESTART IN %s"):format(
+					state.winningScore :: number,
 					state.winningKills :: number,
 					formatTime(remaining)
 				)
@@ -135445,12 +136324,18 @@ function MatchHUDController.Start()
 				nextSubtitle = "NOT ENOUGH PILOTS  •  RESTART IN " .. formatTime(remaining)
 			else
 				nextTitle = ("ROUND OVER  •  %s WINS"):format(if winner ~= "" then string.upper(winner) else "PILOT")
-				local resultLabel = if reason == "Target" then "TARGET REACHED" else "TIME EXPIRED"
-				nextSubtitle = ("%s  •  %d KILLS  •  RESTART IN %s"):format(
-					resultLabel,
-					state.winningKills :: number,
-					formatTime(remaining)
-				)
+				if reason == "Target" then
+					nextSubtitle = ("TARGET REACHED  •  %d KILLS  •  RESTART IN %s"):format(
+						state.winningKills :: number,
+						formatTime(remaining)
+					)
+				else
+					nextSubtitle = ("MELTDOWN COMPLETE  •  %d SCORE  •  %d KILLS  •  RESTART IN %s"):format(
+						state.winningScore :: number,
+						state.winningKills :: number,
+						formatTime(remaining)
+					)
+				end
 			end
 			title.TextColor3 = Color3.fromRGB(255, 218, 125)
 		else
@@ -135459,13 +136344,13 @@ function MatchHUDController.Start()
 			local maximum = state.maximumPlayers :: number
 			local scoreLimit = state.scoreLimit :: number
 			if state.reason == "Starting" then
-				nextTitle = "ANARCHY STARTING  •  " .. formatTime(remaining)
+				nextTitle = "MELTDOWN STARTING  •  " .. formatTime(remaining)
 				nextSubtitle = ("ROUND %02d  •  FIRST TO %d KILLS"):format((state.round :: number) + 1, scoreLimit)
 			else
 				nextTitle = ("WAITING FOR PILOTS  •  %d / %d"):format(count, minimum)
 				nextSubtitle = if count > maximum
 					then ("SERVER LIMIT IS %d PILOTS"):format(maximum)
-					else ("ANARCHY  •  FIRST TO %d KILLS"):format(scoreLimit)
+					else ("MELTDOWN  •  FIRST TO %d KILLS"):format(scoreLimit)
 			end
 			title.TextColor3 = Color3.fromRGB(218, 239, 250)
 		end
@@ -135486,15 +136371,17 @@ function MatchHUDController.Start()
 			or typeof(snapshot.round) ~= "number" or typeof(snapshot.playerCount) ~= "number"
 			or typeof(snapshot.minimumPlayers) ~= "number" or typeof(snapshot.maximumPlayers) ~= "number"
 			or typeof(snapshot.scoreLimit) ~= "number" or typeof(snapshot.winnerName) ~= "string"
-			or typeof(snapshot.winningKills) ~= "number" or typeof(snapshot.reason) ~= "string" then return end
+			or typeof(snapshot.winningKills) ~= "number" or typeof(snapshot.winningScore) ~= "number"
+			or typeof(snapshot.escapedCount) ~= "number" or typeof(snapshot.reason) ~= "string" then return end
 		if snapshot.revision < latestRevision then return end
-		if snapshot.phase ~= "Waiting" and snapshot.phase ~= "Active" and snapshot.phase ~= "Results" then return end
+		if snapshot.phase ~= "Waiting" and snapshot.phase ~= "Active" and snapshot.phase ~= "Warning"
+			and snapshot.phase ~= "Escape" and snapshot.phase ~= "Results" then return end
 		latestRevision = snapshot.revision
 		matchSnapshot = snapshot :: {[string]: any}
-		local canReset = snapshot.phase ~= "Active"
+		local canReset = snapshot.phase ~= "Active" and snapshot.phase ~= "Warning" and snapshot.phase ~= "Escape"
 		resetButton.Active = canReset
 		resetButton.AutoButtonColor = canReset
-		resetButton.Text = if canReset then "RESET / R" else "ROUND LIVE"
+		resetButton.Text = if canReset then "RESET / R" elseif snapshot.phase == "Escape" then "ESCAPE LIVE" else "ROUND LIVE"
 		render()
 	end
 
@@ -135597,7 +136484,7 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 	local title = makeLabel(panel, "Title", UDim2.fromOffset(18, 14), UDim2.new(1, -36, 0, 28), "FLIGHT BRIEFING", 20)
 	title.Font = Enum.Font.GothamBold
 	title.TextColor3 = Color3.fromRGB(112, 230, 255)
-	local objective = makeLabel(panel, "Objective", UDim2.fromOffset(18, 44), UDim2.new(1, -36, 0, 24), "ANARCHY  •  FIRST TO 20 KILLS", 14)
+	local objective = makeLabel(panel, "Objective", UDim2.fromOffset(18, 44), UDim2.new(1, -36, 0, 24), "MELTDOWN  •  FIRST TO 20 KILLS", 14)
 	objective.Font = Enum.Font.GothamBold
 	local divider = Instance.new("Frame")
 	divider.Name = "Divider"
@@ -135612,8 +136499,8 @@ function TutorialController.Start(setInputBlocked: (boolean) -> ())
 		"MOVE + STRAFE   W / A / S / D\nRISE / DIVE   SPACE / CTRL\nAIM + LASER   MOUSE / LEFT CLICK\nROLL   Q / E\nFREE / CAPTURE CURSOR   F", 15)
 	controls.TextYAlignment = Enum.TextYAlignment.Top
 
-	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 116),
-		"100 HULL. SHIELDS absorb hits before hull.\nFly through glowing orbs to collect pickups.\nSCORE/K = KILLS; D = DEATHS.\nRounds last 7:00. First to 20 kills wins.\nAt 7:00, highest score wins; a tie draws.\nR resets only between rounds.\nMissile packs give reserve ammo; launcher is not enabled yet.", 13)
+	local rules = makeLabel(panel, "Rules", UDim2.fromOffset(18, 190), UDim2.new(1, -36, 0, 124),
+		"HULL 100; shields absorb hits first.\nFly through glowing orbs for pickups.\nSCORE/K = KILLS; D = DEATHS.\nFirst to 20 kills wins; kills earn +100.\nAt 7:00: 10s warning, then 45s escape.\nFly through the green reactor exit.\nEscape +300; first +200; survive +100.\nR resets between rounds; missiles are reserve only.", 12)
 	rules.TextYAlignment = Enum.TextYAlignment.Top
 	rules.TextColor3 = Color3.fromRGB(192, 211, 225)
 
@@ -136116,6 +137003,21 @@ print(("[Project Descent] %s client ready"):format(ProjectConfig.Milestone))
 			<UniqueId name="UniqueId">0b46066cc7445f5e0adc3964000003b0</UniqueId>
 		</Properties>
 	</Item>
+	<Item class="ServiceVisibilityService" referent="RBXF8686DE97E61408B843E34D4078406F4">
+		<Properties>
+			<BinaryString name="HiddenServices">AAAAAA==</BinaryString>
+			<BinaryString name="VisibleServices">AAAAAA==</BinaryString>
+			<BinaryString name="AttributesSerialize"></BinaryString>
+			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+			<bool name="DefinesCapabilities">false</bool>
+			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+			<string name="Name">ServiceVisibilityService</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
+			<int64 name="SourceAssetId">-1</int64>
+			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			<UniqueId name="UniqueId">0b46066cc7445f5e0adc3964000003b2</UniqueId>
+		</Properties>
+	</Item>
 	<Item class="LuaWebService" referent="RBX45C8BE262A674AABAF029872EFC713EB">
 		<Properties>
 			<BinaryString name="AttributesSerialize"></BinaryString>
@@ -136405,7 +137307,13 @@ return table.freeze({
 	MinimumPlayers = 2,
 	MaximumPlayers = 8,
 	RoundDurationSeconds = 7 * 60,
+	ReactorWarningSeconds = 10,
+	EscapeDurationSeconds = 45,
 	ScoreLimit = 20,
+	KillScore = 100,
+	EscapeScore = 300,
+	FirstEscapeBonus = 200,
+	SurvivalBonus = 100,
 	ReadyCountdownSeconds = 5,
 	ResultsDurationSeconds = 8,
 })
@@ -136861,7 +137769,7 @@ function ShipService.SetHealth(player: Player, health: number)
 	if ship then ship:SetAttribute("Health", bounded) end
 end
 
-function ShipService.Eliminate(player: Player): boolean
+function ShipService.Eliminate(player: Player, scheduleRespawn: boolean?): boolean
 	if player:GetAttribute("Alive") ~= true then return false end
 	local ship = ships[player]
 	if ship then
@@ -136876,17 +137784,20 @@ function ShipService.Eliminate(player: Player): boolean
 	player:SetAttribute("SpawnProtected", false)
 	local generation = (respawnGeneration[player] or 0) + 1
 	respawnGeneration[player] = generation
-	task.delay(CombatConfig.RespawnDelay, function()
-		if player.Parent ~= Players or respawnGeneration[player] ~= generation then return end
-		if player:GetAttribute("Alive") == false then ShipService.Spawn(player) end
-	end)
+	if scheduleRespawn ~= false then
+		task.delay(CombatConfig.RespawnDelay, function()
+			if player.Parent ~= Players or respawnGeneration[player] ~= generation then return end
+			if player:GetAttribute("Alive") == false then ShipService.Spawn(player) end
+		end)
+	end
 	return true
 end
 
 function ShipService.RequestRespawn(player: Player): boolean
 	if player:GetAttribute("Alive") == false then return false end
 	-- A live reset would grant an extra protected ship during a competitive round.
-	if workspace:GetAttribute("MatchPhase") == "Active" then return false end
+	local phase = workspace:GetAttribute("MatchPhase")
+	if phase == "Active" or phase == "Warning" or phase == "Escape" then return false end
 	local now = os.clock()
 	if now - (lastReset[player] or -math.huge) < Config.RespawnCooldown then return false end
 	lastReset[player] = now
@@ -136936,6 +137847,7 @@ function ShipService.Start()
 end
 
 return ShipService
+
 ]]></ProtectedString>
 					<string name="ScriptGuid">{C1E5A5E4-704E-43E4-AFF1-A27272F9B40A}</string>
 					<BinaryString name="AttributesSerialize"></BinaryString>
@@ -137408,6 +138320,7 @@ return FlightService]]></ProtectedString>
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
 
 local ScoreService = {}
 local started = false
@@ -137451,11 +138364,29 @@ function ScoreService.RecordElimination(killer: Player, victim: Player): boolean
 	publish(victim)
 	if killer.Parent == Players and killer ~= victim then
 		ensureStats(killer)
+		killer:SetAttribute("Score", (killer:GetAttribute("Score") :: number) + MatchConfig.KillScore)
 		killer:SetAttribute("Kills", (killer:GetAttribute("Kills") :: number) + 1)
-		killer:SetAttribute("Score", (killer:GetAttribute("Score") :: number) + 1)
 		publish(killer)
 		playerKilled:FireAllClients(killer.UserId, victim.UserId)
 	end
+	return true
+end
+
+function ScoreService.AddPoints(player: Player, points: number): boolean
+	if player.Parent ~= Players or points <= 0 or points ~= points or points == math.huge then return false end
+	ensureStats(player)
+	local currentScore = player:GetAttribute("Score") :: number
+	player:SetAttribute("Score", currentScore + math.floor(points))
+	publish(player)
+	return true
+end
+
+function ScoreService.RecordEnvironmentalDeath(victim: Player): boolean
+	if victim.Parent ~= Players then return false end
+	ensureStats(victim)
+	victim:SetAttribute("Deaths", (victim:GetAttribute("Deaths") :: number) + 1)
+	victim:SetAttribute("Alive", false)
+	publish(victim)
 	return true
 end
 
@@ -137468,7 +138399,9 @@ function ScoreService.Start()
 	for _, player in Players:GetPlayers() do ensureStats(player) end
 end
 
-return ScoreService]]></ProtectedString>
+return ScoreService
+
+]]></ProtectedString>
 					<string name="ScriptGuid">{CE6FB7BD-6BBC-4728-A631-99DE5389EACC}</string>
 					<BinaryString name="AttributesSerialize"></BinaryString>
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -137882,9 +138815,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local MatchConfig = require(ReplicatedStorage.Shared.Config.MatchConfig)
+local FlightConfig = require(ReplicatedStorage.Shared.Config.FlightConfig)
 local ShipService = require(script.Parent.ShipService)
+local ScoreService = require(script.Parent.ScoreService)
 
-type Phase = "Waiting" | "Active" | "Results"
+type Phase = "Waiting" | "Active" | "Warning" | "Escape" | "Results"
+type ExitState = "Locked" | "Warning" | "Open"
 
 local MatchService = {}
 local started = false
@@ -137894,14 +138830,26 @@ local phaseEndsAt = 0
 local winnerUserId = 0
 local winnerName = ""
 local winningKills = 0
+local winningScore = 0
 local stateReason = "NeedPlayers"
 local stateRevision = 0
 local transitionToken = 0
 local matchState: RemoteEvent
 local requestMatchState: RemoteFunction
+local exitModel: Model? = nil
+local exitSensor: BasePart? = nil
+local exitGate: BasePart? = nil
+local exitBeacon: BillboardGui? = nil
+local exitLamp: PointLight? = nil
+local exitLabel: TextLabel? = nil
+local exitFrame: {BasePart} = {}
+local escapedPlayers: {[Player]: boolean} = {}
+local firstEscapeUserId = 0
 local killConnections: {[Player]: RBXScriptConnection} = {}
 local beginRound: () -> ()
 local refreshWaiting: () -> ()
+local startWarning: () -> ()
+local completeEscapePhase: () -> ()
 
 local function getOrCreateRemoteEvent(name: string): RemoteEvent
 	local remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -137938,10 +138886,32 @@ local function playerKills(player: Player): number
 	return if typeof(kills) == "number" and kills >= 0 then math.floor(kills) else 0
 end
 
+local function playerScore(player: Player): number
+	local score = player:GetAttribute("Score")
+	return if typeof(score) == "number" and score >= 0 then math.floor(score) else 0
+end
+
 local function ensureStats(player: Player)
 	if player:GetAttribute("Score") == nil then player:SetAttribute("Score", 0) end
 	if player:GetAttribute("Kills") == nil then player:SetAttribute("Kills", 0) end
 	if player:GetAttribute("Deaths") == nil then player:SetAttribute("Deaths", 0) end
+	if player:GetAttribute("Escaped") == nil then player:SetAttribute("Escaped", false) end
+end
+
+local function isCombatPhase(value: Phase): boolean
+	return value == "Active" or value == "Warning" or value == "Escape"
+end
+
+local function isLivePhase(value: Phase): boolean
+	return isCombatPhase(value)
+end
+
+local function escapedCount(): number
+	local count = 0
+	for player, escaped in escapedPlayers do
+		if escaped and player.Parent == Players then count += 1 end
+	end
+	return count
 end
 
 local function snapshot(): {[string]: any}
@@ -137957,18 +138927,83 @@ local function snapshot(): {[string]: any}
 		winnerUserId = winnerUserId,
 		winnerName = winnerName,
 		winningKills = winningKills,
+		winningScore = winningScore,
+		escapedCount = escapedCount(),
 		reason = stateReason,
 	}
 end
 
 local function publish()
 	stateRevision += 1
+	local state = snapshot()
 	Workspace:SetAttribute("MatchPhase", phase)
 	Workspace:SetAttribute("MatchPhaseEndsAt", phaseEndsAt)
 	Workspace:SetAttribute("MatchRound", roundNumber)
 	Workspace:SetAttribute("MatchWinnerUserId", winnerUserId)
+	Workspace:SetAttribute("MatchWinnerScore", winningScore)
+	Workspace:SetAttribute("MatchEscapedCount", state.escapedCount)
 	Workspace:SetAttribute("MatchEndReason", stateReason)
-	matchState:FireAllClients(snapshot())
+	matchState:FireAllClients(state)
+end
+
+local function setExitState(nextState: ExitState)
+	local model = exitModel
+	local sensor = exitSensor
+	if not model or not sensor then return end
+
+	local color = if nextState == "Open" then Color3.fromRGB(75, 255, 165)
+		elseif nextState == "Warning" then Color3.fromRGB(255, 184, 70)
+		else Color3.fromRGB(255, 86, 72)
+	for _, part in exitFrame do part.Color = color end
+	local gate = exitGate
+	if gate then
+		gate.Color = color
+		gate.Transparency = if nextState == "Open" then 0.82 elseif nextState == "Warning" then 0.48 else 0.34
+	end
+	if exitLamp then
+		exitLamp.Color = color
+		exitLamp.Enabled = nextState ~= "Locked"
+	end
+	if exitLabel then
+		exitLabel.TextColor3 = color
+		exitLabel.Text = if nextState == "Open" then "ESCAPE  •  FLY THROUGH"
+			elseif nextState == "Warning" then "REACTOR CRITICAL  •  EXIT LOCKED"
+			else "REACTOR EXIT  •  LOCKED"
+	end
+	if exitBeacon then exitBeacon.Enabled = nextState ~= "Locked" end
+	sensor.CanTouch = nextState == "Open"
+	model:SetAttribute("ExitState", nextState)
+end
+
+local function findExit(): boolean
+	local arena = Workspace:FindFirstChild("Arena")
+	local pvpArena = if arena then arena:FindFirstChild("PvPArena") else nil
+	local landmarks = if pvpArena then pvpArena:FindFirstChild("Landmarks") else nil
+	local model = if landmarks then landmarks:FindFirstChild("MeltdownExit") else nil
+	if not model or not model:IsA("Model") then return false end
+	local sensor = model:FindFirstChild("EscapeTrigger", true)
+	local gate = model:FindFirstChild("GatePanel", true)
+	local beacon = model:FindFirstChild("ExitBeacon", true)
+	local label = if beacon then beacon:FindFirstChild("Label", true) else nil
+	if not sensor or not sensor:IsA("BasePart") or not gate or not gate:IsA("BasePart")
+		or not beacon or not beacon:IsA("BillboardGui") or not label or not label:IsA("TextLabel") then
+		return false
+	end
+
+	exitModel = model
+	exitSensor = sensor
+	exitGate = gate
+	exitBeacon = beacon
+	exitLabel = label
+	local lamp = gate:FindFirstChild("ExitLamp")
+	exitLamp = if lamp and lamp:IsA("PointLight") then lamp else nil
+	table.clear(exitFrame)
+	for _, name in {"FrameLeft", "FrameRight", "FrameTop", "FrameBottom"} do
+		local part = model:FindFirstChild(name, true)
+		if not part or not part:IsA("BasePart") then return false end
+		table.insert(exitFrame, part)
+	end
+	return true
 end
 
 local function canStartRound(): (boolean, string)
@@ -137978,16 +139013,18 @@ local function canStartRound(): (boolean, string)
 	return true, "Starting"
 end
 
-local function finishRound(reason: string, winner: Player?, tieKills: number?)
-	if phase ~= "Active" then return end
+local function finishRound(reason: string, winner: Player?, tieKills: number?, tieScore: number?)
+	if not isLivePhase(phase) then return end
 	phase = "Results"
 	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.ResultsDurationSeconds
 	winnerUserId = if winner then winner.UserId else 0
 	winnerName = if winner then winner.Name else ""
 	winningKills = if winner then playerKills(winner) else tieKills or 0
+	winningScore = if winner then playerScore(winner) else tieScore or 0
 	stateReason = reason
 	transitionToken += 1
 	local token = transitionToken
+	setExitState("Locked")
 	publish()
 
 	task.delay(MatchConfig.ResultsDurationSeconds, function()
@@ -137997,38 +139034,150 @@ local function finishRound(reason: string, winner: Player?, tieKills: number?)
 		winnerUserId = 0
 		winnerName = ""
 		winningKills = 0
+		winningScore = 0
 		stateReason = "NeedPlayers"
 		refreshWaiting()
 	end)
 end
 
-local function resolveTimeout()
-	if phase ~= "Active" then return end
-	local count = playerCount()
-	if count < MatchConfig.MinimumPlayers or count > MatchConfig.MaximumPlayers then
+local function resolveMeltdownWinner()
+	if phase ~= "Escape" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
 		finishRound("NoContest", nil)
 		return
 	end
 
+	local highestScore = -1
 	local highestKills = -1
 	local leader: Player? = nil
 	local tied = false
 	for _, player in Players:GetPlayers() do
+		local score = playerScore(player)
 		local kills = playerKills(player)
-		if kills > highestKills then
+		if score > highestScore or (score == highestScore and kills > highestKills) then
+			highestScore = score
 			highestKills = kills
 			leader = player
 			tied = false
-		elseif kills == highestKills then
+		elseif score == highestScore and kills == highestKills then
 			tied = true
 		end
 	end
 
 	if tied or not leader then
-		finishRound("TimeDraw", nil, highestKills)
+		finishRound("MeltdownDraw", nil, highestKills, highestScore)
 	else
-		finishRound("Time", leader)
+		finishRound("Meltdown", leader)
 	end
+end
+
+local function playerFromShipPart(part: Instance): Player?
+	local node: Instance? = part
+	while node and node ~= Workspace.Ships do
+		if node:IsA("Model") then
+			local ownerUserId = node:GetAttribute("OwnerUserId")
+			if typeof(ownerUserId) == "number" then
+				local player = Players:GetPlayerByUserId(ownerUserId)
+				if player and ShipService.GetShip(player) == node then return player end
+			end
+		end
+		node = node.Parent
+	end
+	return nil
+end
+
+function MatchService.TryEscape(player: Player): boolean
+	local sensor = exitSensor
+	if phase ~= "Escape" or not sensor or player.Parent ~= Players
+		or player:GetAttribute("Alive") ~= true or escapedPlayers[player] then return false end
+	local ship = ShipService.GetShip(player)
+	local root = if ship then ship.PrimaryPart else nil
+	if not root or not root:IsA("BasePart") then return false end
+
+	local localPosition = sensor.CFrame:PointToObjectSpace(root.Position)
+	local halfSize = sensor.Size * 0.5
+	local margin = FlightConfig.HullRadius
+	if math.abs(localPosition.X) > halfSize.X + margin
+		or math.abs(localPosition.Y) > halfSize.Y + margin
+		or math.abs(localPosition.Z) > halfSize.Z + margin then return false end
+
+	escapedPlayers[player] = true
+	player:SetAttribute("Escaped", true)
+	ScoreService.AddPoints(player, MatchConfig.EscapeScore)
+	if firstEscapeUserId == 0 then
+		firstEscapeUserId = player.UserId
+		ScoreService.AddPoints(player, MatchConfig.FirstEscapeBonus)
+	end
+	print(("[Project Descent] M8 escape accepted for %s (round %d)"):format(player.Name, roundNumber))
+	publish()
+	return true
+end
+
+local function onExitTouched(hit: BasePart)
+	local player = playerFromShipPart(hit)
+	if player then MatchService.TryEscape(player) end
+end
+
+local function enterEscape()
+	if phase ~= "Warning" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
+		finishRound("NoContest", nil)
+		return
+	end
+	phase = "Escape"
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.EscapeDurationSeconds
+	stateReason = "Escape"
+	setExitState("Open")
+	transitionToken += 1
+	local token = transitionToken
+	publish()
+	task.delay(MatchConfig.EscapeDurationSeconds, function()
+		if not started or transitionToken ~= token or phase ~= "Escape" then return end
+		completeEscapePhase()
+	end)
+end
+
+startWarning = function()
+	if phase ~= "Active" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
+		finishRound("NoContest", nil)
+		return
+	end
+	phase = "Warning"
+	phaseEndsAt = Workspace:GetServerTimeNow() + MatchConfig.ReactorWarningSeconds
+	stateReason = "ReactorCritical"
+	setExitState("Warning")
+	transitionToken += 1
+	local token = transitionToken
+	publish()
+	task.delay(MatchConfig.ReactorWarningSeconds, function()
+		if not started or transitionToken ~= token or phase ~= "Warning" then return end
+		enterEscape()
+	end)
+end
+
+completeEscapePhase = function()
+	if phase ~= "Escape" then return end
+	local valid, _reason = canStartRound()
+	if not valid then
+		finishRound("NoContest", nil)
+		return
+	end
+
+	for _, player in Players:GetPlayers() do
+		if escapedPlayers[player] then
+			if player:GetAttribute("Alive") == true then
+				ScoreService.AddPoints(player, MatchConfig.SurvivalBonus)
+			end
+		elseif player:GetAttribute("Alive") == true then
+			local eliminated = ShipService.Eliminate(player, false)
+			if eliminated then ScoreService.RecordEnvironmentalDeath(player) end
+		end
+	end
+	resolveMeltdownWinner()
 end
 
 beginRound = function()
@@ -138037,12 +139186,14 @@ beginRound = function()
 
 	transitionToken += 1
 	local token = transitionToken
+	table.clear(escapedPlayers)
+	firstEscapeUserId = 0
 	for _, player in Players:GetPlayers() do
 		ensureStats(player)
 		player:SetAttribute("Score", 0)
 		player:SetAttribute("Kills", 0)
 		player:SetAttribute("Deaths", 0)
-		-- A new round starts from a clean ship and pickup loadout.
+		player:SetAttribute("Escaped", false)
 		ShipService.Spawn(player)
 	end
 
@@ -138052,10 +139203,12 @@ beginRound = function()
 	winnerUserId = 0
 	winnerName = ""
 	winningKills = 0
+	winningScore = 0
 	stateReason = "Active"
+	setExitState("Locked")
 	publish()
 	task.delay(MatchConfig.RoundDurationSeconds, function()
-		if started and transitionToken == token and phase == "Active" then resolveTimeout() end
+		if started and transitionToken == token and phase == "Active" then startWarning() end
 	end)
 end
 
@@ -138090,7 +139243,7 @@ refreshWaiting = function()
 end
 
 local function onKillsChanged(player: Player)
-	if phase == "Active" and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
+	if isLivePhase(phase) and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
 		finishRound("Target", player)
 	end
 end
@@ -138108,7 +139261,7 @@ local function onPlayerAdded(player: Player)
 	watchPlayer(player)
 	if phase == "Waiting" then
 		refreshWaiting()
-	elseif phase == "Active" then
+	elseif isLivePhase(phase) then
 		local count = playerCount()
 		if count > MatchConfig.MaximumPlayers then
 			finishRound("NoContest", nil)
@@ -138124,9 +139277,10 @@ local function onPlayerRemoving(player: Player)
 	local connection = killConnections[player]
 	if connection then connection:Disconnect() end
 	killConnections[player] = nil
+	escapedPlayers[player] = nil
 	task.defer(function()
 		if not started then return end
-		if phase == "Active" then
+		if isLivePhase(phase) then
 			local count = playerCount()
 			if count < MatchConfig.MinimumPlayers or count > MatchConfig.MaximumPlayers then
 				finishRound("NoContest", nil)
@@ -138142,7 +139296,7 @@ local function onPlayerRemoving(player: Player)
 end
 
 function MatchService.IsActive(): boolean
-	return phase == "Active"
+	return isCombatPhase(phase)
 end
 
 function MatchService.Start()
@@ -138153,6 +139307,11 @@ function MatchService.Start()
 	requestMatchState.OnServerInvoke = function(_player: Player)
 		return snapshot()
 	end
+	assert(findExit(), "M8 requires Workspace.Arena.PvPArena.Landmarks.MeltdownExit")
+	setExitState("Locked")
+	local sensor = exitSensor
+	assert(sensor, "M8 exit trigger was not resolved")
+	sensor.Touched:Connect(onExitTouched)
 	phase = "Waiting"
 	phaseEndsAt = 0
 	Workspace:SetAttribute("MatchPhase", phase)
@@ -138160,7 +139319,7 @@ function MatchService.Start()
 	Players.PlayerRemoving:Connect(onPlayerRemoving)
 	for _, player in Players:GetPlayers() do watchPlayer(player) end
 	refreshWaiting()
-	print("[Project Descent] M6 match service ready")
+	print("[Project Descent] M8 Meltdown match service ready")
 end
 
 return MatchService
@@ -138298,21 +139457,6 @@ print(("[Project Descent] %s server ready"):format(ProjectConfig.Milestone))
 				<UniqueId name="UniqueId">0b46066cc7445f5e0adc3964000009a2</UniqueId>
 			</Properties>
 		</Item>
-	</Item>
-	<Item class="ServiceVisibilityService" referent="RBXF8686DE97E61408B843E34D4078406F4">
-		<Properties>
-			<BinaryString name="HiddenServices">AAAAAA==</BinaryString>
-			<BinaryString name="VisibleServices">AAAAAA==</BinaryString>
-			<BinaryString name="AttributesSerialize"></BinaryString>
-			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-			<bool name="DefinesCapabilities">false</bool>
-			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-			<string name="Name">ServiceVisibilityService</string>
-			<BinaryString name="SerializedOverrides"></BinaryString>
-			<int64 name="SourceAssetId">-1</int64>
-			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-			<UniqueId name="UniqueId">0b46066cc7445f5e0adc3964000003b2</UniqueId>
-		</Properties>
 	</Item>
 	<Item class="VideoService" referent="RBX32DAC327CBC34A03A23A133A9736D5EE">
 		<Properties>

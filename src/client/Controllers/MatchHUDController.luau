@@ -37,7 +37,7 @@ function MatchHUDController.Start()
 	title.TextColor3 = Color3.fromRGB(112, 230, 255)
 	title.Font = Enum.Font.GothamBold
 	title.TextSize = 18
-	title.Text = "ANARCHY  •  CONNECTING"
+	title.Text = "MELTDOWN  •  CONNECTING"
 	title.Parent = panel
 
 	local subtitle = Instance.new("TextLabel")
@@ -72,19 +72,32 @@ function MatchHUDController.Start()
 		local nextTitle: string
 		local nextSubtitle: string
 		if phase == "Active" then
-			nextTitle = ("ANARCHY  •  ROUND %02d  •  %s"):format(state.round :: number, formatTime(remaining))
+			nextTitle = ("MELTDOWN  •  ROUND %02d  •  %s"):format(state.round :: number, formatTime(remaining))
 			nextSubtitle = ("FIRST TO %d KILLS  •  %d / %d PILOTS"):format(
 				state.scoreLimit :: number,
 				state.playerCount :: number,
 				state.maximumPlayers :: number
 			)
 			title.TextColor3 = Color3.fromRGB(112, 230, 255)
+		elseif phase == "Warning" then
+			nextTitle = "REACTOR CRITICAL  •  " .. formatTime(remaining)
+			nextSubtitle = ("ESCAPE OPENS IN %s  •  COMBAT LIVE  •  %d / %d PILOTS"):format(
+				formatTime(remaining),
+				state.playerCount :: number,
+				state.maximumPlayers :: number
+			)
+			title.TextColor3 = Color3.fromRGB(255, 184, 70)
+		elseif phase == "Escape" then
+			nextTitle = "ESCAPE  •  " .. formatTime(remaining)
+			nextSubtitle = ("FLY THROUGH GREEN REACTOR EXIT  •  %d ESCAPED  •  COMBAT LIVE"):format(state.escapedCount :: number)
+			title.TextColor3 = Color3.fromRGB(90, 255, 170)
 		elseif phase == "Results" then
 			local reason = state.reason :: string
 			local winner = state.winnerName :: string
-			if reason == "TimeDraw" then
-				nextTitle = "ROUND DRAW"
-				nextSubtitle = ("TIME EXPIRED  •  %d KILLS EACH  •  RESTART IN %s"):format(
+			if reason == "MeltdownDraw" then
+				nextTitle = "MELTDOWN DRAW"
+				nextSubtitle = ("TIED AT %d SCORE  •  %d KILLS  •  RESTART IN %s"):format(
+					state.winningScore :: number,
 					state.winningKills :: number,
 					formatTime(remaining)
 				)
@@ -93,12 +106,18 @@ function MatchHUDController.Start()
 				nextSubtitle = "NOT ENOUGH PILOTS  •  RESTART IN " .. formatTime(remaining)
 			else
 				nextTitle = ("ROUND OVER  •  %s WINS"):format(if winner ~= "" then string.upper(winner) else "PILOT")
-				local resultLabel = if reason == "Target" then "TARGET REACHED" else "TIME EXPIRED"
-				nextSubtitle = ("%s  •  %d KILLS  •  RESTART IN %s"):format(
-					resultLabel,
-					state.winningKills :: number,
-					formatTime(remaining)
-				)
+				if reason == "Target" then
+					nextSubtitle = ("TARGET REACHED  •  %d KILLS  •  RESTART IN %s"):format(
+						state.winningKills :: number,
+						formatTime(remaining)
+					)
+				else
+					nextSubtitle = ("MELTDOWN COMPLETE  •  %d SCORE  •  %d KILLS  •  RESTART IN %s"):format(
+						state.winningScore :: number,
+						state.winningKills :: number,
+						formatTime(remaining)
+					)
+				end
 			end
 			title.TextColor3 = Color3.fromRGB(255, 218, 125)
 		else
@@ -107,13 +126,13 @@ function MatchHUDController.Start()
 			local maximum = state.maximumPlayers :: number
 			local scoreLimit = state.scoreLimit :: number
 			if state.reason == "Starting" then
-				nextTitle = "ANARCHY STARTING  •  " .. formatTime(remaining)
+				nextTitle = "MELTDOWN STARTING  •  " .. formatTime(remaining)
 				nextSubtitle = ("ROUND %02d  •  FIRST TO %d KILLS"):format((state.round :: number) + 1, scoreLimit)
 			else
 				nextTitle = ("WAITING FOR PILOTS  •  %d / %d"):format(count, minimum)
 				nextSubtitle = if count > maximum
 					then ("SERVER LIMIT IS %d PILOTS"):format(maximum)
-					else ("ANARCHY  •  FIRST TO %d KILLS"):format(scoreLimit)
+					else ("MELTDOWN  •  FIRST TO %d KILLS"):format(scoreLimit)
 			end
 			title.TextColor3 = Color3.fromRGB(218, 239, 250)
 		end
@@ -134,15 +153,17 @@ function MatchHUDController.Start()
 			or typeof(snapshot.round) ~= "number" or typeof(snapshot.playerCount) ~= "number"
 			or typeof(snapshot.minimumPlayers) ~= "number" or typeof(snapshot.maximumPlayers) ~= "number"
 			or typeof(snapshot.scoreLimit) ~= "number" or typeof(snapshot.winnerName) ~= "string"
-			or typeof(snapshot.winningKills) ~= "number" or typeof(snapshot.reason) ~= "string" then return end
+			or typeof(snapshot.winningKills) ~= "number" or typeof(snapshot.winningScore) ~= "number"
+			or typeof(snapshot.escapedCount) ~= "number" or typeof(snapshot.reason) ~= "string" then return end
 		if snapshot.revision < latestRevision then return end
-		if snapshot.phase ~= "Waiting" and snapshot.phase ~= "Active" and snapshot.phase ~= "Results" then return end
+		if snapshot.phase ~= "Waiting" and snapshot.phase ~= "Active" and snapshot.phase ~= "Warning"
+			and snapshot.phase ~= "Escape" and snapshot.phase ~= "Results" then return end
 		latestRevision = snapshot.revision
 		matchSnapshot = snapshot :: {[string]: any}
-		local canReset = snapshot.phase ~= "Active"
+		local canReset = snapshot.phase ~= "Active" and snapshot.phase ~= "Warning" and snapshot.phase ~= "Escape"
 		resetButton.Active = canReset
 		resetButton.AutoButtonColor = canReset
-		resetButton.Text = if canReset then "RESET / R" else "ROUND LIVE"
+		resetButton.Text = if canReset then "RESET / R" elseif snapshot.phase == "Escape" then "ESCAPE LIVE" else "ROUND LIVE"
 		render()
 	end
 

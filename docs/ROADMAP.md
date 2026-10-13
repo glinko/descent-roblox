@@ -148,6 +148,8 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Acceptance details:** keep combat live during a configurable reactor warning and the 45-second escape window. A player must fly through the arena's reactor exit while alive; the server derives the ship and checks the live phase and exit distance. Award +100 per kill, +300 for a successful escape, +200 to the first escaper, and +100 to each escaped pilot who survives until the window closes. The server resolves final results from replicated score/kills and resets escape state for the next round.
 
+**Implementation status:** the M8 phase-flow gate passed in local Studio using an accelerated one-client server harness. It exercised Active → Warning → Escape → Results, the server's actual exit `Touched` path, escape/first-escape/survival awards, missed-escape elimination, Results-phase respawn blocking, and round restart/reset. Warning and Escape HUD states, exit colors, and expected Output messages were checked. A production-config single-client smoke stayed in Waiting at 1/2 pilots and displayed the current briefing. Temporary test settings were restored; `ProjectDescent.rbxlx` was saved and its XML/source contents checked. M8 did not receive a two-client end-to-end run; M3 four/eight-client scale checks remain deferred by owner direction. See [M8 evidence](evidence/M8_MELTDOWN_20261012.md).
+
 ## Later — Cosmetics and monetization
 
 Only consider progression or monetization after the core mode has been playtested. Keep competitive power out of paid advantages. This work is outside the current M0/M1 scope.
