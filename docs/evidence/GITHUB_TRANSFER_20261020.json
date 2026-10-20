@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-20",
+  "repository": "https://github.com/glinko/descent-roblox",
+  "visibility": "PRIVATE",
+  "branch": "main",
+  "verifiedAssetCommit": "ad62f5a0965ee9739f96221990132c559bc6723a",
+  "gitLfsObjectsUploadedAndDownloaded": 32,
+  "freshClone": {
+    "source": "GitHub HTTPS remote, separate local directory",
+    "lfsFsckPassed": true,
+    "workingTreeClean": true,
+    "checkpointHashesMatched": 7,
+    "placeBytes": 57759531,
+    "matchedLuauSources": 408,
+    "persistentMeshes": 63,
+    "ships": 5,
+    "wreckageFragments": 44,
+    "collisionProxies": 14,
+    "separatePbrPassed": true,
+    "stationTexturedFaces": 845,
+    "reactorCollisionParts": 6,
+    "laserDamage": 35,
+    "noSavedTestFixtures": true
+  },
+  "incomingCandidateGlbs": 5,
+  "incomingCandidatesInstalledInGame": false,
+  "robloxExperiencePublished": false,
+  "targetComputerStudioPlaytest": "Pending on the destination computer after clone, Roblox sign-in and Script Sync reconnect",
+  "notes": "The round-trip checks are file/content checks. No additional multiplayer or gameplay acceptance is claimed. Full Blender production masters remain on PC122 as documented in docs/TRANSFER.md."
+}
