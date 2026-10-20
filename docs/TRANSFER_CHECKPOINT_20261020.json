@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-20",
+  "repository": "glinko/descent-roblox",
+  "baseCommit": "9328632",
+  "savedPlace": "ProjectDescent.rbxlx",
+  "verification": {
+    "matchedLuauSources": 408,
+    "persistentMeshes": 63,
+    "ships": 5,
+    "wreckageFragments": 44,
+    "collisionProxies": 14,
+    "stationFaces": 845,
+    "incomingCandidatesInstalled": false
+  },
+  "files": [
+    {
+      "path": "ProjectDescent.rbxlx",
+      "bytes": 57759531,
+      "sha256": "843c927670bd5589efb5980b1c1435b8ba52bfc7da2376765537bcfc1678a892"
+    },
+    {
+      "path": "assets/fleet/BroodTalon_LowPoly_Roblox.glb",
+      "bytes": 8302824,
+      "sha256": "ba37e54833501434f69f43a23266b43800adac219dea307a5fd37b0bfb834cfe"
+    },
+    {
+      "path": "assets/incoming/fleet-lowpoly-20261015/Striker.glb",
+      "bytes": 17122864,
+      "sha256": "bfe770eb338ed412475d77de7dc8016662eb3e17440a265a22820e3f1bade85d"
+    },
+    {
+      "path": "assets/incoming/fleet-lowpoly-20261015/Obsidian_Warden.glb",
+      "bytes": 14117900,
+      "sha256": "3aa1f72307dae582a4d6bcddf80d31f4516cf823235e232226af0653b7e79a93"
+    },
+    {
+      "path": "assets/incoming/fleet-lowpoly-20261015/Aether_Sphere.glb",
+      "bytes": 13177156,
+      "sha256": "6d0d0985f5c9abc686afe6cffe2ac22ccfe03f963498c91ae4d1d88b4a2a57f8"
+    },
+    {
+      "path": "assets/incoming/fleet-lowpoly-20261015/Tideborne_Hunter.glb",
+      "bytes": 15999456,
+      "sha256": "5b3c4ec49754decef5a9c5f7882b45ea3c5861190af6b3d495a5805c93cbce61"
+    },
+    {
+      "path": "assets/incoming/fleet-lowpoly-20261015/Venom_Crest.glb",
+      "bytes": 14437112,
+      "sha256": "f548435ed6efacd6bbd98a565d5341374fb8d94865bf872c914939c554236e4d"
+    }
+  ]
+}

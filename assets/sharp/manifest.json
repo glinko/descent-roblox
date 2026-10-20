@@ -1,0 +1,1205 @@
+{
+  "ships": {
+    "Striker": {
+      "vertexCount": 35689,
+      "faceCount": 17944,
+      "size": [
+        5.5,
+        2.1071977615356445,
+        5.1620683670043945
+      ],
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "Striker",
+      "style": "Mechanical",
+      "sourceSha256": "85ef00b0975e62b1c7a5d83f733c21a7e3d46bd2960873ea0bd06cb8a0ca54b0",
+      "source": "/home/user/ai/trellis2/exports/Descent_Sharp_Assets/Release/Striker/Striker_Intact_Sharp.glb",
+      "sourceScale": 5.50515079498291,
+      "sourceCenter": [
+        -0.00022459030151367188,
+        0.002499781548976898,
+        -0.0006714165210723877
+      ],
+      "fragments": [
+        {
+          "vertexCount": 4228,
+          "faceCount": 3270,
+          "size": [
+            1.4112135171890259,
+            1.0106464624404907,
+            1.2905170917510986
+          ],
+          "offset": [
+            -0.0002764926963223502,
+            -0.21164564319058954,
+            1.9357755712340818
+          ],
+          "name": "Fragment_01_NoseAssembly",
+          "massFraction": 0.03872318688298979,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 5894,
+          "faceCount": 4094,
+          "size": [
+            1.7599999904632568,
+            1.3777344226837158,
+            1.5279980897903442
+          ],
+          "offset": [
+            -1.8699999234726832,
+            -0.29751446760649713,
+            -0.2684146059703849
+          ],
+          "name": "Fragment_02_PortWing",
+          "massFraction": 0.16324041380688875,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 442,
+            "faceCount": 162,
+            "size": [
+              1.7599999904632568,
+              1.3777344226837158,
+              1.5279980897903442
+            ],
+            "offset": [
+              -1.8699999234726832,
+              -0.29751446760649713,
+              -0.2684146059703849
+            ]
+          }
+        },
+        {
+          "vertexCount": 7155,
+          "faceCount": 4870,
+          "size": [
+            1.7599999904632568,
+            1.3831220865249634,
+            1.5335873365402222
+          ],
+          "offset": [
+            1.8699999234726832,
+            -0.2985642867078724,
+            -0.2656199625024165
+          ],
+          "name": "Fragment_03_StarboardWing",
+          "massFraction": 0.13158435400684176,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 7435,
+          "faceCount": 5692,
+          "size": [
+            1.9799998998641968,
+            0.5901728868484497,
+            2.3229308128356934
+          ],
+          "offset": [
+            0.0,
+            0.37937431199200944,
+            0.1290517047489388
+          ],
+          "name": "Fragment_04_DorsalHull",
+          "massFraction": 0.1922305228573571,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 289,
+            "faceCount": 114,
+            "size": [
+              1.9799998998641968,
+              0.5901728868484497,
+              2.3229308128356934
+            ],
+            "offset": [
+              0.0,
+              0.37937431199200944,
+              0.1290517047489388
+            ]
+          }
+        },
+        {
+          "vertexCount": 20732,
+          "faceCount": 14486,
+          "size": [
+            1.9799998998641968,
+            1.1378867626190186,
+            2.3229308128356934
+          ],
+          "offset": [
+            0.0,
+            -0.48465549953032294,
+            0.1290517047489388
+          ],
+          "name": "Fragment_05_VentralHull",
+          "massFraction": 0.19167196396855934,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 519,
+            "faceCount": 214,
+            "size": [
+              1.9799998998641968,
+              1.1378867626190186,
+              2.3229308128356934
+            ],
+            "offset": [
+              0.0,
+              -0.48465549953032294,
+              0.1290517047489388
+            ]
+          }
+        },
+        {
+          "vertexCount": 5687,
+          "faceCount": 3852,
+          "size": [
+            0.7596437931060791,
+            1.4634853601455688,
+            1.3616163730621338
+          ],
+          "offset": [
+            -0.9298218454033247,
+            -0.09499574947157541,
+            -1.7132218379404804
+          ],
+          "name": "Fragment_06_PortAftSection",
+          "massFraction": 0.07473465654674488,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 12582,
+          "faceCount": 8684,
+          "size": [
+            1.0999999046325684,
+            1.9339336156845093,
+            1.5486204624176025
+          ],
+          "offset": [
+            0.0,
+            0.08663199921996068,
+            -1.806723866485143
+          ],
+          "name": "Fragment_07_AftSpine",
+          "massFraction": 0.13270126273765834,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 5909,
+          "faceCount": 3954,
+          "size": [
+            0.7603067755699158,
+            1.4611010551452637,
+            1.362305998802185
+          ],
+          "offset": [
+            0.9301533413196097,
+            -0.09416251836648115,
+            -1.713566623225347
+          ],
+          "name": "Fragment_08_StarboardAftSection",
+          "massFraction": 0.07511363919295999,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        }
+      ],
+      "coreOffset": [
+        0.0,
+        -4.101656969623946e-08,
+        0.0
+      ]
+    },
+    "BroodTalon": {
+      "vertexCount": 35270,
+      "faceCount": 17923,
+      "size": [
+        4.482188701629639,
+        1.6430115699768066,
+        5.5
+      ],
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "BroodTalon",
+      "style": "Organic",
+      "sourceSha256": "fc31b7bc1587c6dd5ba1242cd2782c721ed2e576648e6b11ba2622daa8a18638",
+      "source": "/home/user/ai/trellis2/exports/Descent_Sharp_Assets/Release/BroodTalon/BroodTalon_Intact_Sharp.glb",
+      "sourceScale": 5.551027774810791,
+      "sourceCenter": [
+        -0.0001678466796875,
+        0.0028370842337608337,
+        -0.003841012716293335
+      ],
+      "fragments": [
+        {
+          "vertexCount": 3198,
+          "faceCount": 2748,
+          "size": [
+            1.2674814462661743,
+            0.6277695298194885,
+            1.375
+          ],
+          "offset": [
+            0.0001411354711766677,
+            0.04835329159419022,
+            2.0624999271652804
+          ],
+          "name": "Fragment_01_NoseAssembly",
+          "massFraction": 0.04720690710991624,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 1170,
+          "faceCount": 1116,
+          "size": [
+            1.4542063474655151,
+            0.9371866583824158,
+            0.9488528966903687
+          ],
+          "offset": [
+            -1.4442533177207935,
+            -0.08616412537730689,
+            0.5844264147125742
+          ],
+          "name": "Fragment_02_PortForeCarapace",
+          "massFraction": 0.03423252398465582,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 5614,
+          "faceCount": 5474,
+          "size": [
+            1.5239441394805908,
+            1.0819857120513916,
+            1.209999918937683
+          ],
+          "offset": [
+            -1.479122236890106,
+            -0.11548616203950246,
+            -0.4949999816924997
+          ],
+          "name": "Fragment_03_PortAftCarapace",
+          "massFraction": 0.09328139642744873,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 1153,
+          "faceCount": 1130,
+          "size": [
+            1.4548999071121216,
+            0.93656986951828,
+            0.9487364292144775
+          ],
+          "offset": [
+            1.4446001490940645,
+            -0.08760515472660302,
+            0.5843681821137707
+          ],
+          "name": "Fragment_04_StarboardForeCarapace",
+          "massFraction": 0.03414673791954778,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 6067,
+          "faceCount": 5452,
+          "size": [
+            1.5239441394805908,
+            1.083727240562439,
+            1.209999918937683
+          ],
+          "offset": [
+            1.479122236890106,
+            -0.11597144058926112,
+            -0.4949999816924997
+          ],
+          "name": "Fragment_05_StarboardAftCarapace",
+          "massFraction": 0.0933491237670607,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 8498,
+          "faceCount": 7846,
+          "size": [
+            1.4343003034591675,
+            0.6820608377456665,
+            2.4749999046325684
+          ],
+          "offset": [
+            0.0,
+            0.40675088733150755,
+            0.13749998687267606
+          ],
+          "name": "Fragment_06_DorsalHull",
+          "massFraction": 0.1459816474787935,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 406,
+            "faceCount": 176,
+            "size": [
+              1.4343003034591675,
+              0.6820608377456665,
+              2.4749999046325684
+            ],
+            "offset": [
+              0.0,
+              0.40675088733150755,
+              0.13749998687267606
+            ]
+          }
+        },
+        {
+          "vertexCount": 13086,
+          "faceCount": 11896,
+          "size": [
+            1.4343003034591675,
+            0.8872262239456177,
+            2.4749999046325684
+          ],
+          "offset": [
+            0.0,
+            -0.37789263320115296,
+            0.13749998687267606
+          ],
+          "name": "Fragment_07_VentralHull",
+          "massFraction": 0.22992145723732352,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 662,
+            "faceCount": 272,
+            "size": [
+              1.4343003034591675,
+              0.8872262239456177,
+              2.4749999046325684
+            ],
+            "offset": [
+              0.0,
+              -0.37789263320115296,
+              0.13749998687267606
+            ]
+          }
+        },
+        {
+          "vertexCount": 4704,
+          "faceCount": 4448,
+          "size": [
+            1.6392394304275513,
+            0.8676596879959106,
+            1.6461118459701538
+          ],
+          "offset": [
+            -1.2678386108885,
+            -0.0036414399106874384,
+            -1.9230559310069815
+          ],
+          "name": "Fragment_08_PortAftSection",
+          "massFraction": 0.07833654670422038,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 8452,
+          "faceCount": 7914,
+          "size": [
+            0.8964377641677856,
+            1.6286139488220215,
+            1.6085947751998901
+          ],
+          "offset": [
+            0.0,
+            0.007198880951936104,
+            -1.9042973415336242
+          ],
+          "name": "Fragment_09_AftSpine",
+          "massFraction": 0.1652474303783796,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 739,
+            "faceCount": 284,
+            "size": [
+              0.8964377641677856,
+              1.6286139488220215,
+              1.6085947751998901
+            ],
+            "offset": [
+              0.0,
+              0.007198880951936104,
+              -1.9042973415336242
+            ]
+          }
+        },
+        {
+          "vertexCount": 5081,
+          "faceCount": 4470,
+          "size": [
+            1.6371777057647705,
+            0.8684512972831726,
+            1.6499998569488525
+          ],
+          "offset": [
+            1.2668077119128078,
+            -0.0034496197450266664,
+            -1.9249999402926044
+          ],
+          "name": "Fragment_10_StarboardAftSection",
+          "massFraction": 0.07829622899265387,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        }
+      ],
+      "coreOffset": [
+        0.0,
+        4.135837983199053e-08,
+        0.0
+      ]
+    },
+    "TideborneHunter": {
+      "vertexCount": 29001,
+      "faceCount": 17887,
+      "size": [
+        3.7273716926574707,
+        1.5244901180267334,
+        5.5
+      ],
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "TideborneHunter",
+      "style": "Ion",
+      "sourceSha256": "5fd5621c016e4bfd2715040f560c0b5d40612f5bc8d5cbf0fd41061ec95dd22c",
+      "source": "/home/user/ai/trellis2/exports/Descent_Sharp_Assets/Release/TideborneHunter/TideborneHunter_Intact_Sharp.glb",
+      "sourceScale": 5.663270473480225,
+      "sourceCenter": [
+        -1.2561678886413574e-05,
+        -0.0048083290457725525,
+        0.01553577184677124
+      ],
+      "fragments": [
+        {
+          "vertexCount": 5386,
+          "faceCount": 6146,
+          "size": [
+            1.3582900762557983,
+            0.8692750930786133,
+            1.2100000381469727
+          ],
+          "offset": [
+            0.0009149066632723191,
+            0.013280429507524616,
+            2.145000043368178
+          ],
+          "name": "Fragment_01_NoseAssembly",
+          "massFraction": 0.22861820918166262,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 911,
+            "faceCount": 328,
+            "size": [
+              1.3582900762557983,
+              0.8692750930786133,
+              1.2100000381469727
+            ],
+            "offset": [
+              0.0009149066632723191,
+              0.013280429507524616,
+              2.145000043368178
+            ]
+          }
+        },
+        {
+          "vertexCount": 6900,
+          "faceCount": 8212,
+          "size": [
+            1.3045800924301147,
+            1.1434844732284546,
+            2.75
+          ],
+          "offset": [
+            -1.2113957056601627,
+            0.06491727550021054,
+            0.1649999968445286
+          ],
+          "name": "Fragment_02_PortWing",
+          "massFraction": 0.22624123232584192,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 1696,
+            "faceCount": 594,
+            "size": [
+              1.3045800924301147,
+              1.1434844732284546,
+              2.75
+            ],
+            "offset": [
+              -1.2113957056601627,
+              0.06491727550021054,
+              0.1649999968445286
+            ]
+          }
+        },
+        {
+          "vertexCount": 6812,
+          "faceCount": 8140,
+          "size": [
+            1.3045800924301147,
+            1.145098328590393,
+            2.75
+          ],
+          "offset": [
+            1.2113958744387752,
+            0.06389481466617397,
+            0.1649999968445286
+          ],
+          "name": "Fragment_03_StarboardWing",
+          "massFraction": 0.22638416753412918,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 1680,
+            "faceCount": 588,
+            "size": [
+              1.3045800924301147,
+              1.145098328590393,
+              2.75
+            ],
+            "offset": [
+              1.2113958744387752,
+              0.06389481466617397,
+              0.1649999968445286
+            ]
+          }
+        },
+        {
+          "vertexCount": 10637,
+          "faceCount": 12556,
+          "size": [
+            1.1182115077972412,
+            0.7012654542922974,
+            2.75
+          ],
+          "offset": [
+            8.438930620968677e-08,
+            0.41161236429128145,
+            0.1649999968445286
+          ],
+          "name": "Fragment_04_DorsalHull",
+          "massFraction": 0.15405458113127316,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 7950,
+          "faceCount": 9296,
+          "size": [
+            1.1182115077972412,
+            0.8232246041297913,
+            2.75
+          ],
+          "offset": [
+            8.438930620968677e-08,
+            -0.3506326938188149,
+            0.1649999968445286
+          ],
+          "name": "Fragment_05_VentralHull",
+          "massFraction": 0.12382086497631198,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 1276,
+          "faceCount": 1372,
+          "size": [
+            0.6341992616653442,
+            1.0748486518859863,
+            1.540000081062317
+          ],
+          "offset": [
+            -0.6152892882059557,
+            0.20444159651556681,
+            -1.9800000465236494
+          ],
+          "name": "Fragment_06_PortAftSection",
+          "massFraction": 0.014897042940857764,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 1496,
+          "faceCount": 1584,
+          "size": [
+            0.5963794589042664,
+            0.32399654388427734,
+            1.2604382038116455
+          ],
+          "offset": [
+            8.438930620968677e-08,
+            -0.2002415671171689,
+            -1.840219118725436
+          ],
+          "name": "Fragment_07_AftSpine",
+          "massFraction": 0.011019851975982202,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 1334,
+          "faceCount": 1394,
+          "size": [
+            1.136923909187317,
+            1.0742002725601196,
+            1.5396270751953125
+          ],
+          "offset": [
+            0.8666518242126191,
+            0.20408285757486944,
+            -1.979813546156926
+          ],
+          "name": "Fragment_08_StarboardAftSection",
+          "massFraction": 0.014964049933941136,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        }
+      ],
+      "coreOffset": [
+        8.438930620968677e-08,
+        4.219465310484338e-08,
+        0.0
+      ]
+    },
+    "VenomCrest": {
+      "vertexCount": 28223,
+      "faceCount": 17811,
+      "size": [
+        2.320909261703491,
+        1.319331169128418,
+        5.5
+      ],
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "VenomCrest",
+      "style": "Corrosive",
+      "sourceSha256": "19f8359de28bbb90f0d3f0eaf38fd316f400a76dd8dad2f514502a2ddf5a237e",
+      "source": "/home/user/ai/trellis2/exports/Descent_Sharp_Assets/Release/VenomCrest/VenomCrest_Intact_Sharp.glb",
+      "sourceScale": 5.50318717956543,
+      "sourceCenter": [
+        -2.5197863578796387e-05,
+        2.127140760421753e-05,
+        3.466010093688965e-05
+      ],
+      "fragments": [
+        {
+          "vertexCount": 7186,
+          "faceCount": 7072,
+          "size": [
+            0.9283638000488281,
+            0.9851571321487427,
+            1.4293664693832397
+          ],
+          "offset": [
+            -0.6962728181026634,
+            0.018620948875138765,
+            2.034683285911427
+          ],
+          "name": "Fragment_01_LeftMandible",
+          "massFraction": 0.04255675857197914,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 6757,
+          "faceCount": 6522,
+          "size": [
+            0.46418190002441406,
+            1.2070178985595703,
+            1.2261638641357422
+          ],
+          "offset": [
+            0.0,
+            -0.007044686753125973,
+            1.933081955599647
+          ],
+          "name": "Fragment_02_Prow",
+          "massFraction": 0.05951318220588212,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 784,
+            "faceCount": 286,
+            "size": [
+              0.46418190002441406,
+              1.2070178985595703,
+              1.2261638641357422
+            ],
+            "offset": [
+              0.0,
+              -0.007044686753125973,
+              1.933081955599647
+            ]
+          }
+        },
+        {
+          "vertexCount": 7106,
+          "faceCount": 7024,
+          "size": [
+            0.9283638000488281,
+            0.9832204580307007,
+            1.4300000667572021
+          ],
+          "offset": [
+            0.6962728181026634,
+            0.016844867856562473,
+            2.0350000668969415
+          ],
+          "name": "Fragment_03_RightMandible",
+          "massFraction": 0.04252087806615606,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 4662,
+          "faceCount": 4920,
+          "size": [
+            0.715295672416687,
+            1.0453484058380127,
+            1.1313272714614868
+          ],
+          "offset": [
+            -0.7754115023055164,
+            0.06338692805659463,
+            0.7543363823343441
+          ],
+          "name": "Fragment_04_PortShell",
+          "massFraction": 0.026633252255150182,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 4664,
+          "faceCount": 4870,
+          "size": [
+            0.713167667388916,
+            1.0465905666351318,
+            1.1333458423614502
+          ],
+          "offset": [
+            0.7743475019723434,
+            0.0628033064480249,
+            0.7533271195905655
+          ],
+          "name": "Fragment_05_StarboardShell",
+          "massFraction": 0.18799083388150126,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 379,
+            "faceCount": 164,
+            "size": [
+              0.713167667388916,
+              1.0465905666351318,
+              1.1333458423614502
+            ],
+            "offset": [
+              0.7743475019723434,
+              0.0628033064480249,
+              0.7533271195905655
+            ]
+          }
+        },
+        {
+          "vertexCount": 5629,
+          "faceCount": 5670,
+          "size": [
+            0.8355273604393005,
+            0.6200856566429138,
+            1.5950000286102295
+          ],
+          "offset": [
+            0.0,
+            0.3496227396130891,
+            0.5225000171762417
+          ],
+          "name": "Fragment_06_DorsalCore",
+          "massFraction": 0.5285434256551704,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 588,
+            "faceCount": 232,
+            "size": [
+              0.8355273604393005,
+              0.6200856566429138,
+              1.5950000286102295
+            ],
+            "offset": [
+              0.0,
+              0.3496227396130891,
+              0.5225000171762417
+            ]
+          }
+        },
+        {
+          "vertexCount": 14901,
+          "faceCount": 12794,
+          "size": [
+            0.8355273604393005,
+            0.6992455124855042,
+            1.5950003862380981
+          ],
+          "offset": [
+            0.0,
+            -0.3100428087607554,
+            0.5225001811840002
+          ],
+          "name": "Fragment_07_VentralCore",
+          "massFraction": 0.055613150544460005,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 3249,
+          "faceCount": 2992,
+          "size": [
+            0.5453126430511475,
+            0.47601258754730225,
+            1.3200000524520874
+          ],
+          "offset": [
+            0.0009085209781289905,
+            -0.0241070801498644,
+            -0.9350000307364326
+          ],
+          "name": "Fragment_08_TailRoot",
+          "massFraction": 0.03876729977622005,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 649,
+          "faceCount": 682,
+          "size": [
+            0.2758287489414215,
+            0.2060137540102005,
+            1.15500009059906
+          ],
+          "offset": [
+            1.99884455653887e-06,
+            -0.040473365679303264,
+            -2.172500071417005
+          ],
+          "name": "Fragment_09_TailTip",
+          "massFraction": 0.017861219043480942,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        }
+      ],
+      "coreOffset": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AetherSphere": {
+      "vertexCount": 26665,
+      "faceCount": 17953,
+      "size": [
+        5.5,
+        3.0907697677612305,
+        2.809684991836548
+      ],
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "id": "AetherSphere",
+      "style": "Energy",
+      "sourceSha256": "c7c4de5852e9c93b1665429b305b93850eba403036d76559da7e3add2060db94",
+      "source": "/home/user/ai/trellis2/exports/Descent_Sharp_Assets/Release/AetherSphere/AetherSphere_Intact_Sharp.glb",
+      "sourceScale": 5.49044942855835,
+      "sourceCenter": [
+        0.00012803077697753906,
+        -0.000159531831741333,
+        -0.0001233220100402832
+      ],
+      "fragments": [
+        {
+          "vertexCount": 12855,
+          "faceCount": 12418,
+          "size": [
+            1.9800000190734863,
+            2.2253541946411133,
+            2.809684991836548
+          ],
+          "offset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "name": "Fragment_01_EnergyCore",
+          "massFraction": 0.539399926585567,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": true
+        },
+        {
+          "vertexCount": 3664,
+          "faceCount": 3444,
+          "size": [
+            1.100000023841858,
+            1.8986330032348633,
+            2.179777145385742
+          ],
+          "offset": [
+            -2.2000000304251444,
+            -0.5402593878266799,
+            0.0011911719807251586
+          ],
+          "name": "Fragment_02_LeftCrystal",
+          "massFraction": 0.08037199730475265,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 223,
+            "faceCount": 84,
+            "size": [
+              1.100000023841858,
+              1.8986330032348633,
+              2.179777145385742
+            ],
+            "offset": [
+              -2.2000000304251444,
+              -0.5402593878266799,
+              0.0011911719807251586
+            ]
+          }
+        },
+        {
+          "vertexCount": 2759,
+          "faceCount": 2738,
+          "size": [
+            1.100000023841858,
+            1.8171756267547607,
+            1.928106665611267
+          ],
+          "offset": [
+            2.2000000304251444,
+            -0.5523997779650642,
+            -0.034024958968505103
+          ],
+          "name": "Fragment_03_RightCrystal",
+          "massFraction": 0.06803330107852504,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 458,
+          "faceCount": 426,
+          "size": [
+            1.1370190382003784,
+            0.4327077567577362,
+            0.2586708962917328
+          ],
+          "offset": [
+            -0.41638913988299997,
+            1.3290309827744977,
+            -0.00010819911016923811
+          ],
+          "name": "Fragment_04_CrownCrystal",
+          "massFraction": 0.004514505203085556,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 3706,
+          "faceCount": 3466,
+          "size": [
+            3.299999952316284,
+            0.4327077567577362,
+            1.319936752319336
+          ],
+          "offset": [
+            0.0,
+            -1.3290309827744977,
+            0.0008228245752359697
+          ],
+          "name": "Fragment_05_LowerCrystal",
+          "massFraction": 0.15476023794031163,
+          "physicsRecommended": true,
+          "collapseInsteadOfScatter": false,
+          "collision": {
+            "vertexCount": 460,
+            "faceCount": 194,
+            "size": [
+              3.299999952316284,
+              0.4327077567577362,
+              1.319936752319336
+            ],
+            "offset": [
+              0.0,
+              -1.3290309827744977,
+              0.0008228245752359697
+            ]
+          }
+        },
+        {
+          "vertexCount": 1656,
+          "faceCount": 1372,
+          "size": [
+            0.6600000262260437,
+            1.1087963581085205,
+            0.578187108039856
+          ],
+          "offset": [
+            -1.3200000182550866,
+            0.5543981684867987,
+            0.0005452498825881946
+          ],
+          "name": "Fragment_06_RingUpperLeft",
+          "massFraction": 0.030573931553129485,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 1245,
+          "faceCount": 1114,
+          "size": [
+            0.6600000262260437,
+            0.8717564344406128,
+            0.3556341528892517
+          ],
+          "offset": [
+            1.3200000182550866,
+            0.4358782131396026,
+            0.002034664835890432
+          ],
+          "name": "Fragment_07_RingUpperRight",
+          "massFraction": 0.02104431931096427,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 3034,
+          "faceCount": 2652,
+          "size": [
+            0.6600000262260437,
+            1.1126770973205566,
+            2.326040267944336
+          ],
+          "offset": [
+            -1.3200000182550866,
+            -0.5563385528315123,
+            -0.0019459477016070537
+          ],
+          "name": "Fragment_08_RingLowerLeft",
+          "massFraction": 0.056079420725227626,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        },
+        {
+          "vertexCount": 4452,
+          "faceCount": 3764,
+          "size": [
+            0.6600000262260437,
+            1.1126770973205566,
+            1.8487083911895752
+          ],
+          "offset": [
+            1.3200000182550866,
+            -0.5563385528315123,
+            -0.0011756682140884323
+          ],
+          "name": "Fragment_09_RingLowerRight",
+          "massFraction": 0.045222360298436695,
+          "physicsRecommended": false,
+          "collapseInsteadOfScatter": false
+        }
+      ],
+      "coreOffset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "coreRadius": 0.7975000110291148
+    }
+  },
+  "effects": {
+    "Striker_MechanicalBurst": {
+      "duration": 0.55,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/Striker_MechanicalBurst/Striker_MechanicalBurst_4x4.png"
+    },
+    "BroodTalon_OrganicBurst": {
+      "duration": 0.7,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/BroodTalon_OrganicBurst/BroodTalon_OrganicBurst_4x4.png"
+    },
+    "TideborneHunter_IonBurst": {
+      "duration": 0.6,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/TideborneHunter_IonBurst/TideborneHunter_IonBurst_4x4.png"
+    },
+    "VenomCrest_CorrosiveBurst": {
+      "duration": 0.7,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/VenomCrest_CorrosiveBurst/VenomCrest_CorrosiveBurst_4x4.png"
+    },
+    "AetherSphere_CoreCollapse": {
+      "duration": 0.75,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/AetherSphere_CoreCollapse/AetherSphere_CoreCollapse_4x4.png"
+    },
+    "Shared_LaserHit": {
+      "duration": 0.2,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/Shared_LaserHit/Shared_LaserHit_4x4.png"
+    },
+    "Shared_ShieldHit": {
+      "duration": 0.3,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/Shared_ShieldHit/Shared_ShieldHit_4x4.png"
+    },
+    "Shared_MissileHit": {
+      "duration": 0.4,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/Shared_MissileHit/Shared_MissileHit_4x4.png"
+    },
+    "Shared_Smoke": {
+      "duration": 1.2,
+      "size": 1024,
+      "frames": 16,
+      "source": "/home/user/ai/trellis2/exports/Descent_Destruction_Blender/VFX/Shared_Smoke/Shared_Smoke_4x4.png"
+    }
+  },
+  "revision": "Sharp.20261014"
+}

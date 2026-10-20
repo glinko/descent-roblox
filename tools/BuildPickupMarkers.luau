@@ -6,6 +6,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
+local ArenaGeometry = require(ReplicatedStorage.Shared.Math.ArenaGeometry)
 
 local arena = Workspace:FindFirstChild("Arena")
 local pvpArena = arena and arena:FindFirstChild("PvPArena")
@@ -22,6 +23,13 @@ local spawnCenter = markers:FindFirstChild("Spawn_Central")
 assert(spawnCenter and spawnCenter:IsA("BasePart"), "Central arena spawn marker is missing")
 local origin = spawnCenter.Position
 local specs = PickupConfig.SpawnPoints
+local interior = ArenaGeometry.BuildInterior(pvpArena)
+for _, spec in specs do
+	local position = origin + spec.CellOffset * cellSize
+	assert(ArenaGeometry.Contains(interior, position, 3)
+		and ArenaGeometry.Contains(interior, position + Vector3.yAxis * PickupConfig.VisualHeight, 3),
+		"Pickup must be inside the connected flight volume: " .. spec.Name)
+end
 
 local folder = markers:FindFirstChild("PickupSpawns")
 if folder then
@@ -34,6 +42,7 @@ if folder then
 			and marker:GetAttribute("PickupIndex") == spec.PickupIndex
 			and CollectionService:HasTag(marker, "PickupSpawn"),
 			"Existing pickup marker failed verification: " .. spec.Name)
+		marker.Position = origin + spec.CellOffset * cellSize
 	end
 	return "M5 pickup markers already exist and match the builder"
 end

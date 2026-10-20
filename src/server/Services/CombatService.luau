@@ -11,6 +11,7 @@ local ShipService = require(script.Parent.ShipService)
 local ScoreService = require(script.Parent.ScoreService)
 local PickupService = require(script.Parent.PickupService)
 local MatchService = require(script.Parent.MatchService)
+local Destruction = require(script.Parent.ShipDestructionService)
 
 local CombatService = {}
 type WeaponMode = "Ready" | "Firing" | "Cooling" | "Overheated"
@@ -25,6 +26,7 @@ type PrimaryWeaponState = {
 	lastAimDirection: Vector3?,
 }
 local weaponStates: {[Player]: PrimaryWeaponState} = {}
+local laserFXRemote: UnreliableRemoteEvent? = nil
 local started = false
 
 local function getOrCreateRemote(name: string): RemoteEvent
@@ -36,6 +38,19 @@ local function getOrCreateRemote(name: string): RemoteEvent
 	end
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = name
+	remote.Parent = remotes
+	return remote
+end
+
+local function getOrCreateLaserFX(): UnreliableRemoteEvent
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local existing = remotes:FindFirstChild("LaserFX")
+	if existing then
+		assert(existing:IsA("UnreliableRemoteEvent"), "LaserFX must be an UnreliableRemoteEvent")
+		return existing
+	end
+	local remote = Instance.new("UnreliableRemoteEvent")
+	remote.Name = "LaserFX"
 	remote.Parent = remotes
 	return remote
 end
@@ -108,16 +123,18 @@ local function setReady(player: Player, state: PrimaryWeaponState, at: number)
 	state.modeStartedAt = at
 	state.modeDuration = 0
 	state.heatAtStart = 0
-	state.nextShotAt = at
+	state.nextShotAt = math.max(state.nextShotAt, at)
 	publishWeaponState(player, state)
 end
 
 local function beginFiring(player: Player, state: PrimaryWeaponState, at: number)
+	-- Cooling is interruptible. Carry heat and the shot deadline across trigger taps.
+	local heat = getHeat(state, at)
 	state.mode = "Firing"
 	state.modeStartedAt = at
-	state.modeDuration = Config.PrimaryOverheatSeconds
-	state.heatAtStart = 0
-	state.nextShotAt = at
+	state.modeDuration = (1 - heat) * Config.PrimaryOverheatSeconds
+	state.heatAtStart = heat
+	state.nextShotAt = math.max(state.nextShotAt, at)
 	publishWeaponState(player, state)
 end
 
@@ -144,7 +161,7 @@ end
 
 local function advanceWeaponState(player: Player, state: PrimaryWeaponState, now: number)
 	if state.mode == "Firing" then
-		local overheatAt = state.modeStartedAt + Config.PrimaryOverheatSeconds
+		local overheatAt = state.modeStartedAt + state.modeDuration
 		if now >= overheatAt then beginOverheat(player, state, overheatAt) end
 	elseif state.mode == "Cooling" or state.mode == "Overheated" then
 		local readyAt = state.modeStartedAt + state.modeDuration
@@ -175,25 +192,6 @@ local function findOwnedShip(instance: Instance): Model?
 		node = node.Parent
 	end
 	return nil
-end
-
-local function makeTracer(origin: Vector3, endpoint: Vector3)
-	local delta = endpoint - origin
-	local length = delta.Magnitude
-	if length < 0.05 then return end
-	local tracer = Instance.new("Part")
-	tracer.Name = "ServerLaserTracer"
-	tracer.Size = Vector3.new(0.12, 0.12, length)
-	tracer.CFrame = CFrame.lookAt(origin, endpoint) * CFrame.new(0, 0, -length / 2)
-	tracer.Anchored = true
-	tracer.CanCollide = false
-	tracer.CanTouch = false
-	tracer.CanQuery = false
-	tracer.CastShadow = false
-	tracer.Material = Enum.Material.Neon
-	tracer.Color = Color3.fromRGB(80, 225, 255)
-	tracer.Parent = workspace.Projectiles
-	game:GetService("Debris"):AddItem(tracer, 0.09)
 end
 
 local function firePrimaryShot(player: Player, direction: Vector3, shotAt: number)
@@ -232,10 +230,9 @@ local function firePrimaryShot(player: Player, direction: Vector3, shotAt: numbe
 	params.RespectCanCollide = true
 	local result = Workspace:Raycast(origin, direction * Config.PrimaryRange, params)
 	local endpoint = if result then result.Position else origin + direction * Config.PrimaryRange
-	makeTracer(origin, endpoint)
+	local laserFX = laserFXRemote
+	if laserFX then laserFX:FireAllClients(origin, endpoint, player.UserId, result ~= nil and findOwnedShip(result.Instance) == nil) end
 	local fx = ReplicatedStorage.Remotes:FindFirstChild("CombatFX") :: RemoteEvent?
-	if fx then fx:FireClient(player, "LaserShot") end
-	if result and fx then fx:FireAllClients("Impact", endpoint) end
 
 	if result then
 		local targetShip = findOwnedShip(result.Instance)
@@ -247,18 +244,20 @@ local function firePrimaryShot(player: Player, direction: Vector3, shotAt: numbe
 				if not ShipService.IsSpawnProtected(targetPlayer) then
 					local oldHealth = targetPlayer:GetAttribute("Health")
 					if typeof(oldHealth) == "number" and oldHealth > 0 then
+						local hadShield = (targetPlayer:GetAttribute("Shield") or 0) > 0
 						local hullDamage = PickupService.AbsorbShieldDamage(targetPlayer, PickupService.GetPrimaryDamage(player))
 						local newHealth = math.max(0, oldHealth - hullDamage)
 						ShipService.SetHealth(targetPlayer, newHealth)
+						Destruction.Impact(targetShip,endpoint,result.Normal,"Laser",hadShield)
 						if fx then
-							fx:FireClient(targetPlayer, if hullDamage > 0 then "HullHit" else "ShieldHit")
+							fx:FireClient(targetPlayer, if hullDamage > 0 then "HullHit" else "ShieldHit", origin)
 							fx:FireClient(player, "HitConfirm")
 						end
 						if newHealth <= 0 then
-							local killed = ShipService.Eliminate(targetPlayer)
+							local killed = ShipService.Eliminate(targetPlayer,nil,{damageType="Laser",position=endpoint,normal=result.Normal})
 							if killed then
 								ScoreService.RecordElimination(player, targetPlayer)
-								if fx then fx:FireAllClients("Explosion", endpoint) end
+								if fx then fx:FireClient(player, "KillConfirm") end
 							end
 						end
 					end
@@ -332,7 +331,7 @@ local function onFirePrimary(player: Player, aimDirection: any)
 	state.lastAimDirection = direction
 	advanceWeaponState(player, state, now)
 	state.held = true
-	if state.mode == "Ready" then beginFiring(player, state, now) end
+	if state.mode == "Ready" or state.mode == "Cooling" then beginFiring(player, state, now) end
 	fireIfDue(player, state, now)
 end
 function CombatService.Start()
@@ -340,6 +339,7 @@ function CombatService.Start()
 	started = true
 	local firePrimary = getOrCreateRemote("FirePrimary")
 	getOrCreateRemote("CombatFX")
+	laserFXRemote = getOrCreateLaserFX()
 	firePrimary.OnServerEvent:Connect(onFirePrimary)
 	local function initializePlayer(player: Player)
 		getWeaponState(player)

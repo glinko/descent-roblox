@@ -1,0 +1,687 @@
+[
+  {
+    "path": "Intact/Striker/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "628f1e8d8d0015c9c4ddceb566c533bb2d430265c956897bb915552741f52963"
+  },
+  {
+    "path": "Intact/Striker/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "269cb8afa3c7a1dc2295eff37e1e4418d4b51eaeec20e4a6e17f7136556084cf"
+  },
+  {
+    "path": "Intact/Striker/Geometry/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "f7226175811f03fadd9eb718068dff22976711f45d0f799f748e3a7b48dde78c"
+  },
+  {
+    "path": "Intact/Striker/Geometry/Chunk004.luau",
+    "bytes": 180080,
+    "sha256": "40fbc2d07a18075940517b27b01cbbc6dc344f30b7279e6e5ad637b9d5c0123c"
+  },
+  {
+    "path": "Intact/Striker/Geometry/Chunk005.luau",
+    "bytes": 180080,
+    "sha256": "f11b19adc1dbd3b378a1e56320edeb81e95be7b48978e694a1f691f1c11694ba"
+  },
+  {
+    "path": "Intact/Striker/Geometry/Chunk006.luau",
+    "bytes": 1572,
+    "sha256": "3905941728f8fee34916aa4b49c96306d9f0b686f08d5b04b2832ee9044b346a"
+  },
+  {
+    "path": "Intact/Striker/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "d19b943302d579c58e5b6c4cceb549b1fce820edea36281d1e2b3cd60b296f77"
+  },
+  {
+    "path": "Intact/Striker/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "dad7f2671c24fd7913610c74d6425944c580ac2c440ba4cc89d9acfa9e0de1ab"
+  },
+  {
+    "path": "Intact/Striker/Albedo/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "07f5576b0cf58840c3fc6bdd532a929a222e453924380015258dc204548ac556"
+  },
+  {
+    "path": "Intact/Striker/Albedo/Chunk004.luau",
+    "bytes": 7144,
+    "sha256": "3d35b5849f61d55ddc21f94656bd942a5960c96206e0bd399616db6827b24653"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_01_NoseAssembly/Geometry/Chunk001.luau",
+    "bytes": 103792,
+    "sha256": "3ea772dec8d99e3ccae6c05910ce85c6b284a92be9738776776c124971019d3d"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_02_PortWing/Geometry/Chunk001.luau",
+    "bytes": 100516,
+    "sha256": "a5539aa73a751eabbee7754b4c2193303484a74b9aab30dd898654a39dad8627"
+  },
+  {
+    "path": "Collision/Striker/Fragment_02_PortWing/Geometry/Chunk001.luau",
+    "bytes": 7800,
+    "sha256": "7a74a57b5ae9c1b8bcf4413ddc1753f433f9cbe91230698fa65dfd06a660a92e"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_03_StarboardWing/Geometry/Chunk001.luau",
+    "bytes": 113356,
+    "sha256": "c548c16b87594d7735b9f55d710344ef7b22d9465d861f818ea3f4ded9ec2dc0"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_04_DorsalHull/Geometry/Chunk001.luau",
+    "bytes": 137120,
+    "sha256": "19560d89a39ed6b048fcf01b95fd8763b7ff0e1b90bcd0e2223f3037cb5ad08e"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_05_VentralHull/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "c1ac34fea66d367e1dbd181b45db782cc4a505391b0a05a21589f3bd9c7c161c"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_05_VentralHull/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "bc0b9142cf7e094fd8b227d4a9cb9a2c3a24ec52d0e40c38e7042af5f1b574ad"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_05_VentralHull/Geometry/Chunk003.luau",
+    "bytes": 28944,
+    "sha256": "64801c8e9d61fab4875cef146a4a758eea1958f42eec08540f5218fa111f7575"
+  },
+  {
+    "path": "Collision/Striker/Fragment_05_VentralHull/Geometry/Chunk001.luau",
+    "bytes": 11520,
+    "sha256": "04d0e0df83b606d65736955ada882fd77e9afa7f1a0342debaf0ab2434a0ad90"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_06_PortAftSection/Geometry/Chunk001.luau",
+    "bytes": 60564,
+    "sha256": "1ad7254018f7406d28531e2dbbeef2ca34e5f1dd58f047e1571eac9472ed514a"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_07_AftSpine/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "efc86a867cc2af66dd0c8c71af05eae0c75cf292546d94e638ff95ae3286a423"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_07_AftSpine/Geometry/Chunk002.luau",
+    "bytes": 34684,
+    "sha256": "8a278081dfa71d7b6c48c0d3ea439a1629d4e8c557486fbae383e331f38cafdd"
+  },
+  {
+    "path": "Collision/Striker/Fragment_07_AftSpine/Geometry/Chunk001.luau",
+    "bytes": 8256,
+    "sha256": "ceb2c187f154ec7954dc0572692867eb1476d0875e709239e20dcd8613575770"
+  },
+  {
+    "path": "Wreckage/Striker/Fragment_08_StarboardAftSection/Geometry/Chunk001.luau",
+    "bytes": 60784,
+    "sha256": "b0474fa398d28ce6487ed518b8afeeb05113a4a9087e4140361afa201180135a"
+  },
+  {
+    "path": "Intact/BroodTalon/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "b693c2eb2268301c326d77ad172d01202b430a21e4769f073d855a53bc3c27d9"
+  },
+  {
+    "path": "Intact/BroodTalon/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "e4f2dde8bb07e96acec4432ae1ec96086ee2312756d15922ddfb641f83bdb398"
+  },
+  {
+    "path": "Intact/BroodTalon/Geometry/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "116b97bf746ea4b3f1f4bfee9eba827fa565f9257e3b0bf88ab86d8278530f02"
+  },
+  {
+    "path": "Intact/BroodTalon/Geometry/Chunk004.luau",
+    "bytes": 180080,
+    "sha256": "45d96b297245fcc5ea98970ab246edcc0fbb8cd36ecc52bc7b165524269ef941"
+  },
+  {
+    "path": "Intact/BroodTalon/Geometry/Chunk005.luau",
+    "bytes": 100968,
+    "sha256": "6485e73dfc143df4a372c3074a5d41929507b0711ab5501a9a84a2c100f5cde9"
+  },
+  {
+    "path": "Intact/BroodTalon/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "df42f243c6f167ce00196cb77c6891523fdb7ec7cadf11cbc55e93d7697f2020"
+  },
+  {
+    "path": "Intact/BroodTalon/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "2a37d1442aa2379fe0737fea8fe2b16f1584b5b16c69a48c13e5fa1edb841ee6"
+  },
+  {
+    "path": "Intact/BroodTalon/Albedo/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "bc6f3f218067121a026a870e4aeb0a86f1f669a2279ab20eea666b37e9871b99"
+  },
+  {
+    "path": "Intact/BroodTalon/Albedo/Chunk004.luau",
+    "bytes": 180080,
+    "sha256": "543bcc14c1c7e6c2050872470820c728abb199b5f76ae35d64e9009be7731f17"
+  },
+  {
+    "path": "Intact/BroodTalon/Albedo/Chunk005.luau",
+    "bytes": 12660,
+    "sha256": "d9db7ade0a3185f3f25798fcb80b614958b272bc6aaf873c7e68a8ff032212a7"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_01_NoseAssembly/Geometry/Chunk001.luau",
+    "bytes": 58836,
+    "sha256": "728c4077a67521c921852a4a4ef605195b38d21f08779066a2006af347ecfd21"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_02_PortForeCarapace/Geometry/Chunk001.luau",
+    "bytes": 26964,
+    "sha256": "07ed0502e3d4295894c14415d8302802fbb2d3d91ccc65115c3543915d071fc9"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_03_PortAftCarapace/Geometry/Chunk001.luau",
+    "bytes": 125952,
+    "sha256": "87eeace0b64917613727809f37d483a056a345e945e3e06fadfdafaede32abd5"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_04_StarboardForeCarapace/Geometry/Chunk001.luau",
+    "bytes": 24020,
+    "sha256": "6094335c2850e03e5aa7de5ba8a08359c527770ccae60c7aec7fea43800b437a"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_05_StarboardAftCarapace/Geometry/Chunk001.luau",
+    "bytes": 124776,
+    "sha256": "ea3ac12f6b8bee6d57c1707a5391e60ed9b4f5cfcd6022a9cbe007d7090b8041"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_06_DorsalHull/Geometry/Chunk001.luau",
+    "bytes": 169356,
+    "sha256": "1742df5d5ce426cc472f6554850a1d27230496d6feac409fbfdb723afd799183"
+  },
+  {
+    "path": "Collision/BroodTalon/Fragment_06_DorsalHull/Geometry/Chunk001.luau",
+    "bytes": 7516,
+    "sha256": "1eb0944b4a48b7c812e1057777a455b1625ef9be57851db946042e25c11af6f8"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_07_VentralHull/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "7e8400ce7664717380a5f6d34404cf0d72190b6709097fde8c5a2df9fd232178"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_07_VentralHull/Geometry/Chunk002.luau",
+    "bytes": 74200,
+    "sha256": "1362da9c1350716c603e9fc2ab9bca783227a84eac578977128bee05168008d4"
+  },
+  {
+    "path": "Collision/BroodTalon/Fragment_07_VentralHull/Geometry/Chunk001.luau",
+    "bytes": 10844,
+    "sha256": "fde22f43e06ac13a16498ed3d3f77adfc99225364a4dd268069fc38c90e86c12"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_08_PortAftSection/Geometry/Chunk001.luau",
+    "bytes": 102324,
+    "sha256": "4da7eef46133593cbaef52c3e929adcc08366096e065e49189f83b45367042cd"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_09_AftSpine/Geometry/Chunk001.luau",
+    "bytes": 177796,
+    "sha256": "6e6590bf858bf2a10fbe8003bc3d55b2d5155bc7e05b449ddcf7bd7486f109ad"
+  },
+  {
+    "path": "Collision/BroodTalon/Fragment_09_AftSpine/Geometry/Chunk001.luau",
+    "bytes": 11064,
+    "sha256": "dbd3182795d30442f8cceccb83a3f93b2a13621bb287a0b88bf17a199a98fcbc"
+  },
+  {
+    "path": "Wreckage/BroodTalon/Fragment_10_StarboardAftSection/Geometry/Chunk001.luau",
+    "bytes": 105716,
+    "sha256": "bc28d3056829e5bc90e16c86f7b0fad277c48ba9e89436773e6f61794874af74"
+  },
+  {
+    "path": "Intact/TideborneHunter/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "ed8aa2df657742a65cce86a171a1dd1874b591d49e71d68fabb2c15a1b1d66cb"
+  },
+  {
+    "path": "Intact/TideborneHunter/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "5f6baaef28d51fce00eeb082702f99699383d57157dffacbce48f027a1d0c771"
+  },
+  {
+    "path": "Intact/TideborneHunter/Geometry/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "6e7281134adcd5257697ca81519d5d4f3c8730d727c11aaa8d6132d0aa6da628"
+  },
+  {
+    "path": "Intact/TideborneHunter/Geometry/Chunk004.luau",
+    "bytes": 171900,
+    "sha256": "df8dbceb5c17472c42814534097bb23ef8f6c3da14e403013c958b948594679a"
+  },
+  {
+    "path": "Intact/TideborneHunter/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "525bb10e97f0ee6911fbd07cc70443e56769c98ed09913908afe6a8aca515dc3"
+  },
+  {
+    "path": "Intact/TideborneHunter/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "aa2c096fb1fa6f61dbcb3bfa8aea0ac395737f74cda28cbf8ce5e1ca3e1c7c87"
+  },
+  {
+    "path": "Intact/TideborneHunter/Albedo/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "2a59748d171af91907b164b973842c43f634672f2291ab3fb85a7832f711678a"
+  },
+  {
+    "path": "Intact/TideborneHunter/Albedo/Chunk004.luau",
+    "bytes": 180080,
+    "sha256": "22930186880e8cb7a0283cc57c37e0af75c043a329a69d65a7be278c2e02e5da"
+  },
+  {
+    "path": "Intact/TideborneHunter/Albedo/Chunk005.luau",
+    "bytes": 33504,
+    "sha256": "9d564f583cdbafb1bc7499f6fab13dd65258f069fd8de9794257d5c115dee00a"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_01_NoseAssembly/Geometry/Chunk001.luau",
+    "bytes": 115128,
+    "sha256": "9f30e9288d489850562c7a8e6ffedd8fccea56cd12d6026c9c57de29d04dd4d4"
+  },
+  {
+    "path": "Collision/TideborneHunter/Fragment_01_NoseAssembly/Geometry/Chunk001.luau",
+    "bytes": 12404,
+    "sha256": "e9539f40a23bb5e03d3413c6bfd10a528f0c93d1b94ceb507823c29ec90c68db"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_02_PortWing/Geometry/Chunk001.luau",
+    "bytes": 160412,
+    "sha256": "df8e9559bd69b23897d2aa75e6c84e6a55eced7ecd571d659e63581bc81fca05"
+  },
+  {
+    "path": "Collision/TideborneHunter/Fragment_02_PortWing/Geometry/Chunk001.luau",
+    "bytes": 20700,
+    "sha256": "af586f311bbf4e2b2851a069065f1c6345f47dcecee79a4b68c38cf5de4f656d"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_03_StarboardWing/Geometry/Chunk001.luau",
+    "bytes": 154752,
+    "sha256": "ff4404be2aa46c03dab4200b9b5f09e87f19ac4323ac05913b186e96874004df"
+  },
+  {
+    "path": "Collision/TideborneHunter/Fragment_03_StarboardWing/Geometry/Chunk001.luau",
+    "bytes": 20416,
+    "sha256": "dbaf2a6b9ba48281e8af711d609eaa215c7a083ca26bd16e9f1104b62ca73a9c"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_04_DorsalHull/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "51ac787a7d4e04ee4fa64e0b7ae8a62c2f167d9fa425a8e8a7e8631d453d2127"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_04_DorsalHull/Geometry/Chunk002.luau",
+    "bytes": 55248,
+    "sha256": "ce6e4ee6327477f9e6af3bdba59c9984bc58a503b6435b7266e2c022c73ef08d"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_05_VentralHull/Geometry/Chunk001.luau",
+    "bytes": 179460,
+    "sha256": "b793cf465da9f70f1b073c1ee6858c5f30aa141b24a4d88d2d3a0722cfde27f0"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_06_PortAftSection/Geometry/Chunk001.luau",
+    "bytes": 30196,
+    "sha256": "f711725b397e114152b379a330b1746927cf9e69f313fded40103183a777c350"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_07_AftSpine/Geometry/Chunk001.luau",
+    "bytes": 39112,
+    "sha256": "b88e2d8a10c937d9576dcc5fccdc3631d8bdee58333622b853d8425b38c3806c"
+  },
+  {
+    "path": "Wreckage/TideborneHunter/Fragment_08_StarboardAftSection/Geometry/Chunk001.luau",
+    "bytes": 29224,
+    "sha256": "4d70f867def5b7adc1009746a4d3f1773eb3dd87a017c486b6935e484670d650"
+  },
+  {
+    "path": "Intact/VenomCrest/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "24015b9106da7367635709205098753e69f844127f67cc3110ff0ca52ad674c5"
+  },
+  {
+    "path": "Intact/VenomCrest/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "8449b505bd2c7e4e912b1e9344a3096eda350fb280680562dec049124ca3f266"
+  },
+  {
+    "path": "Intact/VenomCrest/Geometry/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "940a509bd1583efb2efbe5842ba2fcb546ef236166a4bbc0c2dfadb37ec16363"
+  },
+  {
+    "path": "Intact/VenomCrest/Geometry/Chunk004.luau",
+    "bytes": 148788,
+    "sha256": "d602d1291bce489f9e98a59aed1daafb6fd56d1b733146949e792769fff05dfa"
+  },
+  {
+    "path": "Intact/VenomCrest/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "18949be8bd89d1cd9e308802d6eb5e52fff8c9c7622fb7af11c471997b6e9332"
+  },
+  {
+    "path": "Intact/VenomCrest/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "d2cf20f814672c070f4e0003d82d87c222eb36418a7c468fc27ca53cca8cb266"
+  },
+  {
+    "path": "Intact/VenomCrest/Albedo/Chunk003.luau",
+    "bytes": 119712,
+    "sha256": "68efc60353d518eb4ef9c2b92c39266246d1618081bd3e5762ebdd536c51fb16"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_01_LeftMandible/Geometry/Chunk001.luau",
+    "bytes": 158216,
+    "sha256": "4d94ed54cf8afde96f27ffbd84c1baedf33e71a2e89ffd226b4c322122f9e65f"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_02_Prow/Geometry/Chunk001.luau",
+    "bytes": 119932,
+    "sha256": "d51eceaf4017b80ac7c4d7296e09c921a3e4cdc08211567eafee62944a876d5d"
+  },
+  {
+    "path": "Collision/VenomCrest/Fragment_02_Prow/Geometry/Chunk001.luau",
+    "bytes": 19492,
+    "sha256": "947b3794abd2309f59dc6d8d17d9583bac90ac87136fdf7e6bf1af29bf662938"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_03_RightMandible/Geometry/Chunk001.luau",
+    "bytes": 157844,
+    "sha256": "b919a860a178f8471393f628187b16130323621339ce40bf250340e393c4abae"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_04_PortShell/Geometry/Chunk001.luau",
+    "bytes": 79516,
+    "sha256": "21e9c8a108f294f20aa79ba5633b947df024b867784bbc83260d4f08e9bb0577"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_05_StarboardShell/Geometry/Chunk001.luau",
+    "bytes": 79584,
+    "sha256": "bc8acfe17cc524d8a5e853d9bfa8877a896f4b84d0c7b6beac112409db50c0c5"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_06_DorsalCore/Geometry/Chunk001.luau",
+    "bytes": 116048,
+    "sha256": "fbe01e626bd84cd92cc079bae5ac6b8b5f3171b4d4aa406895ffc874b5dda4c7"
+  },
+  {
+    "path": "Collision/VenomCrest/Fragment_06_DorsalCore/Geometry/Chunk001.luau",
+    "bytes": 13948,
+    "sha256": "cf7a75f052b005e880a316d41cc57db669363cc8a0a9a602434b9bfab980aa5e"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_07_VentralCore/Geometry/Chunk001.luau",
+    "bytes": 101720,
+    "sha256": "3f0c7a005340e9c284950b1c98ead46b2647c7c8bc839608f08c3d010af7d383"
+  },
+  {
+    "path": "Collision/VenomCrest/Fragment_07_VentralCore/Geometry/Chunk001.luau",
+    "bytes": 9912,
+    "sha256": "f534053cdab27ebb30bba529181e5d2f6bda2fac73de960117c743559db7dcb6"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_08_TailRoot/Geometry/Chunk001.luau",
+    "bytes": 52008,
+    "sha256": "58ebf60bb8bc4867f6fb3e46dce49f5e447081f699f7c745ae5a708fe27af239"
+  },
+  {
+    "path": "Wreckage/VenomCrest/Fragment_09_TailTip/Geometry/Chunk001.luau",
+    "bytes": 27592,
+    "sha256": "8d94b135a2abf5bb20cf99456c6bbdfc9c985dce1426e0ad62c85714ef692d4c"
+  },
+  {
+    "path": "Intact/AetherSphere/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "f962acf92e2859fc9d9c539be7f5b8936fa0856c5aba8ce6d62b68caaf73ac3d"
+  },
+  {
+    "path": "Intact/AetherSphere/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "97608d49765c39560683aede572cc2a78bffc88107cf102dfb88fb754ec3ec7f"
+  },
+  {
+    "path": "Intact/AetherSphere/Geometry/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "c8a64bc8426f6bc02e95bbc5cc1038c37cd016579efe0288d1118c273ec29fbd"
+  },
+  {
+    "path": "Intact/AetherSphere/Geometry/Chunk004.luau",
+    "bytes": 180080,
+    "sha256": "9e3145dd70f707716435f0635f228e3b09e2dc5890b6e2b045021ad8030bea69"
+  },
+  {
+    "path": "Intact/AetherSphere/Geometry/Chunk005.luau",
+    "bytes": 146952,
+    "sha256": "55e47e4a12923be9620b12a42d54255e20db5093432a1dfeae2daff52b22eca3"
+  },
+  {
+    "path": "Intact/AetherSphere/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "20129facd5a06283f780733765f75ba973a84672afef4ec8bdca623ca012f744"
+  },
+  {
+    "path": "Intact/AetherSphere/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "55e7b57b84459a883b9e9513abac0a69417232972a094425fbac87dee3784437"
+  },
+  {
+    "path": "Intact/AetherSphere/Albedo/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "6999c8103bfc456a2c84ea539446a8d2a09da2a14632ff448879aa8c9a0e45f2"
+  },
+  {
+    "path": "Intact/AetherSphere/Albedo/Chunk004.luau",
+    "bytes": 180080,
+    "sha256": "0f7600c9aa0214fd677657a8d1677143882e05d7249a40ddcfc0c1e1ade4f44e"
+  },
+  {
+    "path": "Intact/AetherSphere/Albedo/Chunk005.luau",
+    "bytes": 41648,
+    "sha256": "28b9820d510bd5c7ae3542b77b85bd7ca0170510bb6ebaa56bbf98341150a33c"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_01_EnergyCore/Geometry/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "779e44246cf32f3b89bd71384c08b9691d0ffac37d480a18cc05959ad2c7c584"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_01_EnergyCore/Geometry/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "ea1631205cdc6f32abf2d7be12aee47c0b7a107e36ea7cb5372c8f58352d0869"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_01_EnergyCore/Geometry/Chunk003.luau",
+    "bytes": 180080,
+    "sha256": "5b55e4c02d9f0b284a5469e72dbe2a64196eb0931038aced956f7d162a6a7564"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_01_EnergyCore/Geometry/Chunk004.luau",
+    "bytes": 25060,
+    "sha256": "85e55ac66c8db73bbc6f640121217ba174136a47840abe4c94342dfbae701219"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_02_LeftCrystal/Geometry/Chunk001.luau",
+    "bytes": 91384,
+    "sha256": "66cffb98975c30dc06d9aeee6a7a0402fc58b4a45de74b1f75cb2bb7c7632f97"
+  },
+  {
+    "path": "Collision/AetherSphere/Fragment_02_LeftCrystal/Geometry/Chunk001.luau",
+    "bytes": 4416,
+    "sha256": "f998cd4590fdb526e09dc7e1e893e9c7402d30ad989dfcda41153146c9fcfd32"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_03_RightCrystal/Geometry/Chunk001.luau",
+    "bytes": 46436,
+    "sha256": "62e51562cd8613a8d68091675a436c33b47bb06101e7f1672d8530302d7bcb73"
+  },
+  {
+    "path": "Collision/AetherSphere/Fragment_03_RightCrystal/Geometry/Chunk001.luau",
+    "bytes": 4672,
+    "sha256": "bdc8728cb6c7a1c6ad73170efad81d45282db4a7ad700c3ac9bd3e8dc0040bd9"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_04_CrownCrystal/Geometry/Chunk001.luau",
+    "bytes": 13612,
+    "sha256": "8b81b2e895749517edb408f42a519700165ab69598d69157b079df1346959e3a"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_05_LowerCrystal/Geometry/Chunk001.luau",
+    "bytes": 172124,
+    "sha256": "1cfceae365ed1f9339f6f97d1d489d23ba3209ab89874d3bd6ef440117a80a12"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_06_RingUpperLeft/Geometry/Chunk001.luau",
+    "bytes": 40152,
+    "sha256": "95916912e233cd051b6924b17af4065ac7a03acc4c49a7b614f02ea08ab070a3"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_07_RingUpperRight/Geometry/Chunk001.luau",
+    "bytes": 23176,
+    "sha256": "ad3f1f6b70fccc875c3fb005b1383f94b4e199a609eb9ca172a64c02ada53342"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_08_RingLowerLeft/Geometry/Chunk001.luau",
+    "bytes": 72204,
+    "sha256": "7bb7fe639b593989e65c5c7f8a6b26e2d00b1982039713daeedf7e79640a5b5e"
+  },
+  {
+    "path": "Wreckage/AetherSphere/Fragment_09_RingLowerRight/Geometry/Chunk001.luau",
+    "bytes": 62592,
+    "sha256": "cf97c110e5525ef0102e5139ba980c0eebdab9c4208f74f5f5003d6554783e27"
+  },
+  {
+    "path": "VFX/Striker_MechanicalBurst/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "0b6aabcd776f629543be5e0482555b87ecd3a5bfecc3aaa4a16739b2bc9bca90"
+  },
+  {
+    "path": "VFX/Striker_MechanicalBurst/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "b144102d52c2df486175a3ab1111d0035f56cbcd9e83be5c68f643d52cca0457"
+  },
+  {
+    "path": "VFX/Striker_MechanicalBurst/Albedo/Chunk003.luau",
+    "bytes": 81004,
+    "sha256": "9ac9eaf0307d246b99815879137819c69bde59bb6d6a8e4f8e877bdc2b78fca6"
+  },
+  {
+    "path": "VFX/BroodTalon_OrganicBurst/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "2484644863a0914fd48483e56e88c782adb04b98886be3a91647f546d001f891"
+  },
+  {
+    "path": "VFX/BroodTalon_OrganicBurst/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "f512e15f919c2f26a69f4bcc09f412a716443c2431707aa2a1d3a822f735b7ce"
+  },
+  {
+    "path": "VFX/BroodTalon_OrganicBurst/Albedo/Chunk003.luau",
+    "bytes": 66416,
+    "sha256": "fca06262132bf74b7fab62633a655556eae150a652fcd2eebd9327f713704466"
+  },
+  {
+    "path": "VFX/TideborneHunter_IonBurst/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "ac1fa51ecb4f113a6060a6ddb17c4ea5d5b380d5cb12a297f66b3a7e097f11b9"
+  },
+  {
+    "path": "VFX/TideborneHunter_IonBurst/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "73ce9ff8f214cc3dc77cc6866d377605c3d9aed84ffce9b9053612d0b674e6ef"
+  },
+  {
+    "path": "VFX/TideborneHunter_IonBurst/Albedo/Chunk003.luau",
+    "bytes": 65224,
+    "sha256": "f5e1083a24aca80722387463c452665dbc93120c240fb6bf466c6028cbcd8912"
+  },
+  {
+    "path": "VFX/VenomCrest_CorrosiveBurst/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "d89d568ea2893cd8c2b21265899005435e5af92e00edd488b8a9abf120a81a71"
+  },
+  {
+    "path": "VFX/VenomCrest_CorrosiveBurst/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "5cfe6e187f09df81ff9863ddc5aed4028a0c5876f3f889ba01b80e0dd269b0dd"
+  },
+  {
+    "path": "VFX/VenomCrest_CorrosiveBurst/Albedo/Chunk003.luau",
+    "bytes": 80700,
+    "sha256": "840c091195071efca2e0394383df962b50814d7816a879256e2c1677011bc56a"
+  },
+  {
+    "path": "VFX/AetherSphere_CoreCollapse/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "8158f97cb9a9a9b00928711c2ae20f01f2c387e4a273180bf5ef846663bf942d"
+  },
+  {
+    "path": "VFX/AetherSphere_CoreCollapse/Albedo/Chunk002.luau",
+    "bytes": 111052,
+    "sha256": "df687b7d6b5815ba6071ce1e7ec139e80e03b3e0a62e98c259ce3bd283d70f52"
+  },
+  {
+    "path": "VFX/Shared_LaserHit/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "a092843be6890465f1c80c3b257fd6f7c1e8d262ae18ad0b0ae81d990fe8f68f"
+  },
+  {
+    "path": "VFX/Shared_LaserHit/Albedo/Chunk002.luau",
+    "bytes": 97324,
+    "sha256": "d16a941e7e807eba54397d627f7ff62acbc9841d790174804e75e895c26be1f8"
+  },
+  {
+    "path": "VFX/Shared_ShieldHit/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "456094fc59b6e5e07d7fca3a72bf036edba2449e1dd8fa0634fbf51b9ef9237a"
+  },
+  {
+    "path": "VFX/Shared_ShieldHit/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "57c4be80e5514645a3dcb12b12073f463241ca5d489c2a46b815ae75c39677c7"
+  },
+  {
+    "path": "VFX/Shared_ShieldHit/Albedo/Chunk003.luau",
+    "bytes": 28896,
+    "sha256": "5bd9d0eadda165883b4d654e024f6962db055eef4af9358e093cc4d404a11df5"
+  },
+  {
+    "path": "VFX/Shared_MissileHit/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "6c8ad3aaab79cd8b8d53b916451570402a3fc8379801b464af856fd84ee98a8e"
+  },
+  {
+    "path": "VFX/Shared_MissileHit/Albedo/Chunk002.luau",
+    "bytes": 180080,
+    "sha256": "dcc38c0bbafa12c6ced159e7e17820529f36a56f3a97d0ed7dc88d454438e22d"
+  },
+  {
+    "path": "VFX/Shared_MissileHit/Albedo/Chunk003.luau",
+    "bytes": 78640,
+    "sha256": "827a59e0729d6bd2f4825be6b76c0416abe3f2683e497a891dbb20872542b189"
+  },
+  {
+    "path": "VFX/Shared_Smoke/Albedo/Chunk001.luau",
+    "bytes": 180080,
+    "sha256": "c0f033c947ce28cc2c9787ae7cee63b9bb1714740800976abb8bb9ee5ca9754a"
+  },
+  {
+    "path": "VFX/Shared_Smoke/Albedo/Chunk002.luau",
+    "bytes": 137852,
+    "sha256": "6d9544141f97f5553f0ebb75161a418ecd9a1850b1d070f780a8676d94c7eb6f"
+  },
+  {
+    "path": "Manifest.luau",
+    "bytes": 19826,
+    "sha256": "8fc4a8da92ce5b718f0f7100b56453fa4a972d385412710ed17a328203100b7d"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "observations": {
+    "decorCount": 74,
+    "flightDistance": 20.30938720703125,
+    "damage": 35,
+    "maxFrameSeconds": 0.022006800398230553,
+    "respawnVisual": true,
+    "soloFrameRate": 60.22177455594515,
+    "centerClear": true,
+    "shipRadius": 2.8500001430511475
+  }
+}

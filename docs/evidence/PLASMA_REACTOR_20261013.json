@@ -1,0 +1,36 @@
+{
+  "acceptance": {
+    "ok": true,
+    "observations": {
+      "idleGlow": true,
+      "damage": 35,
+      "reactorScale": 26,
+      "reactorBlocked": true,
+      "glowingCore": true,
+      "respawnFX": true,
+      "maxServerX": 510.03125,
+      "settled": true,
+      "maxClientX": 510.1890869140625,
+      "reverseRecovery": true,
+      "exitClear": true,
+      "movingTrails": 3,
+      "soloFrameRate": 46.98657577337681,
+      "movingJets": 3,
+      "maxFrameSeconds": 0.10163339972496033
+    }
+  },
+  "geometry": {
+    "hullCells": 925,
+    "exitPosition": "512, 96, 488",
+    "reactorRayHit": "PressureVessel",
+    "blockedCells": 4,
+    "clearSpawns": 8,
+    "connectedFreeCells": 921
+  },
+  "cleanRenderSample": {
+    "seconds": 3.0137238958850503,
+    "maxFrame": 0.026062900200486183,
+    "frames": 180,
+    "fps": 59.72677199984135
+  }
+}

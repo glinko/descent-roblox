@@ -1,0 +1,168 @@
+{
+  "wallColors": {
+    "0.270588, 0.345098, 0.423529": 681,
+    "0.184314, 0.243137, 0.305882": 164
+  },
+  "wallParts": 845,
+  "date": "2026-10-13",
+  "studio": "ProjectDescent.rbxlx",
+  "wallBounds": {
+    "min": [
+      343,
+      71,
+      343
+    ],
+    "max": [
+      681,
+      249,
+      681
+    ]
+  },
+  "spawns": [
+    {
+      "index": 5,
+      "name": "Spawn_West",
+      "position": [
+        384,
+        160,
+        512
+      ]
+    },
+    {
+      "index": 6,
+      "name": "Spawn_North",
+      "position": [
+        512,
+        160,
+        384
+      ]
+    },
+    {
+      "index": 7,
+      "name": "Spawn_Upper",
+      "position": [
+        512,
+        224,
+        512
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Spawn_Central",
+      "position": [
+        512,
+        160,
+        512
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Spawn_Reactor",
+      "position": [
+        512,
+        96,
+        512
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Spawn_CentralEast",
+      "position": [
+        528,
+        160,
+        512
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Spawn_East",
+      "position": [
+        640,
+        160,
+        512
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Spawn_South",
+      "position": [
+        512,
+        160,
+        640
+      ]
+    }
+  ],
+  "firstSpawnPair": {
+    "wallBlocksSightline": false,
+    "distance": 16
+  },
+  "mode": "Edit",
+  "pickups": [
+    {
+      "outsideWallBounds": false,
+      "name": "PickupSpawn_Shield",
+      "position": [
+        640,
+        160,
+        544
+      ]
+    },
+    {
+      "outsideWallBounds": false,
+      "name": "PickupSpawn_Energy",
+      "position": [
+        512,
+        160,
+        640
+      ]
+    },
+    {
+      "outsideWallBounds": false,
+      "name": "PickupSpawn_LaserUpgrade",
+      "position": [
+        512,
+        224,
+        384
+      ]
+    },
+    {
+      "outsideWallBounds": true,
+      "name": "PickupSpawn_MissilePack",
+      "position": [
+        768,
+        96,
+        528
+      ]
+    },
+    {
+      "outsideWallBounds": true,
+      "name": "PickupSpawn_RapidFire",
+      "position": [
+        256,
+        96,
+        512
+      ]
+    }
+  ],
+  "counts": {
+    "lights": 2,
+    "emitters": 0,
+    "parts": 1224
+  },
+  "sourceComparison": {
+    "exactMatches": 26,
+    "total": 27,
+    "difference": "PickupService: comment, assert wording, trailing blank line; no gameplay difference detected"
+  },
+  "visualSmoke": {
+    "clients": 1,
+    "viewport": [
+      812,
+      613
+    ],
+    "phase": "Waiting",
+    "outputErrors": 0,
+    "outputWarnings": 0,
+    "returnedToEdit": true
+  }
+}

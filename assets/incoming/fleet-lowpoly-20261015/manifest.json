@@ -1,0 +1,68 @@
+{
+  "release": "fleet-lowpoly-20261015",
+  "copiedForTransfer": "2026-10-20",
+  "status": "incoming candidates; not installed in the saved Roblox place",
+  "productionSource": "/home/user/ai/trellis2/exports/Fleet_LowPoly_Review_20261015_BudgetFix/",
+  "ships": [
+    {
+      "id": "Striker",
+      "file": "Striker.glb",
+      "triangles": 17000,
+      "bytes": 17122864,
+      "sha256": "bfe770eb338ed412475d77de7dc8016662eb3e17440a265a22820e3f1bade85d",
+      "meshes": 1,
+      "materials": 1,
+      "embeddedImages": 3,
+      "uvPrimitives": 1,
+      "installedInPlace": false
+    },
+    {
+      "id": "Obsidian_Warden",
+      "file": "Obsidian_Warden.glb",
+      "triangles": 17000,
+      "bytes": 14117900,
+      "sha256": "3aa1f72307dae582a4d6bcddf80d31f4516cf823235e232226af0653b7e79a93",
+      "meshes": 1,
+      "materials": 1,
+      "embeddedImages": 3,
+      "uvPrimitives": 1,
+      "installedInPlace": false
+    },
+    {
+      "id": "Aether_Sphere",
+      "file": "Aether_Sphere.glb",
+      "triangles": 16999,
+      "bytes": 13177156,
+      "sha256": "6d0d0985f5c9abc686afe6cffe2ac22ccfe03f963498c91ae4d1d88b4a2a57f8",
+      "meshes": 1,
+      "materials": 1,
+      "embeddedImages": 3,
+      "uvPrimitives": 1,
+      "installedInPlace": false
+    },
+    {
+      "id": "Tideborne_Hunter",
+      "file": "Tideborne_Hunter.glb",
+      "triangles": 17975,
+      "bytes": 15999456,
+      "sha256": "5b3c4ec49754decef5a9c5f7882b45ea3c5861190af6b3d495a5805c93cbce61",
+      "meshes": 1,
+      "materials": 1,
+      "embeddedImages": 3,
+      "uvPrimitives": 1,
+      "installedInPlace": false
+    },
+    {
+      "id": "Venom_Crest",
+      "file": "Venom_Crest.glb",
+      "triangles": 17889,
+      "bytes": 14437112,
+      "sha256": "f548435ed6efacd6bbd98a565d5341374fb8d94865bf872c914939c554236e4d",
+      "meshes": 1,
+      "materials": 1,
+      "embeddedImages": 3,
+      "uvPrimitives": 1,
+      "installedInPlace": false
+    }
+  ]
+}

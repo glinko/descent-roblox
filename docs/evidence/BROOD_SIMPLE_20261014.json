@@ -1,0 +1,73 @@
+{
+  "date": "2026-10-14",
+  "source": {
+    "id": "BroodTalon",
+    "source": "/home/user/ai/trellis2/exports/Brood_Talon_Simple/Brood_Talon_Simple_TRELLIS2_Roblox.glb",
+    "sourceSha256": "ab8d86b1030fefee0450eb2e9c16bd423c5798482ea50c374f56a837a7c93923",
+    "sourceBytes": 45063496,
+    "vertices": 32006,
+    "triangles": 17923,
+    "templateSize": [
+      4.507568836212158,
+      1.659873604774475,
+      5.5
+    ],
+    "sourceCenter": [
+      0.000721469521522522,
+      0.001864217221736908,
+      -0.00499454140663147
+    ],
+    "sourceScale": 5.574291706085205,
+    "sourceAtlasSize": [
+      4096,
+      4096
+    ],
+    "runtimeAtlasSize": [
+      512,
+      512
+    ],
+    "packedCharacters": {
+      "Geometry": 1486824,
+      "Albedo": 923964
+    },
+    "modifications": "All triangles, UVs and vertex normals retained; centered and uniformly scaled; albedo resized to 512. Normal and ORM maps retained in the original GLB, not applied by this local static-content pipeline."
+  },
+  "savedPlace": {
+    "path": "C:/Users/admin/viruswar/descent-roblox/ProjectDescent.rbxlx",
+    "bytes": 21333034,
+    "sha256": "e5b8cd9391d01d49465073af1506664e70f2ce3da860fe9eec54e9eeb814df18"
+  },
+  "localSavePending": false,
+  "sourcesMatched": 120,
+  "embeddedFleetPayloads": 27,
+  "wallParts": 845,
+  "wallTextures": 845,
+  "reactorCollisionParts": 6,
+  "screenshot": "docs/evidence/brood-simple-hangar-20261014.jpg",
+  "scaleTests": "4/8 deferred by owner",
+  "acceptance": {
+    "vertices": 32006,
+    "broodLaunch": true,
+    "strikerPreserved": true,
+    "damage": 35,
+    "respawn": true,
+    "hullPreserved": true,
+    "passed": true,
+    "triangles": 17923
+  },
+  "clientFX": {
+    "prediction": true,
+    "shipId": "BroodTalon",
+    "nozzles": 2
+  },
+  "diagnosticNote": "Initial temporary probe called the nonexistent RequestReturn alias; corrected to Hangar.Request and repeated successfully. No game API was changed.",
+  "reopened": {
+    "vertices": 32006,
+    "shipId": "BroodTalon",
+    "hull": "6, 6, 6",
+    "reopenedLaunch": true,
+    "health": 100,
+    "triangles": 17923
+  },
+  "freshStartupRuntimeErrors": 0
+}

@@ -1,8 +1,54 @@
+> Transfer checkpoint 2026-10-20: the full saved place, source tree, imported assets and fresh low-poly candidates are included. Large binary files use Git LFS. See [setup on another computer](docs/TRANSFER.md) and [development handoff](docs/IMPLEMENTATION_HANDOFF.md).
+
 # Project Descent
 
-A compact 6DOF arcade PvP arena project for Roblox. The movement is inspired by classic tunnel shooters; the project uses original code, geometry, names, sounds, and visual assets.
+A compact 6DOF arcade PvP arena project for Roblox. The movement is inspired by classic tunnel shooters; original gameplay code, collision geometry, names and sounds are combined with CC0 station art, Darren McNerney's Spaceship and iedalton's SciFi Reactor Core (both CC BY 4.0).
 
 ## Status
+
+The current selectable fleet is Striker (default), Brood Talon, Tideborne Hunter,
+Venom Crest and Aether Sphere. Four intact ships use the Sharp release; Brood
+Talon uses the newer 19,500-triangle low-poly mesh. The 44 Sharp wreckage
+fragments remain installed. Ship selection and mouse rotation work in the
+hangar. See [fleet](docs/FLEET.md) and [Sharp integration](docs/SHARP_ASSETS.md).
+
+Five newer 16–18k candidate GLBs are included in
+`assets/incoming/fleet-lowpoly-20261015`. These candidates have not yet replaced
+the current fleet. Obsidian Warden is a new candidate, not an existing ship slot.
+
+## Clone and open
+
+Install Git, Git LFS and Roblox Studio, then run:
+
+```powershell
+git lfs install
+git clone https://github.com/glinko/descent-roblox.git
+cd descent-roblox
+git lfs pull
+git lfs fsck
+```
+
+Open the **root `ProjectDescent.rbxlx`** in Roblox Studio using the Roblox account
+that owns the imported mesh, PBR and audio assets. Reconnect Script Sync to the
+new checkout paths before editing. Full Windows instructions and validation
+commands: [docs/TRANSFER.md](docs/TRANSFER.md).
+
+## Implemented systems and earlier verification
+
+Ship engines now have three illuminated nozzles, movement-scaled plasma jets
+and short trails. The reactor is doubled, mounted to the east wall, has a glowing
+core and solid vessel/support collision. The exit remains reachable and all eight
+spawns are clear. Homing missile salvos are the [next design slice](docs/HOMING_MISSILES.md).
+
+The earlier **Spaceship by Darren McNerney 3D (CC BY 4.0)** is preserved as historical source; Striker is now the default selectable airframe. The radius-3 collision hull, muzzles and 35 laser damage remain unchanged. C exposes author/license credits. Historical evidence: [default ship integration](docs/evidence/DEFAULT_SHIP_20261013.md).
+
+Generated steel panel textures now tile all 845 interior hull faces, with light and dark variants, a shared 32-stud scale and world-aligned offsets. Two 512×512 images are rebuilt from saved pixel data on Play. Local client rendering/flight passed and the short solo sample was approximately 60 FPS. See [texture evidence](docs/evidence/STATION_TEXTURES_20261013.md) and [assets/prompts](assets/textures/station/PROMPTS.md).
+
+The supplied SciFi Reactor Core replaces the sphere/rail placeholder. Its full 61,296-triangle geometry is split into nine static meshes, regenerated from saved data on Play. C opens the author/license credits. Local flight, client replication, credits and the unchanged Meltdown exit passed; the short final solo sample was approximately 59 FPS. See [reactor integration](docs/REACTOR_REPLACEMENT.md) and [acceptance evidence](docs/evidence/REACTOR_20261013.md).
+
+The earlier licensed art pass added a Kenney player ship and 74 station details from Kenney and Quaternius. Real geometry is baked into six shared session-scoped meshes; saved vertex data regenerates it automatically on Play. For a newly opened Edit preview, run `tools/ApplyLicensedArt.luau` through Studio MCP. Licenses, model selection, render budget and future publishing requirements are in [THIRD_PARTY_ASSETS.md](docs/THIRD_PARTY_ASSETS.md). Local flight, mesh replication, centre visibility and respawn passed; the short solo render sample was approximately 60 FPS, with no multiplayer benchmark claim.
+
+A design improvement pass adds corrected pickup markers and an active three-pickup rotation, distance/visibility-aware respawns, original station accents, a compact combat HUD, Tab scoreboard, H help and P pilot settings. Base laser damage remains 35 and the existing upgrade remains +15. Escape is a checkpoint with combat remaining live; survival requires preserving the same ship life. Current implementation evidence and remaining verification limits are tracked in `docs/DESIGN_IMPLEMENTATION_20261013.md`.
 
 The laser tuning follow-up is included in the saved place and source tree: server-timed 10 shots/s, three seconds to overheat, proportional cooling over up to three seconds, and a six-second full-overheat lock. Rapid Fire doubles the cadence to 20 shots/s. Timing and automatic-resume checks are recorded in [laser heat evidence](docs/evidence/M2_LASER_HEAT_20261012.md); they were run with one Studio player and do not claim multiplayer damage-balance acceptance.
 
@@ -32,6 +78,7 @@ The connected Script Sync roots map as follows:
 
 - ReplicatedStorage/Shared ↔ src/shared
 - ServerScriptService/Services ↔ src/server/Services
+- ServerScriptService/Assets ↔ src/server/Assets (CC0 and separately licensed reactor geometry)
 - ServerScriptService/ServerBootstrap ↔ src/server/ServerBootstrap.server.luau
 - StarterPlayer/StarterPlayerScripts/Controllers ↔ src/client/Controllers
 - StarterPlayer/StarterPlayerScripts/ClientBootstrap ↔ src/client/ClientBootstrap.local.luau
@@ -43,6 +90,14 @@ In Studio's Sync to… folder picker, choose the parent directory: src for Share
 ## Current verification
 
 M0–M8 acceptance results and limitations are recorded in docs/MVP.md and docs/evidence. The M4 overview is [docs/evidence/m4-arena-overview-20261012.jpg](docs/evidence/m4-arena-overview-20261012.jpg). Open `ProjectDescent.rbxlx` in local Studio and start Play to fly. Click the game viewport to activate it; F releases/reacquires the cursor.
+
+## Hangar
+
+Play now opens the local hangar. Inspect the Striker, preview pilot accent colors,
+open LOADOUT / UPGRADES / SETTINGS, then press the green PLAY button to launch.
+The first launch opens the pilot briefing. B returns to the hangar during Waiting
+or Results. Ship parameters and weapon parameters are shown separately. Future
+devices and permanent upgrades are explicitly unavailable. See [docs/HANGAR.md](docs/HANGAR.md).
 
 ## Flight controls
 

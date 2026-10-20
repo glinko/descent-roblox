@@ -1,0 +1,542 @@
+[
+  {
+    "name": "Striker",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://138733812122266",
+          "NormalMap": "rbxassetid://81035773401334",
+          "RoughnessMap": "rbxassetid://71694485762827",
+          "MetalnessMap": "rbxassetid://132813753401345"
+        },
+        "name": "Mesh_0",
+        "mesh": "rbxassetid://139581132938672"
+      }
+    ]
+  },
+  {
+    "name": "VenomCrest",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://93598447575634",
+          "NormalMap": "rbxassetid://126575484694876",
+          "RoughnessMap": "rbxassetid://91890553458946",
+          "MetalnessMap": "rbxassetid://139668141251427"
+        },
+        "name": "Mesh_0",
+        "mesh": "rbxassetid://114421772572295"
+      }
+    ]
+  },
+  {
+    "name": "TideborneHunter",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://119894759419176",
+          "NormalMap": "rbxassetid://128318224800510",
+          "RoughnessMap": "rbxassetid://94710348258467",
+          "MetalnessMap": "rbxassetid://87884230727109"
+        },
+        "name": "Mesh_0",
+        "mesh": "rbxassetid://128260687958545"
+      }
+    ]
+  },
+  {
+    "name": "BroodTalon",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://135532456654049",
+          "NormalMap": "rbxassetid://126371704849500",
+          "RoughnessMap": "rbxassetid://109699738155469",
+          "MetalnessMap": "rbxassetid://134932089861791"
+        },
+        "name": "Mesh_0",
+        "mesh": "rbxassetid://103790161524869"
+      }
+    ]
+  },
+  {
+    "name": "BroodTalon_Wreckage",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_08_PortAftSection",
+        "mesh": "rbxassetid://90109243989425"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_01_NoseAssembly",
+        "mesh": "rbxassetid://89726459980327"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_02_PortForeCarapace",
+        "mesh": "rbxassetid://113450348083057"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_03_PortAftCarapace",
+        "mesh": "rbxassetid://106895357062406"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_04_StarboardForeCarapace",
+        "mesh": "rbxassetid://93039050883476"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_05_StarboardAftCarapace",
+        "mesh": "rbxassetid://116941516366313"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_06_DorsalHull",
+        "mesh": "rbxassetid://74209270105170"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_07_VentralHull",
+        "mesh": "rbxassetid://75645540143545"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_09_AftSpine",
+        "mesh": "rbxassetid://91658307851615"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://107672603604813",
+          "NormalMap": "rbxassetid://99878372384760",
+          "RoughnessMap": "rbxassetid://83071365197163",
+          "MetalnessMap": "rbxassetid://105505292975158"
+        },
+        "name": "Fragment_10_StarboardAftSection",
+        "mesh": "rbxassetid://128144104161717"
+      }
+    ]
+  },
+  {
+    "name": "AetherSphere_Wreckage",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_01_EnergyCore",
+        "mesh": "rbxassetid://113997095969033"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_08_RingLowerLeft",
+        "mesh": "rbxassetid://77283780242299"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_02_LeftCrystal",
+        "mesh": "rbxassetid://92509829813424"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_03_RightCrystal",
+        "mesh": "rbxassetid://95088262577614"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_04_CrownCrystal",
+        "mesh": "rbxassetid://79730192227358"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_05_LowerCrystal",
+        "mesh": "rbxassetid://84203859466369"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_06_RingUpperLeft",
+        "mesh": "rbxassetid://114538001062156"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_07_RingUpperRight",
+        "mesh": "rbxassetid://104765111921863"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://117406419177981",
+          "NormalMap": "rbxassetid://79841288961653",
+          "RoughnessMap": "rbxassetid://134036287910132",
+          "MetalnessMap": "rbxassetid://118341773937056"
+        },
+        "name": "Fragment_09_RingLowerRight",
+        "mesh": "rbxassetid://74193912777945"
+      }
+    ]
+  },
+  {
+    "name": "VenomCrest_Wreckage",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_08_TailRoot",
+        "mesh": "rbxassetid://102168555398999"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_01_LeftMandible",
+        "mesh": "rbxassetid://119008704943239"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_02_Prow",
+        "mesh": "rbxassetid://132130329546623"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_03_RightMandible",
+        "mesh": "rbxassetid://91549374985474"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_04_PortShell",
+        "mesh": "rbxassetid://100932222833370"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_05_StarboardShell",
+        "mesh": "rbxassetid://82141163660377"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_06_DorsalCore",
+        "mesh": "rbxassetid://116725575076305"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_07_VentralCore",
+        "mesh": "rbxassetid://114316083337428"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://133870958544269",
+          "NormalMap": "rbxassetid://136232714700766",
+          "RoughnessMap": "rbxassetid://106573700664627",
+          "MetalnessMap": "rbxassetid://119257190158085"
+        },
+        "name": "Fragment_09_TailTip",
+        "mesh": "rbxassetid://96545954164582"
+      }
+    ]
+  },
+  {
+    "name": "TideborneHunter_Wreckage",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_08_StarboardAftSection",
+        "mesh": "rbxassetid://112221181382700"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_01_NoseAssembly",
+        "mesh": "rbxassetid://126583822641714"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_02_PortWing",
+        "mesh": "rbxassetid://123790855437410"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_03_StarboardWing",
+        "mesh": "rbxassetid://85845217917925"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_04_DorsalHull",
+        "mesh": "rbxassetid://73273811796499"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_05_VentralHull",
+        "mesh": "rbxassetid://87235542514315"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_06_PortAftSection",
+        "mesh": "rbxassetid://97718617073331"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://109746549175443",
+          "NormalMap": "rbxassetid://109660204932578",
+          "RoughnessMap": "rbxassetid://85483444639345",
+          "MetalnessMap": "rbxassetid://87763669831164"
+        },
+        "name": "Fragment_07_AftSpine",
+        "mesh": "rbxassetid://85773635131884"
+      }
+    ]
+  },
+  {
+    "name": "Striker_Wreckage",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_08_StarboardAftSection",
+        "mesh": "rbxassetid://122620836190942"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_01_NoseAssembly",
+        "mesh": "rbxassetid://110546616651462"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_02_PortWing",
+        "mesh": "rbxassetid://99548598425971"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_03_StarboardWing",
+        "mesh": "rbxassetid://133284381929572"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_04_DorsalHull",
+        "mesh": "rbxassetid://79452095462316"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_05_VentralHull",
+        "mesh": "rbxassetid://131109442331919"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_06_PortAftSection",
+        "mesh": "rbxassetid://132813050166070"
+      },
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://92522840220262",
+          "NormalMap": "rbxassetid://72580133833634",
+          "RoughnessMap": "rbxassetid://98852166956398",
+          "MetalnessMap": "rbxassetid://133779421261611"
+        },
+        "name": "Fragment_07_AftSpine",
+        "mesh": "rbxassetid://115350690883938"
+      }
+    ]
+  },
+  {
+    "name": "AetherSphere_Intact",
+    "meshes": [
+      {
+        "maps": {
+          "ColorMap": "rbxassetid://128013806277230",
+          "NormalMap": "rbxassetid://80950932581136",
+          "RoughnessMap": "rbxassetid://131053359671664",
+          "MetalnessMap": "rbxassetid://117414534550434"
+        },
+        "name": "Mesh_0",
+        "mesh": "rbxassetid://128554173639777"
+      }
+    ]
+  }
+]

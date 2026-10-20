@@ -20,6 +20,7 @@ type InputState = {
 	ship: Model?,
 	filteredMouse: Vector3,
 	angular: Vector3,
+	collisionParams: RaycastParams,
 	accepted: number,
 	rejected: number,
 }
@@ -44,6 +45,19 @@ local function getRemote(): UnreliableRemoteEvent
 	return remote
 end
 
+local function getStateRemote(): UnreliableRemoteEvent
+	local remotes = ReplicatedStorage:WaitForChild("Remotes")
+	local existing = remotes:FindFirstChild("ShipState")
+	if existing then
+		assert(existing:IsA("UnreliableRemoteEvent"), "ShipState must be an UnreliableRemoteEvent")
+		return existing
+	end
+	local remote = Instance.new("UnreliableRemoteEvent")
+	remote.Name = "ShipState"
+	remote.Parent = remotes
+	return remote
+end
+
 local function getState(player: Player): InputState
 	local state = inputs[player]
 	if state then return state end
@@ -58,6 +72,7 @@ local function getState(player: Player): InputState
 		ship = nil,
 		filteredMouse = ZERO,
 		angular = ZERO,
+		collisionParams = RaycastParams.new(),
 		accepted = 0,
 		rejected = 0,
 	}
@@ -145,6 +160,9 @@ local function applyFlight(player: Player, ship: Model, state: InputState, dt: n
 	if not root then return end
 	if state.ship ~= ship then
 		state.ship = ship
+		state.collisionParams.FilterType = Enum.RaycastFilterType.Exclude
+		state.collisionParams.FilterDescendantsInstances = {ship}
+		state.collisionParams.RespectCanCollide = true
 		state.translation = ZERO
 		state.rotation = ZERO
 		state.filteredMouse = ZERO
@@ -184,12 +202,8 @@ local function applyFlight(player: Player, ship: Model, state: InputState, dt: n
 
 	local travel = velocity * safeDt
 	if travel.Magnitude > 0.001 then
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = {ship}
-		params.RespectCanCollide = true
 		local hit = Workspace:Spherecast(root.Position,
-			FlightConfig.HullRadius - FlightConfig.CollisionSkin, travel, params)
+			FlightConfig.HullRadius - FlightConfig.CollisionSkin, travel, state.collisionParams)
 		if hit and hit.Distance <= travel.Magnitude then
 			local inward = velocity:Dot(hit.Normal)
 			if inward < 0 then root.AssemblyLinearVelocity = velocity - hit.Normal * inward end
@@ -201,6 +215,7 @@ function FlightService.Start()
 	assert(not started, "FlightService already started")
 	started = true
 	local remote = getRemote()
+	local stateRemote = getStateRemote()
 	remote.OnServerEvent:Connect(onShipInput)
 	Players.PlayerRemoving:Connect(function(player)
 		inputs[player] = nil
@@ -225,7 +240,22 @@ function FlightService.Start()
 		end
 	end)
 
+	local snapshotElapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
+		snapshotElapsed += dt
+		if snapshotElapsed >= 1 / NetworkConfig.StateSendRate then
+			snapshotElapsed %= 1 / NetworkConfig.StateSendRate
+			local serverTime = Workspace:GetServerTimeNow()
+			for player, state in inputs do
+				local ship = ShipService.GetShip(player)
+				local root = if ship then ship.PrimaryPart else nil
+				if player.Parent == Players and player:GetAttribute("Alive") == true and ship and root
+					and state.ship == ship then
+					stateRemote:FireClient(player, state.sequence, serverTime, root.CFrame,
+						root.AssemblyLinearVelocity, state.filteredMouse, state.angular)
+				end
+			end
+		end
 		if not RunService:IsStudio() then return end
 		diagnosticsElapsed += dt
 		if diagnosticsElapsed < 0.5 then return end

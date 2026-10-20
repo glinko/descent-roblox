@@ -17,7 +17,7 @@ Two pilots are required to start. A five-second ready countdown precedes a round
 
 ## Primary laser
 
-Hold left mouse to fire at 10 shots per second. Continuous fire reaches full heat after three seconds; releasing earlier cools in proportion to the heat reached, up to three seconds for a full heat bar. A full overheat locks the laser for six seconds. Keeping the trigger held resumes fire automatically after the lock. Rapid Fire doubles the rate to 20 shots per second. The server schedules every shot and owns heat, recovery, raycasts, and damage; the HUD shows the synchronized heat and cooldown.
+Hold left mouse to fire at 10 shots per second. From cold, continuous fire reaches full heat after three seconds; releasing earlier cools in proportion to the heat reached, up to three seconds for a full heat bar. Ordinary cooling can be interrupted: pressing again immediately resumes fire with the remaining heat, so shorter bursts still accumulate heat. Only a full overheat locks the laser for six seconds. Keeping the trigger held resumes fire automatically after the lock. Releasing and pressing cannot bypass shot cadence or the overheat lock. Rapid Fire doubles the rate to 20 shots per second. The server schedules every shot and owns heat, recovery, raycasts, and damage; the left-side HUD shows synchronized heat and recovery without covering the ship.
 
 ## M8 mode extension: Meltdown
 
@@ -31,6 +31,28 @@ The first PvP arena should be compact enough to learn and should combine large r
 
 The M4 layout keeps the existing M1 flight course and adds a separate compact arena with a central cross, four cardinal hubs, an outer loop, a diagonal shortcut, upper/lower loops, five vertical shafts, eight indexed spawn positions, and a reactor landmark. See [M4_ARENA_LAYOUT.md](M4_ARENA_LAYOUT.md) for the route and DataModel contract.
 
-## Originality
+## Design pass — 2026-10-13
+
+The owner retained base laser damage 35 and upgrade bonus +15. The active pickup rotation contains Shield, Laser Upgrade and Rapid Fire; Energy/Missile Pack definitions and corrected markers are retained for future consumers but do not spawn or occupy the combat HUD.
+
+The 20-kill target applies during Active. Once the reactor reaches Warning, combat remains live and the Warning/Escape finale completes before results. Passing the reactor gate is a one-time checkpoint award, not removal from the arena. The survival bonus requires the same ShipLife to remain alive through the end; dying or respawning after the checkpoint permanently loses that round's survival eligibility.
+
+Spawn selection considers distance, blocked sightlines, recent use, and temporary reservations. The station uses a restrained steel palette, cyan portal/shaft landmarks, amber reactor structures and green only for an open escape objective. Room labels are independent of player spawn indices.
+
+The combat HUD focuses on hull/shield, central heat and phase/time; hold Tab for scores, H for briefing, P for settings. Sensitivity, FOV, HUD scale and reduced flashes are local session settings. Shots use immediate local audio/visual prediction, while damage/hit/kill confirmation remains server-authoritative.
+
+## Hangar preparation — 2026-10-14
+
+One shared Place, with a menu before flight. The ship card shows speed,
+acceleration, maneuverability and hull. Shield is a temporary pickup resource,
+not another name for hull. Weapons own their damage/rate/heat parameters. Four
+equipment slots reserve primary, secondary, tactical and support roles.
+Homing missiles, teleport and traps remain planned. The upgrade workshop
+distinguishes working match pickups from future permanent progression.
+Pilot accent colors are a session-only visual preview with no combat effect.
+Only launched pilots count toward the match. Return is available before a round
+or during results. See [HANGAR.md](HANGAR.md).
+
+## Original content
 
 Use original naming, geometry, code, music, sound, and UI. Do not import a classic game's map, models, textures, audio, or branding.

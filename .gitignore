@@ -2,3 +2,17 @@ Thumbs.db
 .DS_Store
 *.rbxl.lock
 *.rbxlx.lock
+
+# Local checkpoints and machine-specific state (historical tracked checkpoints remain).
+/snapshots/
+/.transfer-check/
+/.codex/
+/.idea/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log

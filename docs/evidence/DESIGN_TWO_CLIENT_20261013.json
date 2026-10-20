@@ -1,0 +1,43 @@
+{
+  "result": {
+    "ok": true,
+    "observations": {
+      "pickupIntentsAccepted": true,
+      "clients": {
+        "-1": {
+          "uiScale": 1.05,
+          "sensitivity": 1.2,
+          "reducedFlashes": 1,
+          "clipped": [],
+          "averageHeartbeatRate": 36.95816549674122,
+          "fov": 90
+        },
+        "-2": {
+          "uiScale": 1.05,
+          "sensitivity": 1.2,
+          "reducedFlashes": 1,
+          "clipped": [],
+          "averageHeartbeatRate": 29.79312983118894,
+          "fov": 90
+        }
+      },
+      "activePickups": 3,
+      "laserDamage": 35,
+      "escapeScores": {
+        "a": 500,
+        "b": 400
+      },
+      "connectedCells": 925,
+      "meltdownSurvival": true,
+      "spawn": {
+        "distance": 181.0193328857422,
+        "indices": [
+          3,
+          4
+        ],
+        "occluded": true
+      }
+    }
+  },
+  "transportOk": true
+}

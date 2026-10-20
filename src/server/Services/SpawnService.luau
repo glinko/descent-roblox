@@ -1,76 +1,104 @@
 --!strict
-
 local CollectionService = game:GetService("CollectionService")
-local CombatConfig = require(game:GetService("ReplicatedStorage").Shared.Config.CombatConfig)
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config.SpawnConfig)
+local Geometry = require(ReplicatedStorage.Shared.Math.ArenaGeometry)
 
 local SpawnService = {}
-local slots: {[Player]: number} = {}
-local slotOwners: {[number]: Player} = {}
+local interior: Geometry.Interior? = nil
+local indexedArena: Model? = nil
+local previousMarkers: {[Player]: BasePart} = {}
+local reservations: {[Player]: {position: Vector3, expires: number}} = {}
 
 local function getSpawnMarkers(): {BasePart}
 	local arena = workspace:FindFirstChild("Arena")
-	if not arena then return {} end
-
+	assert(arena, "Arena is missing")
 	local markers: {BasePart} = {}
-	local bestPriority = -math.huge
+	local priority = -math.huge
 	for _, marker in CollectionService:GetTagged("FlightSpawn") do
 		if not marker:IsA("BasePart") or not marker:IsDescendantOf(arena) then continue end
-		local rawPriority = marker:GetAttribute("SpawnPriority")
-		local priority = if typeof(rawPriority) == "number" then rawPriority else 0
-		if priority > bestPriority then
-			table.clear(markers)
-			bestPriority = priority
-		end
-		if priority == bestPriority then table.insert(markers, marker) end
+		local value = marker:GetAttribute("SpawnPriority")
+		local candidate = if typeof(value) == "number" then value else 0
+		if candidate > priority then table.clear(markers); priority = candidate end
+		if candidate == priority then table.insert(markers, marker) end
 	end
-
 	table.sort(markers, function(a: BasePart, b: BasePart): boolean
-		local aIndex = a:GetAttribute("SpawnIndex")
-		local bIndex = b:GetAttribute("SpawnIndex")
-		local aOrder = if typeof(aIndex) == "number" then aIndex else math.huge
-		local bOrder = if typeof(bIndex) == "number" then bIndex else math.huge
-		if aOrder ~= bOrder then return aOrder < bOrder end
-		return a:GetFullName() < b:GetFullName()
+		local ai = a:GetAttribute("SpawnIndex")
+		local bi = b:GetAttribute("SpawnIndex")
+		return (if typeof(ai) == "number" then ai else 999) < (if typeof(bi) == "number" then bi else 999)
 	end)
+	assert(markers[1], "Arena has no tagged FlightSpawn marker")
+	local pvp = arena:FindFirstChild("PvPArena")
+	if pvp and pvp:IsA("Model") then
+		if indexedArena ~= pvp then interior = Geometry.BuildInterior(pvp); indexedArena = pvp end
+		local volume = interior :: Geometry.Interior
+		for _, marker in markers do
+			if marker:IsDescendantOf(pvp) then
+				assert(Geometry.Contains(volume, marker.Position, 3), "Blocked/outside spawn: " .. marker.Name)
+			end
+		end
+	end
 	return markers
 end
 
 function SpawnService.GetSpawn(): CFrame
-	local markers = getSpawnMarkers()
-	if markers[1] then return markers[1].CFrame end
-	error("Arena has no tagged FlightSpawn marker")
+	return getSpawnMarkers()[1].CFrame
 end
 
 function SpawnService.GetSpawnForPlayer(player: Player): CFrame
-	local marker = SpawnService.GetSpawn()
-	local index = slots[player]
-	if not index then
-		for candidate = 1, 8 do
-			if not slotOwners[candidate] then
-				index = candidate
-				slots[player] = candidate
-				slotOwners[candidate] = player
-				break
-			end
+	local markers = getSpawnMarkers()
+	local positions: {Vector3} = {}
+	local present: {[Player]: boolean} = {}
+	local ships = workspace:FindFirstChild("Ships")
+	if ships then
+		for _, ship in ships:GetChildren() do
+			if not ship:IsA("Model") or not ship.PrimaryPart then continue end
+			local userId = ship:GetAttribute("OwnerUserId")
+			if userId == player.UserId then continue end
+			local owner = if typeof(userId) == "number" then Players:GetPlayerByUserId(userId) else nil
+			if owner and owner:GetAttribute("Alive") == true then table.insert(positions, ship.PrimaryPart.Position); present[owner] = true end
 		end
 	end
-
-	local markers = getSpawnMarkers()
-	if #markers > 1 and index then
-		return markers[((index - 1) % #markers) + 1].CFrame
+	local now = os.clock()
+	for owner, reservation in reservations do
+		if reservation.expires < now or owner.Parent ~= Players then
+			reservations[owner] = nil
+		elseif owner ~= player and not present[owner] then table.insert(positions, reservation.position) end
 	end
-	if not index or index == 1 then return marker end
-
-	local angle = ((index - 2) / 7) * math.pi * 2
-	local direction = marker.LookVector * math.cos(angle) + marker.RightVector * math.sin(angle)
-	local position = marker.Position + direction * CombatConfig.SpawnSpacing
-	return CFrame.lookAt(position, marker.Position, marker.UpVector)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	local arena = workspace:FindFirstChild("Arena")
+	params.FilterDescendantsInstances = if arena then {arena} else {}
+	params.RespectCanCollide = true
+	local best = markers[1]
+	local bestScore = -math.huge
+	local bestDistance = 0
+	local bestVisible = 0
+	for _, marker in markers do
+		local closest = 400
+		local visible = 0
+		for _, position in positions do
+			local delta = position - marker.Position
+			closest = math.min(closest, delta.Magnitude)
+			if delta.Magnitude > 0.01 and not workspace:Raycast(marker.Position, delta, params) then visible += 1 end
+		end
+		local score = closest - visible * Config.VisibleEnemyPenalty
+		if closest < Config.MinimumSpacing then score -= 10000 end
+		if previousMarkers[player] == marker then score -= Config.RecentSpawnPenalty end
+		if score > bestScore then best = marker; bestScore = score; bestDistance = closest; bestVisible = visible end
+	end
+	previousMarkers[player] = best
+	reservations[player] = {position = best.Position, expires = now + Config.ReservationSeconds}
+	player:SetAttribute("SelectedSpawnIndex", best:GetAttribute("SpawnIndex"))
+	player:SetAttribute("SpawnNearestPilotDistance", bestDistance)
+	player:SetAttribute("SpawnVisiblePilots", bestVisible)
+	return best.CFrame
 end
 
 function SpawnService.ReleasePlayer(player: Player)
-	local slot = slots[player]
-	if slot then slotOwners[slot] = nil end
-	slots[player] = nil
+	previousMarkers[player] = nil
+	reservations[player] = nil
 end
 
 return SpawnService

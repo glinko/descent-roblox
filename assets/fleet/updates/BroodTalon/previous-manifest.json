@@ -1,0 +1,32 @@
+{
+  "id": "BroodTalon",
+  "source": "/home/user/ai/trellis2/exports/Brood_Talon/Brood_Talon_TRELLIS2_Roblox.glb",
+  "sourceSha256": "a458bbadafb2242aed1829b52ac0880b51de88fcb11472532226c77ed916600e",
+  "sourceBytes": 49367696,
+  "vertices": 33844,
+  "triangles": 17956,
+  "templateSize": [
+    5.010913372039795,
+    2.007972478866577,
+    5.5
+  ],
+  "sourceCenter": [
+    0.00025528669357299805,
+    -0.0025449469685554504,
+    0.00013175606727600098
+  ],
+  "sourceScale": 5.523169040679932,
+  "sourceAtlasSize": [
+    4096,
+    4096
+  ],
+  "runtimeAtlasSize": [
+    512,
+    512
+  ],
+  "packedCharacters": {
+    "Geometry": 1563424,
+    "Albedo": 922096
+  },
+  "modifications": "All triangles, UVs and vertex normals retained; centered and uniformly scaled; albedo resized to 512. Normal and ORM maps retained in the original GLB, not applied by this local static-content pipeline."
+}

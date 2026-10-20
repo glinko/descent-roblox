@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "observations": {
+    "meshes": 9,
+    "damage": 35,
+    "maxFrameSeconds": 0.03787979856133461,
+    "maxBatch": 12000,
+    "credits": true,
+    "flightDistance": 11.796234130859375,
+    "soloFrameRate": 58.79799943841336,
+    "exitPreserved": true,
+    "triangles": 61296
+  }
+}

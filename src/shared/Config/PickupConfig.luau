@@ -45,11 +45,12 @@ local spawnPoints: {SpawnPointDefinition} = table.freeze({
 	table.freeze({Name = "PickupSpawn_Shield", PickupType = "Shield", PickupIndex = 1, CellOffset = Vector3.new(8, 0, 2)}),
 	table.freeze({Name = "PickupSpawn_Energy", PickupType = "Energy", PickupIndex = 2, CellOffset = Vector3.new(0, 0, 8)}),
 	table.freeze({Name = "PickupSpawn_LaserUpgrade", PickupType = "LaserUpgrade", PickupIndex = 3, CellOffset = Vector3.new(0, 4, -8)}),
-	table.freeze({Name = "PickupSpawn_MissilePack", PickupType = "MissilePack", PickupIndex = 4, CellOffset = Vector3.new(16, -4, 1)}),
-	table.freeze({Name = "PickupSpawn_RapidFire", PickupType = "RapidFire", PickupIndex = 5, CellOffset = Vector3.new(-16, -4, 0)}),
+	table.freeze({Name = "PickupSpawn_MissilePack", PickupType = "MissilePack", PickupIndex = 4, CellOffset = Vector3.new(8, -4, 1)}),
+	table.freeze({Name = "PickupSpawn_RapidFire", PickupType = "RapidFire", PickupIndex = 5, CellOffset = Vector3.new(-8, -4, 0)}),
 })
 
 return table.freeze({
+	EnabledTypes = table.freeze({Shield = true, Energy = false, LaserUpgrade = true, MissilePack = false, RapidFire = true}),
 	SpawnTag = "PickupSpawn",
 	ActiveTag = "ActivePickup",
 	MaxShield = 100,

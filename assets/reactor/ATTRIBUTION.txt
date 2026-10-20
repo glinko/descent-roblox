@@ -1,0 +1,4 @@
+SciFi Reactor Core by iedalton
+https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Node transforms applied; recentered/scaled/rotated for Roblox; embedded textures sampled into vertex colours; material groups split into bounded mesh batches. No geometry simplification.

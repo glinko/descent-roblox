@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-15",
+  "project": "C:/Users/admin/viruswar/descent-roblox",
+  "savedPlace": "ProjectDescent.rbxlx",
+  "snapshotBeforeChange": "snapshots/ProjectDescent-before-lowpoly-brood-20261015.rbxlx",
+  "source": {
+    "remoteHost": "192.168.88.122",
+    "remoteGlb": "/home/user/ai/trellis2/exports/Brood_Talon_LowPoly_AI/roblox_import/BroodTalon_Roblox.glb",
+    "localGlb": "assets/fleet/BroodTalon_LowPoly_Roblox.glb",
+    "sha256": "ba37e54833501434f69f43a23266b43800adac219dea307a5fd37b0bfb834cfe",
+    "webPreviewTriangles": 166619,
+    "gameReadyTriangles": 19500
+  },
+  "robloxImport": {
+    "method": "Roblox Studio native GLB importer",
+    "meshId": "rbxassetid://96869304530067",
+    "triangles": 19500,
+    "vertices": 29104,
+    "sizeStuds": [4.4777908, 1.9165702, 5.5175543],
+    "surfaceAppearance": {
+      "colorMap": "rbxassetid://135629776815222",
+      "normalMap": "rbxassetid://130758226843482",
+      "roughnessMap": "rbxassetid://121010499823299",
+      "metalnessMap": "rbxassetid://113873472603940"
+    }
+  },
+  "replacedPaths": [
+    "ServerStorage.SharpPrefabs.Intact.BroodTalon",
+    "ServerStorage.FleetTemplates.BroodTalon"
+  ],
+  "unchanged": {
+    "defaultShip": "Striker",
+    "gameplayHull": "Existing 6-stud hull and flight collision remain unchanged",
+    "gameplayStats": "Health, flight, and weapon stats remain unchanged",
+    "wreckage": "Existing Sharp Brood Talon wreckage retained (10 fragments); new release supplied no fracture package"
+  },
+  "playtest": {
+    "mode": "Roblox Studio local Play, one client",
+    "fleetTemplateBuiltAtRuntime": true,
+    "hangarSelection": "BroodTalon selected via the ship carousel",
+    "hangarPreviewMeshId": "rbxassetid://96869304530067",
+    "hangarPbrVisible": true,
+    "startupServices": [
+      "FleetVisualService loaded BroodTalon with 19,500 triangles and PBR",
+      "DestructionAssetService loaded 10 Brood Talon wreckage fragments",
+      "Hangar UI initialized"
+    ],
+    "knownDiagnosticOutput": "A read-only AssistantCommand inspection initially accessed Definitions on the ModuleScript without require; the corrected require-based inspection passed. This was an agent diagnostic command error, not a game script failure."
+  },
+  "temporaryWorkspaceImportRemoved": true,
+  "experiencePublished": false
+}

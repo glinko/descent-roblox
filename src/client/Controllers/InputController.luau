@@ -7,6 +7,7 @@ local Config = require(game.ReplicatedStorage.Shared.Config.FlightConfig)
 export type Frame = {translation: Vector3, rotation: Vector3}
 local InputController = {}
 local keys: {[Enum.KeyCode]: boolean} = {}
+local PilotSettings = require(script.Parent.PilotSettings)
 local mouse = Vector2.zero
 local override: Frame? = nil
 local captured = true
@@ -55,8 +56,8 @@ function InputController.Read(dt: number): Frame
 		held(Enum.KeyCode.S) - held(Enum.KeyCode.W))
 	local delta = mouse
 	mouse = Vector2.zero
-	local rotation = Vector3.new(-delta.Y * Config.MouseSensitivity / math.max(dt, 1/240),
-		-delta.X * Config.MouseSensitivity / math.max(dt, 1/240),
+	local rotation = Vector3.new(-delta.Y * Config.MouseSensitivity * PilotSettings.Get("Sensitivity") / math.max(dt, 1/240),
+		-delta.X * Config.MouseSensitivity * PilotSettings.Get("Sensitivity") / math.max(dt, 1/240),
 		(held(Enum.KeyCode.Q) - held(Enum.KeyCode.E)) * Config.RollSpeed)
 	return {translation = translation, rotation = rotation}
 end

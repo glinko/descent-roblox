@@ -1,0 +1,137 @@
+[
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk001.luau",
+    "bytes": 180081,
+    "sha256": "c7b011b94a99af978e3c8c44258b041ed7c91b50ebd1817ff06fbb67b71e6028"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk002.luau",
+    "bytes": 180081,
+    "sha256": "4ca06014e0b7cbfefa827399281ac0aafd233399e3b3933ee7c57d952ec53fca"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk003.luau",
+    "bytes": 180081,
+    "sha256": "6c3d8ab3f6e0cb88196fe490343b4d9486170f593601a3d11c6decaa26203170"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk004.luau",
+    "bytes": 180081,
+    "sha256": "5fdc87d0ad379af6e778c38adf160386ce59cbb3aa70692d970ece664c560b58"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk005.luau",
+    "bytes": 180081,
+    "sha256": "12010192fcf36cb4f455fee9b6240756487737e8d97a6b75f387f314af044a71"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk006.luau",
+    "bytes": 180081,
+    "sha256": "b5d9fdb1aaaf2c93c96a2feb899ade06740eeecf3646740fa09827866160e8a3"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk007.luau",
+    "bytes": 180081,
+    "sha256": "24c9b7301d0698994d8c885b2bc676402988ad94cd47d72cbbee485589ef0ce0"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Geometry/Chunk008.luau",
+    "bytes": 176173,
+    "sha256": "55971a5f37515e9bac5639a49ed9999e67d75b58f8108ab0fdc7070ac40366bb"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Albedo/Chunk001.luau",
+    "bytes": 180081,
+    "sha256": "9f17b11fc966fb30a3122a1468578bc30574cd2958f21d116416d43bdb5f4ba1"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Albedo/Chunk002.luau",
+    "bytes": 180081,
+    "sha256": "3bd3bcf244997cac26c24ca10af7381f346903c30c3480ba054ec677bcca42eb"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Albedo/Chunk003.luau",
+    "bytes": 180081,
+    "sha256": "59f14c3852ec3f88a22d8b135b583490fe453ac54a1a2c5323066de743054036"
+  },
+  {
+    "path": "src/server/Assets/FleetData/Striker/Albedo/Chunk004.luau",
+    "bytes": 163573,
+    "sha256": "641cad118218b2e6e04f5fe1b96263d91c5ddcd9322de305e6466756d66c184e"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk001.luau",
+    "bytes": 180081,
+    "sha256": "7f9fe26644a99b3d76e2f50b8afb94d7b17c0d6c2f410935dc479f64cee8aaf0"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk002.luau",
+    "bytes": 180081,
+    "sha256": "b60b69332f13eb9b5be62aff0a3e51125ba945252f2b9ad6c95fc38026cfb8de"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk003.luau",
+    "bytes": 180081,
+    "sha256": "b2cd54f8341620e23b9796e7d9648c676e16ffcb7b413b09537ba5b764f4a45a"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk004.luau",
+    "bytes": 180081,
+    "sha256": "341607b6524c88458012d01cbf6e4fadeff1e308592d66fd460839d1e79e0184"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk005.luau",
+    "bytes": 180081,
+    "sha256": "7fb2d459e21aa354df351d127ae4bdb42c924fff8118373eb10a7a7251ec0581"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk006.luau",
+    "bytes": 180081,
+    "sha256": "467387bc2b34072d2b5cb9074189fba48ee18dea6c9156e74b524255f838de02"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk007.luau",
+    "bytes": 180081,
+    "sha256": "caf02513d041a6b2c43e8a9421644fe470f9eda1666747fc35fd6d73dc8eaa86"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk008.luau",
+    "bytes": 180081,
+    "sha256": "8c2ae4bc63689808d693b590d529e0a8f78bb0ae0b77e5ad2c830f65e0bf2aae"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Geometry/Chunk009.luau",
+    "bytes": 46905,
+    "sha256": "2f4cb0d88b23770ef623fae1b93555b7c5923417096de942b783817b100ceb94"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Albedo/Chunk001.luau",
+    "bytes": 180081,
+    "sha256": "73f33f8c3a0f15e27f592cdfa8bfde6b17489b1d32634fc467f8326b19a71545"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Albedo/Chunk002.luau",
+    "bytes": 180081,
+    "sha256": "793950c3f2974e88dd6ed7ad933a30b80d2fef8e6b6aa20c7cb65393498ca0bd"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Albedo/Chunk003.luau",
+    "bytes": 180081,
+    "sha256": "e5e511f20e7d56da8d59410d932e46b83662282c4c3e72b4c45b0cccf2e0bacf"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Albedo/Chunk004.luau",
+    "bytes": 180081,
+    "sha256": "62a8e8a10f2fe7da4c98c055f7a49389103c1ffd352f25692de7d913ec46f1c4"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Albedo/Chunk005.luau",
+    "bytes": 180081,
+    "sha256": "c589988db690db20d1a76ee6b15bdebac021bdf91d698efeb33ff486cb077030"
+  },
+  {
+    "path": "src/server/Assets/FleetData/BroodTalon/Albedo/Chunk006.luau",
+    "bytes": 24045,
+    "sha256": "264f3fcca55e7104faf5ecefc655768654f128285c7635b22b68ec408bc81359"
+  }
+]

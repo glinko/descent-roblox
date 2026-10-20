@@ -1,0 +1,73 @@
+{
+  "model": {
+    "author": "iedalton (https://sketchfab.com/iedalton)",
+    "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+    "source": "https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668",
+    "title": "SciFi Reactor Core"
+  },
+  "license": "CC-BY-4.0",
+  "sourceSha256": "1ac5497df9ee14d5f5060979b07b1ea20a9cfdaa65698517ac1ed3748aa81348",
+  "sourceTriangles": 61296,
+  "sourceBounds": [
+    1.7321799993515015,
+    0.952482024989033,
+    2.00000004041896
+  ],
+  "batches": [
+    {
+      "name": "Reactor_Plastic_1",
+      "material": "Plastic",
+      "vertices": 1080,
+      "triangles": 600
+    },
+    {
+      "name": "Reactor_Rubber_1",
+      "material": "Rubber",
+      "vertices": 3572,
+      "triangles": 4800
+    },
+    {
+      "name": "Reactor_aintedMetal_1",
+      "material": "aintedMetal",
+      "vertices": 6368,
+      "triangles": 4088
+    },
+    {
+      "name": "Reactor_RoghMetal_1",
+      "material": "RoghMetal",
+      "vertices": 13989,
+      "triangles": 12000
+    },
+    {
+      "name": "Reactor_RoghMetal_2",
+      "material": "RoghMetal",
+      "vertices": 10447,
+      "triangles": 6688
+    },
+    {
+      "name": "Reactor_ShinyMetal_1",
+      "material": "ShinyMetal",
+      "vertices": 9905,
+      "triangles": 12000
+    },
+    {
+      "name": "Reactor_ShinyMetal_2",
+      "material": "ShinyMetal",
+      "vertices": 11856,
+      "triangles": 12000
+    },
+    {
+      "name": "Reactor_ShinyMetal_3",
+      "material": "ShinyMetal",
+      "vertices": 7350,
+      "triangles": 9040
+    },
+    {
+      "name": "Reactor_Bulb_1",
+      "material": "Bulb",
+      "vertices": 240,
+      "triangles": 80
+    }
+  ],
+  "modifications": "Node transforms applied; recentered/scaled/rotated for Roblox; embedded textures sampled into vertex colours; material groups split into bounded mesh batches. No geometry simplification."
+}

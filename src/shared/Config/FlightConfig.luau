@@ -10,10 +10,11 @@ return table.freeze({
 	AngularAcceleration = math.rad(700),
 	MouseSensitivity = 0.0038, -- radians per physical mouse pixel
 	MouseResponse = 18,
+	PredictionCorrectionResponse = 22,
 	HullRadius = 3,
 	CollisionSkin = 0.12,
 	CameraDistance = 11,
-	CameraHeight = 2.2,
+	CameraHeight = 5.3,
 	CameraResponse = 20,
 	CameraFOV = 85,
 	RespawnCooldown = 1.5,

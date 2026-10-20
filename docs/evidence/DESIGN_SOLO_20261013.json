@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "observations": {
+    "flightPickups": true,
+    "checkpointDeathRespawn": true,
+    "score": 500,
+    "life": 3
+  },
+  "client": {
+    "goal": "640, 165, 544",
+    "position": "384, 160, 512",
+    "id": 11791775554,
+    "owner": 11791775554,
+    "stage": "Idle",
+    "ready": true
+  }
+}

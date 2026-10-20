@@ -1,0 +1,203 @@
+[
+  {
+    "id": "Striker",
+    "meshes": [
+      {
+        "name": "Fragment_08_StarboardAftSection",
+        "mesh": "rbxassetid://128428470194818"
+      },
+      {
+        "name": "Fragment_01_NoseAssembly",
+        "mesh": "rbxassetid://83031032163839"
+      },
+      {
+        "name": "Fragment_02_PortWing",
+        "mesh": "rbxassetid://128470643916777"
+      },
+      {
+        "name": "Fragment_03_StarboardWing",
+        "mesh": "rbxassetid://102940607513675"
+      },
+      {
+        "name": "Fragment_04_DorsalHull",
+        "mesh": "rbxassetid://87685712819629"
+      },
+      {
+        "name": "Fragment_05_VentralHull",
+        "mesh": "rbxassetid://116758516757541"
+      },
+      {
+        "name": "Fragment_06_PortAftSection",
+        "mesh": "rbxassetid://109813474859451"
+      },
+      {
+        "name": "Fragment_07_AftSpine",
+        "mesh": "rbxassetid://83857120772315"
+      }
+    ]
+  },
+  {
+    "id": "BroodTalon",
+    "meshes": [
+      {
+        "name": "Fragment_01_NoseAssembly",
+        "mesh": "rbxassetid://115062996924886"
+      },
+      {
+        "name": "Fragment_08_PortAftSection",
+        "mesh": "rbxassetid://81622065438195"
+      },
+      {
+        "name": "Fragment_02_PortForeCarapace",
+        "mesh": "rbxassetid://102559983788709"
+      },
+      {
+        "name": "Fragment_03_PortAftCarapace",
+        "mesh": "rbxassetid://133870592634837"
+      },
+      {
+        "name": "Fragment_04_StarboardForeCarapace",
+        "mesh": "rbxassetid://95719656040604"
+      },
+      {
+        "name": "Fragment_05_StarboardAftCarapace",
+        "mesh": "rbxassetid://79278250954954"
+      },
+      {
+        "name": "Fragment_06_DorsalHull",
+        "mesh": "rbxassetid://79626701862830"
+      },
+      {
+        "name": "Fragment_07_VentralHull",
+        "mesh": "rbxassetid://106861012395735"
+      },
+      {
+        "name": "Fragment_09_AftSpine",
+        "mesh": "rbxassetid://107646506757136"
+      },
+      {
+        "name": "Fragment_10_StarboardAftSection",
+        "mesh": "rbxassetid://82689771821765"
+      }
+    ]
+  },
+  {
+    "id": "TideborneHunter",
+    "meshes": [
+      {
+        "name": "Fragment_08_StarboardAftSection",
+        "mesh": "rbxassetid://106077924130481"
+      },
+      {
+        "name": "Fragment_01_NoseAssembly",
+        "mesh": "rbxassetid://93105489620910"
+      },
+      {
+        "name": "Fragment_02_PortWing",
+        "mesh": "rbxassetid://130662290888882"
+      },
+      {
+        "name": "Fragment_03_StarboardWing",
+        "mesh": "rbxassetid://95131877364013"
+      },
+      {
+        "name": "Fragment_04_DorsalHull",
+        "mesh": "rbxassetid://96258174161537"
+      },
+      {
+        "name": "Fragment_05_VentralHull",
+        "mesh": "rbxassetid://77189436770904"
+      },
+      {
+        "name": "Fragment_06_PortAftSection",
+        "mesh": "rbxassetid://123567298165398"
+      },
+      {
+        "name": "Fragment_07_AftSpine",
+        "mesh": "rbxassetid://104151387761143"
+      }
+    ]
+  },
+  {
+    "id": "VenomCrest",
+    "meshes": [
+      {
+        "name": "Fragment_01_LeftMandible",
+        "mesh": "rbxassetid://134139651246334"
+      },
+      {
+        "name": "Fragment_08_TailRoot",
+        "mesh": "rbxassetid://76699482879585"
+      },
+      {
+        "name": "Fragment_02_Prow",
+        "mesh": "rbxassetid://73120428144339"
+      },
+      {
+        "name": "Fragment_03_RightMandible",
+        "mesh": "rbxassetid://70792096965011"
+      },
+      {
+        "name": "Fragment_04_PortShell",
+        "mesh": "rbxassetid://127317491741616"
+      },
+      {
+        "name": "Fragment_05_StarboardShell",
+        "mesh": "rbxassetid://125241352015157"
+      },
+      {
+        "name": "Fragment_06_DorsalCore",
+        "mesh": "rbxassetid://112778855887722"
+      },
+      {
+        "name": "Fragment_07_VentralCore",
+        "mesh": "rbxassetid://88596146196563"
+      },
+      {
+        "name": "Fragment_09_TailTip",
+        "mesh": "rbxassetid://129515737806389"
+      }
+    ]
+  },
+  {
+    "id": "AetherSphere",
+    "meshes": [
+      {
+        "name": "Fragment_08_RingLowerLeft",
+        "mesh": "rbxassetid://131744054929187"
+      },
+      {
+        "name": "Fragment_01_EnergyCore",
+        "mesh": "rbxassetid://125615663709576"
+      },
+      {
+        "name": "Fragment_02_LeftCrystal",
+        "mesh": "rbxassetid://79529774182157"
+      },
+      {
+        "name": "Fragment_03_RightCrystal",
+        "mesh": "rbxassetid://112797162126035"
+      },
+      {
+        "name": "Fragment_04_CrownCrystal",
+        "mesh": "rbxassetid://88865650134162"
+      },
+      {
+        "name": "Fragment_05_LowerCrystal",
+        "mesh": "rbxassetid://95256841326978"
+      },
+      {
+        "name": "Fragment_06_RingUpperLeft",
+        "mesh": "rbxassetid://138151854849257"
+      },
+      {
+        "name": "Fragment_07_RingUpperRight",
+        "mesh": "rbxassetid://131934205805065"
+      },
+      {
+        "name": "Fragment_09_RingLowerRight",
+        "mesh": "rbxassetid://96631267963203"
+      }
+    ]
+  }
+]

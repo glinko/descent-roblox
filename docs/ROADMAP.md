@@ -150,7 +150,23 @@ No weapons, damage, pickups, matchmaking, or progression are part of M1.
 
 **Implementation status:** the M8 phase-flow gate passed in local Studio using an accelerated one-client server harness. It exercised Active → Warning → Escape → Results, the server's actual exit `Touched` path, escape/first-escape/survival awards, missed-escape elimination, Results-phase respawn blocking, and round restart/reset. Warning and Escape HUD states, exit colors, and expected Output messages were checked. A production-config single-client smoke stayed in Waiting at 1/2 pilots and displayed the current briefing. Temporary test settings were restored; `ProjectDescent.rbxlx` was saved and its XML/source contents checked. M8 did not receive a two-client end-to-end run; M3 four/eight-client scale checks remain deferred by owner direction. See [M8 evidence](evidence/M8_MELTDOWN_20261012.md).
 
-## Later — Cosmetics and monetization
+## Design improvement pass — 2026-10-13
+
+Implemented and saved: corrected pickup coordinates, three active pickups, safer spawn/respawn selection, original station readability accents, a more visible ship, compact HUD and Tab scoreboard, H briefing/P local settings, immediate shot audio, bounded cosmetic pools, escape navigation and continuous same-life survival eligibility. Base damage 35 and +15 upgrade were explicitly retained by the owner.
+
+Technical checks passed in local Studio: a complete two-client intent/damage/escape scenario, a separate one-client physical pickup route, three desktop viewport inspections, and all 34 saved-source comparisons. The saved place has no test fixtures or temporary timer values. See [DESIGN_IMPLEMENTATION_20261013.md](DESIGN_IMPLEMENTATION_20261013.md). Four/eight-client scale runs remain deferred; uncoached feedback on the new landmarks and a matched render-performance comparison remain follow-ups.
+
+## Future cosmetics and monetization
+
+The owner requested a local hangar on 2026-10-14. It includes the supplied
+backgrounds, a real ship preview, cosmetic pilot palette, equipment and future
+upgrade views, existing settings/help/credits, and server-controlled launch and
+return. This UI slice does not enable missiles, teleports, traps, persistent
+progression or purchases. Read [HANGAR.md](HANGAR.md) and its acceptance evidence.
+
+The next requested weapon slice is a three-missile homing salvo on right click,
+using +3 Missile Pack pickups and controlled weaving. It is designed in
+[HOMING_MISSILES.md](HOMING_MISSILES.md), and is not yet enabled or implemented.
 
 Only consider progression or monetization after the core mode has been playtested. Keep competitive power out of paid advantages. This work is outside the current M0/M1 scope.
 

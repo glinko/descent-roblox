@@ -60,7 +60,7 @@ Record tuned values and verify each independent translation and rotation axis, a
 | Mouse sensitivity | 0.0038 radians/pixel |
 | Mouse smoothing response | 18 per second |
 | Hull radius / sweep skin | 3 / 0.12 studs |
-| Chase camera distance / height | 11 / 2.2 studs |
+| Chase camera distance / height | 11 / 5.3 studs |
 | Camera response / FOV | 20 per second / 85 degrees |
 | Reset rate limit | 1.5 seconds |
 
@@ -72,7 +72,13 @@ F toggles mouse capture. Focus loss, an open Roblox menu or text entry clears he
 
 The chase camera uses the ship's up vector, including full roll. Sphere sweeps clamp both desired and smoothed camera positions against solid walls. When forced inside the hull, cosmetic geometry becomes locally invisible. Camera state resets when a new ship attaches.
 
-The server assigns network ownership of the physical ship to its player for M1 responsiveness. ReplicationFocus points at Root because there is no character. Ships use atomic streaming; the compact sandbox model is persistent. This is a flight sandbox, not competitive anti-cheat: a client can manipulate its owned physics. The M3 networking gate must address that before competitive play.
+The chase camera looks 24 studs ahead of the ship. Raising its local height from 2.2 to 5.3 studs adds approximately 5 degrees of downward viewing elevation, placing the ship lower in the view so it obscures less of the central reticle and laser impacts. This offset rotates with the ship; it does not tilt the ship's flight orientation.
+
+M1 initially assigned network ownership of the physical ship to its player. M3 superseded that choice: the server owns the physical assembly, and clients send bounded controls. For responsiveness, the owning client advances a separate anchored visual copy and reconciles it with server snapshots; this copy has no collision and does not affect gameplay. ReplicationFocus points at Root because there is no character. Ships use atomic streaming; the compact sandbox model is persistent.
+
+## Local visual prediction
+
+`FlightController` keeps a short timestamped input history, advances a client-only clone for camera/HUD/pickup presentation, then replays inputs newer than the latest owner-only server snapshot. Snapshot corrections fade over time. If snapshots stop arriving for 0.3 seconds, it resynchronizes once from the replicated physical root and continues predicting until a new snapshot arrives. This should be judged by in-Studio multi-client playtests for responsiveness and visible correction; the predictor is not a source of gameplay truth.
 
 ## Engine references
 

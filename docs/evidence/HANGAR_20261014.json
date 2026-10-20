@@ -1,0 +1,112 @@
+{
+  "date": "2026-10-14",
+  "studio": "local Studio / ProjectDescent.rbxlx",
+  "scope": "solo hangar UI and server lifecycle; multiplayer scale deferred",
+  "loadout": {
+    "cards": {
+      "1": {
+        "position": "32.9875031, 145.368744",
+        "title": "01 / PRIMARY LASER",
+        "name": "EquipmentCard1",
+        "size": "225.837494, 125.606247"
+      },
+      "2": {
+        "position": "266.4375, 145.368744",
+        "title": "02 / HOMING MISSILES",
+        "name": "EquipmentCard2",
+        "size": "225.837494, 125.606247"
+      },
+      "3": {
+        "position": "32.9875031, 281.125",
+        "title": "03 / TACTICAL DEVICE",
+        "name": "EquipmentCard3",
+        "size": "225.837494, 125.606247"
+      },
+      "4": {
+        "position": "266.4375, 281.125",
+        "title": "04 / SUPPORT DEVICE",
+        "name": "EquipmentCard4",
+        "size": "225.837494, 125.606247"
+      }
+    },
+    "snapshot": {
+      "revision": 1,
+      "playerCount": 0,
+      "winningKills": 0,
+      "phase": "Waiting",
+      "escapedCount": 0,
+      "winnerName": "",
+      "reason": "NeedPlayers",
+      "scoreLimit": 20,
+      "winnerUserId": 0,
+      "maximumPlayers": 8,
+      "winningScore": 0,
+      "round": 0,
+      "minimumPlayers": 2,
+      "phaseEndsAt": 0
+    },
+    "tab": "LOADOUT",
+    "state": "{\"state\":\"Hangar\",\"matchHUD\":false,\"hangar\":true,\"flightHUD\":false,\"inside\":true,\"captured\":false}"
+  },
+  "flight": {
+    "matchHUD": true,
+    "hangar": false,
+    "flightHUD": true,
+    "inside": false,
+    "captured": true
+  },
+  "lifecycle": {
+    "ships": 0,
+    "result": "{\"liveReturnRejected\":true,\"passed\":true,\"returnRemovedShip\":true,\"duplicateRejected\":true,\"pendingRespawnCancelled\":true,\"malformedRejected\":true,\"respawnScheduled\":true}",
+    "inside": true
+  },
+  "portrait": {
+    "tab": "LOADOUT",
+    "bodyFont": 20,
+    "scroll": true,
+    "layout": "Stacked",
+    "cardSize": "340.849976, 153.507812",
+    "bodyFits": true,
+    "launchPosition": "45.1125031, 1205",
+    "content": "{0, 0}, {0, 2120}",
+    "size": "401, 778"
+  },
+  "portraitScroll": {
+    "launchSize": "310.774994, 57.6437492",
+    "bodyFits": true,
+    "scroll": "0, 610.585938",
+    "launchPosition": "45.1125031, 594",
+    "height": 778
+  },
+  "finalReturn": {
+    "feedback": "Welcome back, pilot",
+    "cameraPosition": "0, 1000, 0",
+    "alive": false,
+    "chat": false,
+    "ships": 0,
+    "count": 0,
+    "inside": true
+  },
+  "palette": {
+    "color": "0.266667, 0.823529, 1",
+    "label": "COLOR 2 / PREVIEW ONLY"
+  },
+  "cleanStartup": {
+    "character": false,
+    "count": 0,
+    "active": true,
+    "ships": 0,
+    "ready": true,
+    "inside": true
+  },
+  "cleanLaunch": {
+    "briefing": true,
+    "character": false,
+    "count": 1,
+    "alive": true,
+    "ships": 1,
+    "health": 100,
+    "inside": false
+  },
+  "finalOutput": "[Project Descent] CC0 art ready (6 shared mesh templates)\n[Project Descent] default Spaceship ready (1733 triangles / 512px atlas)\n[Project Descent] Hangar UI ready\n[Project Descent] M6 client ready\n[Project Descent] station textures ready (2 shared images / 845 interior faces)\n[Project Descent] iedalton reactor ready (61296 triangles / 9 meshes / 4.28s)\n[Project Descent] M8 Meltdown match service ready\n[Project Descent] M5 pickup service ready (5 spawn points)\n[Project Descent] Hangar ready; launch is server verified\n[Project Descent] M6 server ready"
+}

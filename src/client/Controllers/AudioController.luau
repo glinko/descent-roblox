@@ -7,6 +7,15 @@ local Config = require(ReplicatedStorage.Shared.Config.AudioConfig)
 
 local AudioController = {}
 local started = false
+local shotVoices: {Sound} = {}
+local voiceIndex = 0
+
+function AudioController.PlayLocalShot()
+	if #shotVoices == 0 then return end
+	voiceIndex = voiceIndex % #shotVoices + 1
+	local sound = shotVoices[voiceIndex]
+	sound:Stop(); sound.TimePosition = 0; sound:Play()
+end
 
 function AudioController.Start(combatFX: RemoteEvent)
 	assert(not started, "AudioController already started")
@@ -27,10 +36,15 @@ function AudioController.Start(combatFX: RemoteEvent)
 		table.insert(preload, sound)
 	end
 
-	-- These personal cues use four reusable, non-positional sounds. They are
-	-- driven by accepted shots and damage confirmed by the server.
+	local shot = sounds.LaserShot
+	if shot then
+		table.insert(shotVoices, shot)
+		for index = 2, 3 do local voice = shot:Clone(); voice.Name = "LaserVoice" .. index; voice.Parent = folder; table.insert(shotVoices, voice) end
+	end
+	-- Shot audio follows local predicted fire; hit/damage/kill cues remain authoritative.
 	combatFX.OnClientEvent:Connect(function(kind: string)
-		local sound = sounds[kind]
+		if kind == "LaserShot" then return end
+		local sound = sounds[if kind == "KillConfirm" then "HitConfirm" else kind]
 		if not sound then return end
 		sound:Stop()
 		sound.TimePosition = 0

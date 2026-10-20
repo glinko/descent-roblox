@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "observations": {
+    "resume": {
+      "coolingSeconds": 1.4771990776062012,
+      "remainingFireSeconds": 1.733637809753418,
+      "heatBefore": 0.4923996925354004,
+      "delay": 0.03187108039855957,
+      "heatAfter": 0.422120730082194
+    },
+    "overheat": {
+      "lockSeconds": 6,
+      "restartedAfter": 6,
+      "noShotsDuringLock": true
+    },
+    "initialFireSeconds": 1.6880359649658203,
+    "taps": {
+      "seconds": 1.274704933166504,
+      "shots": 8,
+      "maxShots": 14
+    },
+    "damage": 35
+  },
+  "client": {
+    "centerClear": true,
+    "rootScreen": [
+      406,
+      382.77532958984375
+    ],
+    "weaponRect": [
+      15.916664123535156,
+      376.5249938964844,
+      143.25,
+      31.037500381469727
+    ],
+    "weaponAtSide": true,
+    "viewport": [
+      812,
+      573
+    ],
+    "reticle": [
+      405.875,
+      228.5
+    ],
+    "cameraLocal": [
+      0,
+      5.3000030517578125,
+      11
+    ]
+  }
+}

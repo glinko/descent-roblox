@@ -73,7 +73,7 @@ Roblox Script Sync supports syncing a folder or an individual script. Folder roo
 
 ## Startup
 
-M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and FlightService before ShipService and CombatService on the server; M6 starts MatchService after those dependencies. FlightService owns the ship assemblies and simulates validated input on the server. The client FlightController samples controls and sends sequenced input snapshots; it does not write force, angular velocity, or assembly position. CameraController follows replicated physics. HUDController displays server-published score, kills and deaths, while MatchHUDController displays the server's round snapshot. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
+M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and FlightService before ShipService and CombatService on the server; M6 starts MatchService after those dependencies. FlightService owns the physical ship assemblies and simulates validated input on the server. FlightController predicts only an anchored local visual copy, then reconciles it against owner-only ShipState snapshots; it never writes force, velocity, or position to the physical assembly. CameraController follows that predicted visual copy. HUDController displays server-published combat state and local predicted speed, while MatchHUDController displays the server's round snapshot. Modules have explicit Start/Attach interfaces; bootstrap code only wires them together.
 
 ## Implemented M1 slice
 
@@ -96,9 +96,16 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 ## Implemented M3 slice
 
 - `ShipService` explicitly sets each ship assembly's network owner to the server with `SetNetworkOwner(nil)` and preserves `Player.ReplicationFocus`. Ships and health/alive attributes remain server-created and are cleaned up on `PlayerRemoving`.
-- `FlightService` receives `ShipInput` as an `UnreliableRemoteEvent` at a client target rate of 30 snapshots/s. It checks a token-bucket rate, strictly increasing sequence, finite bounded translation/rotation, alive state, and the current server ship before accepting controls. It applies the M1 acceleration, damping, rotation and wall-sweep logic to server-owned assemblies. Inputs expire after 0.2 seconds without a fresh packet.
+- `FlightService` receives `ShipInput` as an `UnreliableRemoteEvent` at a client target rate of 30 snapshots/s. It checks a token-bucket rate, strictly increasing sequence, finite bounded translation/rotation, alive state, and the current server ship before accepting controls. It applies the M1 acceleration, damping, rotation and wall-sweep logic to server-owned assemblies. Inputs expire after 0.2 seconds without a fresh packet. It sends the owner a 20 Hz `ShipState` snapshot for local visual prediction/reconciliation; physical authority remains on the server.
 - `ScoreService` owns `Score`, `Kills` and `Deaths` attributes and publishes `ScoreUpdated` and `PlayerKilled` events. A confirmed lethal server laser hit gives the attacker one kill/score and the victim one death. The HUD shows the replicated table and kill feed.
-- Server ownership removes client authority over ship physics. This M3 slice does not include client prediction; latency feel must be evaluated before any prediction work is added.
+- Server ownership removes client authority over ship physics. A later performance pass adds client-only visual prediction and reconciliation without granting network ownership to the client. Multiplayer feel and correction quality still require a live playtest.
+
+## Local responsiveness and cosmetic networking
+
+- The owning client renders a local anchored clone of its ship and advances it using the same arcade model as FlightService. Owner-only `ShipState` snapshots arrive at 20 Hz; the client replays unacknowledged input history and fades visual correction instead of waiting for the next replicated pose to move the camera.
+- The clone is non-colliding and non-queryable, has its constraints and scripts removed, and is never sent to the server. The authoritative physical assembly remains server-owned. HUD speed and pickup proximity may read the predicted pose; pickup acceptance still checks server distance.
+- Primary laser tracers are local cosmetics. The shooter draws a speculative beam immediately from its predicted muzzle; the server broadcasts raycast endpoints/hit flags through `LaserFX` for other clients and authoritative impact feedback. Server-created short-lived tracer Parts have been removed, reducing replicated instances. The server alone still validates aim, selects muzzle and target, and applies damage.
+- Camera RaycastParams and the server flight collision RaycastParams are reused. Camera part lists are cached and local transparency is updated only when the camera crosses the close-hull threshold.
 
 ## M4 arena
 
@@ -134,6 +141,91 @@ M0 bootstraps are preserved in Git tag m0-foundation. M3 starts ScoreService and
 - `Workspace.Arena.PvPArena.Landmarks.MeltdownExit` is authored original geometry with an invisible trigger. The server accepts `Touched` only from the player's current server-owned ship, while alive, in Escape, and inside the trigger bounds. Clients cannot submit an escape result.
 - A missed escape causes a server-recorded environmental death without a mid-results respawn. An escaped player receives survival points only if still alive at the end of the window.
 
-## Authority boundaries
+## Design pass — 2026-10-13
+
+- Shared.Math.ArenaGeometry reconstructs the connected flight cells from the actual HullWalls. Spawn/pickup validation checks both connected membership and wall clearance. Shared.Config.SpawnConfig defines spawn scoring; server SpawnService chooses a safe candidate instead of assigning a permanent slot. PickupConfig.EnabledTypes keeps reserves inactive until they have consumers.
+- The Edit builder bakes the verified 925-cell interior into FlightInteriorJSON (about 13 KB), avoiding physics queries during runtime startup. Re-run ArenaGeometry.Bake after any HullWalls geometry edit. ShipService resolves a potentially yielding spawn lookup before destroying/replacing a ship, so concurrent startup/round spawns cannot leave duplicate ships. Fire/FX remotes start before scene-dependent initialization.
+- tools/ApplyArenaDesign.luau is an idempotent Edit builder for original non-colliding station accents. LayoutOrigin preserves the grid reference independently of spawn ordering. It preserves 845 hull walls and adds 47 decorative parts; it adds no lights or particles.
+- PilotSettings stores local session preferences. UITheme scales an anchored canvas from camera viewport and HUD-scale preference. UIState owns the current modal so closing settings/briefing cannot accidentally release another modal's input block. SettingsController and NavigationController are client presentation only.
+- HUD resource values subscribe to attributes; the heat bar remains smoothly interpolated from server phase timestamps. Scoreboard rows update on player stats/join/leave and are shown on Tab. MatchHUD text ticks at 10 Hz. The escape marker activates only during Warning/Escape.
+- AudioController has three reusable laser voices for local predicted shots; the server no longer sends a reliable LaserShot message for every shot. CombatFXController pools at most 24 tracers, 24 impacts and 8 explosion parts per client, and shows server-confirmed incoming direction/kill feedback.
+- ShipService increments ShipLife on every ship spawn. MatchService records the checkpoint life and permanently clears survival eligibility after death/replacement; a respawn cannot regain it. Kill-target results apply only in Active, preserving the escape finale after Warning begins.
+
+## Licensed station art — 2026-10-13
+
+ServerScriptService.Assets stores generated CC0MeshData and authored CC0Placements.
+AssetVisualService bakes six DataModel-scoped static mesh templates once per
+session and builds 74 cosmetic instances under Arena.PvPArena.LicensedArt.
+The earlier PilotSpeeder template remains available; DefaultShipVisualService
+now supplies the player visual described below, inside the same collision hull.
+Bootstrap exposes presentation remotes before async mesh baking, then starts
+ships only after the templates are ready. Opaque content is regenerated from
+saved vertex data at every Play/server startup; ApplyLicensedArt restores the
+Edit preview. Sources, licenses, rendering budget and publication limitations
+are documented in THIRD_PARTY_ASSETS.md.
+
+## Server authority
+
+EngineFXController creates three local Neon caps, Beam jets and short Trails
+per visible ship. The owner's effects follow FlightController's predicted copy;
+opponents use their replicated ship velocity. Intensity eases with movement,
+trails expire quickly and are cleared on large corrections/teleports. No new
+network messages or dynamic nozzle lights are added. ReducedFlashes removes
+the small plume modulation.
+
+ReactorConfig places the scale-26 reactor against the east wall at (524,96,512),
+with a 90-degree Y rotation exposing its cyan Neon core. Six simple colliders in
+Arena.PvPArena.Obstacles.ReactorWallMount represent the vessel, backing plate and
+four supports. ArenaGeometry.Contains now includes obstacles for spawn clearance.
+The cached 925-cell hull remains intact; four centres are obstructed and the
+remaining 921 are connected. Spawn_Reactor moved to (496,96,512); exit is unchanged.
+Client prediction casts its accelerated travel before moving, clamps contact and
+checks a slide step, matching the server's physical collision at the reactor.
+
+DefaultShipVisualService bakes the supplied Darren McNerney Spaceship into
+ServerStorage.DefaultShipTemplate before ShipService starts. ShipService clones
+it as Visual.DefaultSpaceship on every spawn, scales its bounding radius to
+2.85 studs inside the unchanged radius-3 collision hull, and welds the massless,
+non-colliding mesh to Root. The source's forward direction is already -Z.
+Four packed modules in Assets.DefaultShipData retain all geometry, normals,
+UVs and the 512px albedo atlas. Prediction clones reuse the same static content.
+CC0Templates.PilotSpeeder remains an unused prior asset; it is no longer default.
+
+StationTextureService decodes nine packed pixel modules from Assets.StationTextureData
+into two 512×512 static DataModel image contents. It attaches one Texture to each
+of 845 broad hull faces adjacent to the cached playable interior. Texture scale
+is 32 studs with offsets aligned across neighbouring panels; no thin exterior
+faces or gameplay geometry are added. Original wall colours supply a slight
+zone tint. Both variants share content; no per-frame material work is performed.
+Bootstrap restores textures on Play; ApplyLicensedArt restores the Edit preview.
+
+ReactorVisualService builds nine CC BY 4.0 meshes from Assets.ReactorGeometry,
+preserving all 61,296 source triangles. It applies the model at the existing
+reactor anchor and hides Core/rail visuals only after construction succeeds.
+The exit and collision walls remain independent of the cosmetic replacement.
+CreditsController uses UIState's modal input block and exposes author/source/license
+details through the HUD and C key. See REACTOR_REPLACEMENT.md.
 
 Server authority applies to health, damage, deaths, kills, score, weapon cooldown and ammunition, pickup availability, respawn, match state, and M3 ship simulation. Clients send bounded input or intent and render the replicated result.
+
+## Hangar presentation and participation
+
+HangarService prepares a server-controlled `InHangar` attribute before other
+services start and bakes two shared background images after the default ship art.
+HangarController / HangarView build an adaptive menu with local WorldModel
+previews. UIState retains a base Hangar screen beneath modal overlays; flight
+input stays blocked until launch and any briefing have closed. Combat HUDs are
+hidden inside the hangar. ShipService guards spawning and cancels scheduled
+respawns on return; MatchService counts and resets only arena participants.
+See [HANGAR.md](HANGAR.md) for scope and lifecycle details.
+
+## Ship destruction
+
+StaticContentService builds shared local mesh/image content; FleetVisualService
+uses repaired intact references for five airframes. DestructionAssetService builds
+44 closed fragments, supplied convex proxies and nine flipbook image carriers.
+ShipDestructionService emits only server-approved impacts and lethal snapshots.
+ShipDestructionController owns bounded local debris, frame animation, sparks,
+smoke, energy collapse, sound and cleanup. ShipService retains death/respawn,
+CombatService retains raycasts/damage and ScoreService retains scoring.
+See [SHIP_DESTRUCTION.md](SHIP_DESTRUCTION.md) for the local-content renderer and budgets.

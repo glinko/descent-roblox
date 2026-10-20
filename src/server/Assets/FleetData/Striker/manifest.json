@@ -1,0 +1,32 @@
+{
+  "id": "Striker",
+  "source": "/home/user/ai/trellis2/exports/Striker/Striker_TRELLIS2_Roblox.glb",
+  "sourceSha256": "0afa6ea82efe7a674bf3d4aa81b6e75c0187185e6a09678783f1cb070a728e5a",
+  "sourceBytes": 44716292,
+  "vertices": 30806,
+  "triangles": 17944,
+  "templateSize": [
+    5.5,
+    2.1436891555786133,
+    5.178314208984375
+  ],
+  "sourceCenter": [
+    0.00034661591053009033,
+    0.001069881021976471,
+    -0.0002541393041610718
+  ],
+  "sourceScale": 5.518172740936279,
+  "sourceAtlasSize": [
+    4096,
+    4096
+  ],
+  "runtimeAtlasSize": [
+    512,
+    512
+  ],
+  "packedCharacters": {
+    "Geometry": 1436092,
+    "Albedo": 703492
+  },
+  "modifications": "All triangles, UVs and vertex normals retained; centered and uniformly scaled; albedo resized to 512. Normal and ORM maps retained in the original GLB, not applied by this local static-content pipeline."
+}

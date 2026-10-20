@@ -21,7 +21,7 @@ function PickupController.Start()
 		if elapsed < 0.2 then return end
 		elapsed = 0
 
-		local ship = Flight.GetShip()
+		local ship = Flight.GetVisualShip()
 		local root = if ship and ship.Parent then ship.PrimaryPart else nil
 		if not root then return end
 		local now = os.clock()

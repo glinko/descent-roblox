@@ -1,0 +1,11 @@
+{
+  "matchedSources": 34,
+  "minimumPlayers": 2,
+  "wallParts": 845,
+  "decorativeParts": 47,
+  "noTestFixtures": true,
+  "noTestAttributes": true,
+  "laserDamage": 35,
+  "canonicalMatchesVerifiedSaveAs": true,
+  "fileBytes": 5381104
+}

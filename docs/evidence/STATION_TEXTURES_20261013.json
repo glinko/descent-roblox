@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "observations": {
+    "flightDistance": 9.76776123046875,
+    "variants": {
+      "dark": 416,
+      "light": 429
+    },
+    "sharedImages": 2,
+    "exitPreserved": true,
+    "damage": 35,
+    "tileStuds": 32,
+    "soloFrameRate": 59.985579291756295,
+    "faces": 845,
+    "maxFrameSeconds": 0.019462300464510918
+  }
+}

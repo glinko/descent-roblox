@@ -1,0 +1,33 @@
+{
+  "origin": "Generated with built-in image_gen from user style references; original new artwork",
+  "textures": [
+    {
+      "key": "light",
+      "source": "steel-panels-light.png",
+      "sha256": "4212a0fe0e0e819e2f362f8ac5ec25ab081e0b2bf5fb8207ceb7b839df65efc4",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "tileStuds": 32
+    },
+    {
+      "key": "dark",
+      "source": "steel-panels-dark.png",
+      "sha256": "c930c2f35c751392ba53fb846e54971adc876487ff3b6733db6d5cf461f2c027",
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtimeSize": [
+        512,
+        512
+      ],
+      "tileStuds": 32
+    }
+  ]
+}

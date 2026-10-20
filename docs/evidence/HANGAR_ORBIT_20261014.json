@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-14",
+  "scope": "Local hangar mouse preview orbit",
+  "studio": "70e6e633-80df-4679-a4c0-81cbb5ffe170",
+  "tests": {
+    "shipDiagonalDrag": {
+      "angleRadians": 1.148472905,
+      "passed": true
+    },
+    "pilotDiagonalDrag": {
+      "angleRadians": 1.671213746,
+      "upVectorDotWorldY": 1,
+      "pivotDisplacement": 6.71586e-8,
+      "passed": true
+    },
+    "orientationPersistsAfterRelease": {
+      "shipDriftRadians": 0.000845728,
+      "passed": true
+    },
+    "shipDoubleClickReset": {
+      "angleRadians": 0,
+      "passed": true
+    },
+    "pilotDoubleClickReset": {
+      "angleRadians": 0,
+      "passed": true
+    },
+    "shipUndersideAndFraming": {
+      "upVectorY": -0.49393472,
+      "maxNormalizedProjectedCornerX": 0.386545637,
+      "maxNormalizedProjectedCornerY": 0.942472992,
+      "passed": true
+    },
+    "releaseOutsideViewport": {
+      "dragging": false,
+      "passed": true
+    },
+    "carouselSelection": {
+      "selectedShip": "BroodTalon",
+      "resetAngleRadians": 0,
+      "passed": true
+    },
+    "pilotPalette": {
+      "subtitle": "COLOR 2 / PREVIEW ONLY",
+      "passed": true
+    },
+    "overlayCancelsDrag": {
+      "dragging": false,
+      "rotationDriftRadians": 0,
+      "passed": true
+    },
+    "console": {
+      "runtimeErrors": 0,
+      "warnings": 0
+    }
+  },
+  "notExercised": [
+    "Physical touch hardware",
+    "Portrait scrolling during drag",
+    "Four/eight-client scale tests remain deferred"
+  ],
+  "screenshot": "hangar-orbit-20261014.jpg",
+  "saved": {
+    "place": "ProjectDescent.rbxlx",
+    "bytes": 57731261,
+    "matchedSources": 408,
+    "persistentMeshes": 63,
+    "temporaryFixtures": 0,
+    "studioMode": "Edit"
+  }
+}

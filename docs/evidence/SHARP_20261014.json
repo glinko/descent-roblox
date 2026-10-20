@@ -1,0 +1,201 @@
+{
+  "revision": "Sharp.20261014",
+  "source": "192.168.88.122:/home/user/ai/trellis2/exports/Descent_Sharp_Assets/Release",
+  "nativeCounts": {
+    "Striker": {
+      "vertices": 35729,
+      "mesh": "rbxassetid://139581132938672",
+      "triangles": 17944
+    },
+    "TideborneHunter": {
+      "vertices": 29069,
+      "mesh": "rbxassetid://128260687958545",
+      "triangles": 17887
+    },
+    "VenomCrest": {
+      "vertices": 28326,
+      "mesh": "rbxassetid://114421772572295",
+      "triangles": 17811
+    },
+    "AetherSphere": {
+      "vertices": 26736,
+      "mesh": "rbxassetid://128554173639777",
+      "triangles": 17953
+    },
+    "BroodTalon": {
+      "vertices": 35456,
+      "mesh": "rbxassetid://103790161524869",
+      "triangles": 17923
+    }
+  },
+  "publishedGeometryAssets": 49,
+  "publishedCollisionAssets": 44,
+  "activeMeshParts": 63,
+  "all40MapsDecoded": true,
+  "persistentMeshesAfterReopen": 63,
+  "separateIntactWreckagePBR": true,
+  "sourceResolution": {
+    "intactColor": 4096,
+    "intactNormal": 2048,
+    "wreckage": 2048
+  },
+  "runtimeResolution": "Roblox texture streaming chooses residency; no local 512/1024 color reduction",
+  "server": {
+    "ships": [
+      {
+        "noseForward": true,
+        "separatePBR": true,
+        "persistentMesh": true,
+        "id": "Striker",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 17944
+      },
+      {
+        "noseForward": true,
+        "separatePBR": true,
+        "persistentMesh": true,
+        "id": "BroodTalon",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 17923
+      },
+      {
+        "noseForward": true,
+        "separatePBR": true,
+        "persistentMesh": true,
+        "id": "TideborneHunter",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 17887
+      },
+      {
+        "noseForward": true,
+        "separatePBR": true,
+        "persistentMesh": true,
+        "id": "VenomCrest",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 17811
+      },
+      {
+        "noseForward": true,
+        "separatePBR": true,
+        "persistentMesh": true,
+        "id": "AetherSphere",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 17953
+      }
+    ],
+    "passed": true
+  },
+  "client": {
+    "stats": {
+      "sprites": 0,
+      "impacts": 0,
+      "explosions": 0
+    },
+    "ships": [
+      {
+        "id": "Striker",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 13
+      },
+      {
+        "id": "BroodTalon",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 15
+      },
+      {
+        "id": "TideborneHunter",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 13
+      },
+      {
+        "id": "VenomCrest",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 14
+      },
+      {
+        "id": "AetherSphere",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": true,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 14
+      }
+    ],
+    "impactErrors": [],
+    "impacts": 15
+  },
+  "logs": {
+    "errors": [],
+    "last": {
+      "message": "[Project Descent] M6 client ready",
+      "timestamp": 1792023869.758,
+      "messageType": "Enum.MessageType.MessageOutput"
+    }
+  },
+  "savedVerification": {
+    "matchedSources": 407,
+    "walls": 845,
+    "wallTextures": 845,
+    "decor": 47,
+    "reactorCollision": 6,
+    "laserDamage": 35,
+    "fixturesAbsent": true
+  },
+  "screenshots": [
+    "C:/Users/admin/viruswar/descent-roblox/docs/evidence/sharp-fleet-runtime-20261014.jpg",
+    "C:/Users/admin/viruswar/descent-roblox/docs/evidence/sharp-hangar-striker-20261014.jpg"
+  ],
+  "notes": [
+    "First opaque local mesh bake did not survive reopen and was replaced by persistent native URI meshes. All 63 survived subsequent reopen.",
+    "Native CreateAssetAsync API is unavailable in this Studio build; all asset uploads used the native importer.",
+    "Restored missing Temp/Roblox/http-wob directory. Transient HTTP 502 for Venom color resolved after retry; final runtime has no warnings/errors.",
+    "First client cleanup sample was early during Studio load; bounded 1 second grace added to acceptance polling only. Final all-five cleanup passed; gameplay lifetime unchanged.",
+    "SurfaceAppearance map properties require Plugin capability. Runtime acceptance checks existence; Studio MCP separately inspected distinct maps for each of 44 pieces.",
+    "Four/eight-client runs remain deferred; no two-client pass claimed for this visual replacement."
+  ],
+  "experiencePublished": false,
+  "passed": true,
+  "verifiedAtUTC": "2026-10-15T00:26:36.820Z",
+  "place": {
+    "path": "C:/Users/admin/viruswar/descent-roblox/ProjectDescent.rbxlx",
+    "bytes": 57724543,
+    "sha256": "35f4a840817d9fadead54344c949af29f631ce86f94f39b46a941ed57e05f638"
+  }
+}

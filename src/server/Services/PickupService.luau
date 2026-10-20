@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local PickupConfig = require(ReplicatedStorage.Shared.Config.PickupConfig)
 local CombatConfig = require(ReplicatedStorage.Shared.Config.CombatConfig)
+local ArenaGeometry = require(ReplicatedStorage.Shared.Math.ArenaGeometry)
 local ShipService = require(script.Parent.ShipService)
 local MatchService = require(script.Parent.MatchService)
 
@@ -116,6 +117,8 @@ local function createVisual(spawnPoint: SpawnPoint): Part
 	part.Name = "Pickup_" .. spawnPoint.pickupType .. "_" .. spawnPoint.index
 	part.Shape = Enum.PartType.Ball
 	part.Size = Vector3.one * PickupConfig.VisualDiameter
+	if spawnPoint.pickupType == "LaserUpgrade" then part.Shape = Enum.PartType.Block end
+	if spawnPoint.pickupType == "RapidFire" then part.Shape = Enum.PartType.Cylinder; part.Size = Vector3.new(1.8, 4, 4) end
 	part.CFrame = CFrame.new(marker.Position + Vector3.yAxis * PickupConfig.VisualHeight)
 	part.Anchored = true
 	part.CanCollide = false
@@ -157,6 +160,7 @@ local function createVisual(spawnPoint: SpawnPoint): Part
 end
 
 local function spawnPickup(spawnPoint: SpawnPoint)
+	if (PickupConfig.EnabledTypes :: {[string]: boolean})[spawnPoint.pickupType] ~= true then return end
 	if activeByIndex[spawnPoint.index] or not spawnPoint.marker:IsDescendantOf(Workspace)
 		or not CollectionService:HasTag(spawnPoint.marker, PickupConfig.SpawnTag) then return end
 	local part = createVisual(spawnPoint)
@@ -168,6 +172,8 @@ local function loadSpawnPoints()
 	local pvpArena = arena and arena:FindFirstChild("PvPArena")
 	local markers = pvpArena and pvpArena:FindFirstChild("Markers")
 	assert(markers, "Workspace.Arena.PvPArena.Markers is missing")
+	assert(pvpArena and pvpArena:IsA("Model"), "PvPArena must be a Model")
+	local interior = ArenaGeometry.BuildInterior(pvpArena)
 
 	local taggedMarkers: {Instance} = {}
 	for _, instance in CollectionService:GetTagged(PickupConfig.SpawnTag) do
@@ -215,6 +221,9 @@ local function loadSpawnPoints()
 			"Pickup spawn markers need a positive integer PickupIndex")
 		assert(not spawnPoints[indexValue], "PickupIndex values must be unique")
 		assert(isPickupType(typeValue), "Pickup spawn marker has an unsupported PickupType")
+		assert(ArenaGeometry.Contains(interior, instance.Position, 3)
+			and ArenaGeometry.Contains(interior, instance.Position + Vector3.yAxis * PickupConfig.VisualHeight, 3),
+			"Pickup is outside the connected flight volume or blocked: " .. instance.Name)
 		local respawnSeconds = getNumberAttribute(instance, "RespawnSeconds", PickupConfig.RespawnSeconds)
 		assert(respawnSeconds >= PickupConfig.MinRespawnSeconds and respawnSeconds <= PickupConfig.MaxRespawnSeconds,
 			"Pickup marker RespawnSeconds is outside the configured range")

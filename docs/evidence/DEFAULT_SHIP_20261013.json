@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "observations": {
+    "flightDistance": 10.782093048095703,
+    "visualRadius": 2.8499999046325684,
+    "atlasReplicated": true,
+    "credits": true,
+    "damage": 35,
+    "respawnVisual": true,
+    "soloFrameRate": 60.14984243534421,
+    "triangles": 1733,
+    "maxFrameSeconds": 0.02264459989964962
+  }
+}

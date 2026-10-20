@@ -34,6 +34,8 @@ local exitLamp: PointLight? = nil
 local exitLabel: TextLabel? = nil
 local exitFrame: {BasePart} = {}
 local escapedPlayers: {[Player]: boolean} = {}
+local escapedLife: {[Player]: number} = {}
+local lifeConnections: {[Player]: {RBXScriptConnection}} = {}
 local firstEscapeUserId = 0
 local killConnections: {[Player]: RBXScriptConnection} = {}
 local beginRound: () -> ()
@@ -67,9 +69,12 @@ local function getOrCreateRemoteFunction(name: string): RemoteFunction
 	return remote
 end
 
-local function playerCount(): number
-	return #Players:GetPlayers()
+local function participants(): {Player}
+	local ready: {Player} = {}
+	for _, player in Players:GetPlayers() do if player:GetAttribute("InHangar") == false then table.insert(ready, player) end end
+	return ready
 end
+local function playerCount(): number return #participants() end
 
 local function playerKills(player: Player): number
 	local kills = player:GetAttribute("Kills")
@@ -242,7 +247,7 @@ local function resolveMeltdownWinner()
 	local highestKills = -1
 	local leader: Player? = nil
 	local tied = false
-	for _, player in Players:GetPlayers() do
+	for _, player in participants() do
 		local score = playerScore(player)
 		local kills = playerKills(player)
 		if score > highestScore or (score == highestScore and kills > highestKills) then
@@ -293,7 +298,9 @@ function MatchService.TryEscape(player: Player): boolean
 		or math.abs(localPosition.Z) > halfSize.Z + margin then return false end
 
 	escapedPlayers[player] = true
+	escapedLife[player] = player:GetAttribute("ShipLife") :: number
 	player:SetAttribute("Escaped", true)
+	player:SetAttribute("EscapeSurvivalEligible", true)
 	ScoreService.AddPoints(player, MatchConfig.EscapeScore)
 	if firstEscapeUserId == 0 then
 		firstEscapeUserId = player.UserId
@@ -357,9 +364,10 @@ completeEscapePhase = function()
 		return
 	end
 
-	for _, player in Players:GetPlayers() do
+	for _, player in participants() do
 		if escapedPlayers[player] then
-			if player:GetAttribute("Alive") == true then
+			if player:GetAttribute("Alive") == true and player:GetAttribute("ShipLife") == escapedLife[player]
+				and player:GetAttribute("EscapeSurvivalEligible") == true then
 				ScoreService.AddPoints(player, MatchConfig.SurvivalBonus)
 			end
 		elseif player:GetAttribute("Alive") == true then
@@ -377,13 +385,15 @@ beginRound = function()
 	transitionToken += 1
 	local token = transitionToken
 	table.clear(escapedPlayers)
+	table.clear(escapedLife)
 	firstEscapeUserId = 0
-	for _, player in Players:GetPlayers() do
+	for _, player in participants() do
 		ensureStats(player)
 		player:SetAttribute("Score", 0)
 		player:SetAttribute("Kills", 0)
 		player:SetAttribute("Deaths", 0)
 		player:SetAttribute("Escaped", false)
+		player:SetAttribute("EscapeSurvivalEligible", false)
 		ShipService.Spawn(player)
 	end
 
@@ -433,13 +443,23 @@ refreshWaiting = function()
 end
 
 local function onKillsChanged(player: Player)
-	if isLivePhase(phase) and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
+	if phase == "Active" and player:GetAttribute("InHangar") == false and player.Parent == Players and playerKills(player) >= MatchConfig.ScoreLimit then
 		finishRound("Target", player)
 	end
 end
 
 local function watchPlayer(player: Player)
 	ensureStats(player)
+	local oldLife = lifeConnections[player]
+	if oldLife then for _, connection in oldLife do connection:Disconnect() end end
+	local function checkSurvival()
+		if escapedPlayers[player] and (player:GetAttribute("Alive") ~= true or player:GetAttribute("ShipLife") ~= escapedLife[player]) then
+			player:SetAttribute("EscapeSurvivalEligible", false)
+		end
+	end
+	lifeConnections[player] = {player:GetAttributeChangedSignal("Alive"):Connect(checkSurvival), player:GetAttributeChangedSignal("ShipLife"):Connect(checkSurvival), player:GetAttributeChangedSignal("InHangar"):Connect(function()
+		if phase == "Waiting" then refreshWaiting() else publish() end
+	end)}
 	local previous = killConnections[player]
 	if previous then previous:Disconnect() end
 	killConnections[player] = player:GetAttributeChangedSignal("Kills"):Connect(function()
@@ -467,6 +487,10 @@ local function onPlayerRemoving(player: Player)
 	local connection = killConnections[player]
 	if connection then connection:Disconnect() end
 	killConnections[player] = nil
+	local life = lifeConnections[player]
+	if life then for _, item in life do item:Disconnect() end end
+	lifeConnections[player] = nil
+	escapedLife[player] = nil
 	escapedPlayers[player] = nil
 	task.defer(function()
 		if not started then return end

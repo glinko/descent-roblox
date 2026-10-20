@@ -1,0 +1,159 @@
+{
+  "date": "2026-10-14",
+  "server": {
+    "ships": [
+      {
+        "id": "Striker",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 15990
+      },
+      {
+        "id": "BroodTalon",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 15992
+      },
+      {
+        "id": "TideborneHunter",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 15998
+      },
+      {
+        "id": "VenomCrest",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 15998
+      },
+      {
+        "id": "AetherSphere",
+        "hullPreserved": true,
+        "respawn": true,
+        "triangles": 15920
+      }
+    ],
+    "passed": true
+  },
+  "client": {
+    "stats": {
+      "sprites": 0,
+      "impacts": 0,
+      "explosions": 0
+    },
+    "ships": [
+      {
+        "id": "Striker",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 13
+      },
+      {
+        "id": "BroodTalon",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 15
+      },
+      {
+        "id": "TideborneHunter",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 13
+      },
+      {
+        "id": "VenomCrest",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": false,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 14
+      },
+      {
+        "id": "AetherSphere",
+        "cleaned": true,
+        "moving": true,
+        "flipbookErrors": [],
+        "deduplicated": true,
+        "core": true,
+        "animated": true,
+        "flipbooks": 1,
+        "colliders": 2,
+        "parts": 14
+      }
+    ],
+    "impactErrors": [],
+    "impacts": 15
+  },
+  "budget": {
+    "stats": {
+      "sprites": 0,
+      "impacts": 0,
+      "explosions": 0
+    },
+    "passed": true,
+    "bounded": true
+  },
+  "wallCollision": {
+    "minimum": 1.37799072265625,
+    "collidable": true,
+    "bounced": true,
+    "passed": true,
+    "wall": "Panel_270"
+  },
+  "twoClient": {
+    "passed": false,
+    "reason": "Native Studio client exhausted Windows commit/pagefile memory (1455 / 0x5AF); companion client disconnected before scene readiness. Combined solo + AddPlayers did not create a second peer."
+  },
+  "scaleTests": "4/8 deferred by owner",
+  "renderer": "Opaque local flipbooks use BillboardGui/ImageLabel; sparks use ParticleEmitter",
+  "screenshots": [
+    "destruction-striker-20261014.jpg",
+    "destruction-aether-20261014.jpg",
+    "destruction-fleet-hangar-20261014.jpg"
+  ],
+  "screenshotMethod": "Runtime animation snapshots cloned at 0.4s for readable capture; separate acceptance verifies live frame advancement/physics/cleanup",
+  "saved": {
+    "path": "C:/Users/admin/viruswar/descent-roblox/ProjectDescent.rbxlx",
+    "bytes": 37796162,
+    "sha256": "3556de6e16b0100a06c2944833337a51dc77343f9c2d95569c5b16c972e5f0a9",
+    "sourcesMatched": 262,
+    "generatedDestructionModules": 137,
+    "wallParts": 845,
+    "texturedFaces": 845,
+    "reactorCollisionParts": 6,
+    "noFixtures": true
+  },
+  "reopened": {
+    "completePlaceLoaded": true,
+    "startupReady": true,
+    "airframes": 5,
+    "vfx": 9,
+    "selection": {
+      "id": "TideborneHunter",
+      "count": "03 / 05  ·  TIDEBORNE HUNTER",
+      "name": "TIDEBORNE HUNTER"
+    }
+  }
+}

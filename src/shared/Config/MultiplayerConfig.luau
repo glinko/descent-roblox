@@ -2,6 +2,8 @@
 
 return table.freeze({
 	InputSendRate = 30,
+	StateSendRate = 20,
+	StateStaleAfter = 0.3,
 	InputRateLimit = 45,
 	InputBurst = 8,
 	InputStaleAfter = 0.2,

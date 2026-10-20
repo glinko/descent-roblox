@@ -1,0 +1,4 @@
+Spaceship by Darren McNerney 3D (https://sketchfab.com/DarrenMcnerney3D)
+https://sketchfab.com/3d-models/spaceship-70e786969e70447c86bc4168df8ccbcd
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Node transforms applied; recentered and scaled inside the existing flight hull; 29 components merged into one mesh, all triangles and UVs retained; albedo resampled to 512 pixels; PBR/emissive maps omitted.
