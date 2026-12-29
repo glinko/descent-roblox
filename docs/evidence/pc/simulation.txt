@@ -1,0 +1,33 @@
+Level: 287 cells, reachable 286
+Striker -> <-120, 0, 0>: 4.3s
+Striker -> <140, 60, 80>: 6.8s
+Striker -> <0, -80, 123>: 6.2s
+Striker -> <0, 0, -132>: 5.9s
+Brood_Talon -> <-120, 0, 0>: 4.6s
+Brood_Talon -> <140, 60, 80>: 7.3s
+Brood_Talon -> <0, -80, 123>: 6.7s
+Brood_Talon -> <0, 0, -132>: 6.4s
+Tideborne_Hunter -> <-120, 0, 0>: 3.7s
+Tideborne_Hunter -> <140, 60, 80>: 6.1s
+Tideborne_Hunter -> <0, -80, 123>: 5.6s
+Tideborne_Hunter -> <0, 0, -132>: 5.1s
+Venom_Crest -> <-120, 0, 0>: 4.1s
+Venom_Crest -> <140, 60, 80>: 6.6s
+Venom_Crest -> <0, -80, 123>: 6.0s
+Venom_Crest -> <0, 0, -132>: 5.6s
+Aether_Sphere -> <-120, 0, 0>: 4.8s
+Aether_Sphere -> <140, 60, 80>: 7.5s
+Aether_Sphere -> <0, -80, 123>: 6.9s
+Aether_Sphere -> <0, 0, -132>: 6.6s
+Obsidian_Warden -> <-120, 0, 0>: 5.1s
+Obsidian_Warden -> <140, 60, 80>: 8.0s
+Obsidian_Warden -> <0, -80, 123>: 7.3s
+Obsidian_Warden -> <0, 0, -132>: 7.1s
+Sortie Striker: Won, t=23.0, armor=100 pos=<0.025142943, -6.8641915, -128.25797> goal=<0, 0, -132>
+Sortie Brood_Talon: Won, t=24.3, armor=130 pos=<0.029639421, -6.8651886, -128.25949> goal=<0, 0, -132>
+Sortie Tideborne_Hunter: Won, t=20.3, armor=80 pos=<0.020788463, -6.997665, -128.20541> goal=<0, 0, -132>
+Sortie Venom_Crest: Won, t=22.0, armor=75 pos=<0.029017562, -6.8991933, -128.19797> goal=<0, 0, -132>
+Sortie Aether_Sphere: Won, t=25.1, armor=95 pos=<0.02663404, -6.815828, -128.25641> goal=<0, 0, -132>
+Sortie Obsidian_Warden: Won, t=26.9, armor=165 pos=<0.03095465, -6.9711366, -128.15933> goal=<0, 0, -132>
+Sortie Striker: Won, t=27.9, armor=100 pos=<-0.00042838915, 0.37455237, -124.26074> goal=<0, 0, -132>
+PASS: 38460 checks

@@ -1,0 +1,169 @@
+using System;
+using System.Numerics;
+using static System.MathF;
+using static RiftRun.V;
+
+namespace RiftRun
+{
+    public interface IStage
+    {
+        void Mesh(string id,Vector3 position,Quaternion rotation,Vector3 scale,uint tint=0xffffff);
+    }
+    public static class Stage
+    {
+        public static Geometry Orb()
+        {
+            var g=new Geometry{Glow=true};
+            Vector3 Point(float a,float b)=>new Vector3(Cos(a)*Cos(b),Sin(b),Sin(a)*Cos(b));
+            for(int i=0;i<12;i++)for(int j=0;j<6;j++)
+            {
+                float k=PI/6,a=i*k,b=(j-3)*k;
+                Vector3 v=Point(a,b),u=Point(a+k,b),w=Point(a+k,b+k),t=Point(a,b+k);
+                g.Tri(v,t,w,0xffffff);g.Tri(v,w,u,0xffffff);
+            }
+            return g;
+        }
+        public static Geometry Loop()
+        {
+            var g=new Geometry{Glow=true}; g.Ring(Vector3.Zero,Z,1,.041f,0xffffff,24); return g;
+        }
+        public static Geometry Drone()
+        {
+            var g=new Geometry();
+            for(int j=0;j<8;j++)
+            {
+                var a=Rot(Z,j*45).Apply(X); var b=Rot(Z,(j+1)*45).Apply(X);
+                g.Tri(a,b,Z*.78f,0x824b48);g.Tri(b,a,-Z*.78f,0x3b4459);
+                if(j%2==0)
+                {
+                    g.Rod(a*.62f,a*1.28f+Z*.45f,.24f,0xb64132,5,.12f);
+                    g.Rod(a*1.28f+Z*.45f,a*1.1f+Z*1.25f,.16f,0xe4ac81,4,0);
+                }
+            }
+            return g;
+        }
+        // Venom Crest was exported with its central tail spike pointing forward.
+        static Quaternion ArtRotation(Hull ship) => ship.Key=="Venom_Crest" ? Rot(Y,180) : Quaternion.Identity;
+
+        public static void Draw(Session s,IStage view)
+        {
+            void Orb(Vector3 p,float size,uint c)=>view.Mesh("orb",p,Quaternion.Identity,new Vector3(size),c);
+            void Ring(Vector3 p,Quaternion q,float r,uint c)=>view.Mesh("ring",p,q,new Vector3(r),c);
+            void Line(Vector3 a,Vector3 b,float r,uint c)
+            {
+                if(Distance(a,b)<.01f) return;
+                view.Mesh("orb",(a+b)*.5f,Face(b-a),new Vector3(r,r,Distance(a,b)*.51f),c);
+            }
+            if(s.Bay)
+            {
+                float z=10.65f*(s.Height/720f)/s.Zoom;
+                float x=-224f/s.Height*(2*Tan(s.Lens*Deg*.5f))*z;
+                var rotation=Rot(X,s.Pitch)*Rot(Y,s.Angle)*Rot(Z,-3)*ArtRotation(s.Hull);
+                view.Mesh(s.Hull.Key,new Vector3(x,.43f+.055f*Sin(s.Clock*1.5f),z),rotation,Vector3.One);
+                return;
+            }
+            var game=s.Game;
+            if(game==null)return;
+            var p=game.P;
+            float t=game.Time;
+            view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
+            if(Distance(p.Pos,Level.Core)<145)
+            {
+                view.Mesh("Reactor",Level.Core,Rot(Y,-90),Vector3.One);
+                uint hue=game.Reactor.Alive ? (game.State==Phase.Reactor?0xff6f26u:0x49e3ffu) : 0xff3322u;
+                Ring(Level.Core-Z*6,Rot(Z,t*35),6.5f,hue);
+                for(int i=0;i<6;i++)
+                {
+                    var ray=Rot(Z,i*60+t*8).Apply(X);
+                    Line(Level.Core-Z*6+ray*7,Level.Core-Z*6+ray*8.2f,.13f,hue);
+                }
+                if(game.Reactor.Alive) Orb(Level.Core-Z*6.6f,1.85f+.15f*Sin(t*5),hue);
+                else
+                {
+                    float age=45-game.Remaining;
+                    if(age<1.1f) Ring(Level.Core-Z*8,Quaternion.Identity,1+age*24,0xffb344);
+                }
+                Ring(Level.Core-Z*7,Rot(Z,-t*54),2.55f,0xfffbed);
+            }
+            if(!s.Cockpit && Distance(s.Eye,p.Pos)>4)
+            {
+                view.Mesh(p.Ship.Key,p.Pos,p.Rotation*ArtRotation(p.Ship),Vector3.One);
+                float zoom=Sat(p.Velocity.Length()/p.Ship.Speed);
+                float length=.32f+zoom*1.63f+(p.Boosting?1.53f:0);
+                for(int j=-1;j<=1;j++)
+                {
+                    if(j!=0 && p.Ship.JetWidth==0)continue;
+                    if(j==0 && p.Ship.JetWidth!=0 && p.Ship.Key!="Striker")continue;
+                    var nozzle=p.Pos+p.Rotation.Apply(new Vector3(j*p.Ship.JetWidth,-.14f,p.Ship.Tail));
+                    Orb(nozzle,.26f,p.Ship.Tint);
+                    Line(nozzle+p.Forward*.42f,nozzle-p.Forward*length,.18f,p.Ship.Tint);
+                    Line(nozzle+p.Up*.105f,nozzle+p.Up*.105f-p.Forward*(length*.68f),.12f,0xffffff);
+                }
+            }
+            foreach(var target in game.Targets)
+            {
+                if(!target.Alive || target.Type==Actor.Core || Distance(p.Pos,target.Pos)>160) continue;
+                var q=Face(p.Pos-target.Pos);
+                var a=target.Pos;
+                if(target.Hostile)
+                {
+                    uint tone=target.Flash>0 ? 0xffffffu : target.Timer<.4f?0xffc23du:0xff4535u;
+                    view.Mesh("drone",a,q*Rot(Z,t*35),new Vector3(target.Radius*.83f),target.Flash>0?0xffdf8cu:0xffffffu);
+                    Orb(a+q.Apply(Z)*target.Radius*.65f,.71f,tone);
+                    Ring(a,q,target.Radius*.69f,tone);
+                    if(target.Type==Actor.Sentry) Ring(a,q*Rot(X,52)*Rot(Y,t*30),target.Radius,0xffad47);
+                }
+                else
+                {
+                    Orb(a,1.7f,target.Flash>0?0xffffffu:0xff9932u);
+                    Ring(a,Rot(Y,t*70),3.7f,0xffb74b);Ring(a,Rot(Y,-t*50)*Rot(X,70),3.35f,0xffdc86);
+                    Ring(a,q,2.25f,0xfff3cf);
+                    Line(a-Y*6,a+Y*6,.12f,0xffb230);
+                }
+            }
+            foreach(var item in game.Supplies)
+            {
+                if(item.Used || Distance(p.Pos,item.Pos)>145)continue;
+                var a=item.Pos+Y*(Sin(t*2)*.48f);
+                uint c=item.Ammo?0xffaf59u:0x57ffb2u;
+                var q=Face(p.Pos-a);
+                Ring(a,q,1.99f,c);
+                if(item.Ammo)
+                {
+                    for(int j=-1;j<=1;j++)
+                        Line(a+q.Apply(X*(j*.65f)-Y),a+q.Apply(X*(j*.65f)+Y),.19f,c);
+                }
+                else
+                {
+                    Line(a-q.Apply(X)*1.25f,a+q.Apply(X)*1.25f,.28f,c);
+                    Line(a-q.Apply(Y)*1.25f,a+q.Apply(Y)*1.25f,.28f,c);
+                }
+            }
+            if(game.State==Phase.Escape && !game.Carrying)
+            {
+                var a=Sortie.Recorder;
+                Ring(a,Rot(Y,t*75),3.2f,0xffb345);
+                Ring(a,Rot(Z,t*110)*Rot(X,59),3.4f,0xffe194);
+                view.Mesh("orb",a,Rot(Y,t*54),new Vector3(1,1.5f,1),0xffd86d);
+            }
+            foreach(var shot in game.Shots)
+            {
+                bool foe=shot.Lock==null;
+                Orb(shot.Pos,foe?.45f:.32f,foe?0xff5833u:0xffea8cu);
+                Line(shot.Pos,shot.Pos-shot.Velocity*.058f,.18f,foe?0xff9139u:0x5ef7ffu);
+            }
+            foreach(var spark in game.Sparks)
+                if(spark.Life>0) Line(spark.Point,spark.Point-spark.Velocity*.06f,spark.Radius*spark.Life/spark.Total,spark.Color);
+            if(game.Beam>0)
+            {
+                for(int j=-1;j<=1;j+=2)
+                {
+                    var muzzle=p.Pos+p.Right*(j*1.27f)+p.Forward*1.4f;
+                    Line(muzzle,game.LaserEnd,.093f,0x69faff);
+                    Orb(muzzle,.27f,0xffffff);
+                }
+                Orb(game.LaserEnd,.46f,0xe9ffff);
+            }
+        }
+    }
+}

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 28
+  productGUID: 310723f930934109affb7b34a80574c5
+  companyName: Sector07
+  productName: Rift Run
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  defaultIsNativeResolution: 0
+  fullscreenMode: 3
+  resizableWindow: 1
+  runInBackground: 0
+  m_ActiveColorSpace: 0
+  activeInputHandler: 0
+  forceSingleInstance: 1
+  applicationIdentifier:
+    Standalone: com.sector07.riftrun
+  scriptingBackend:
+    Standalone: 0
+  bundleVersion: 0.1.0

@@ -1,5 +1,10 @@
 # Project instructions
 
+## PC development on unity/first-flight
+
+- The owner requested a single-player PC game in Unity first, with multiplayer later. Read `docs/UNITY_ROADMAP.md` and `docs/PC_PREVIEW.md`. Keep the existing Roblox source, saved place, and raw assets intact. The Roblox Studio workflow below applies to changes to the Roblox version.
+- Run `git lfs pull` and `python -B tools/StageFlight.py` before opening the Unity project. Keep shared rules under `Unity/Assets/RiftRun/Core`. Run `dotnet run --project Checks -c Release` and record which renderer was exercised. Validate both Play and a Windows player in Unity before calling the Unity build complete.
+
 ## Current scope
 
 - Owner request (2026-10-20): transfer the current game to another development computer through private GitHub repository `glinko/descent-roblox`. The canonical entry point is root `ProjectDescent.rbxlx`; keep its saved scripts identical to `src`. Large place/GLB files use Git LFS. Fresh five-airframe 16–18k candidates live in `assets/incoming/fleet-lowpoly-20261015` and are NOT installed into the current fleet. See `docs/TRANSFER.md` and `docs/IMPLEMENTATION_HANDOFF.md`. Preserve existing local snapshots; ignore new snapshots in Git. This transfer does not authorize publishing the Roblox experience.

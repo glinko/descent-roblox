@@ -1,0 +1,205 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+using N = System.Numerics;
+using K = UnityEngine.KeyCode;
+
+namespace RiftRun
+{
+    // Built-in pipeline, Windows target. All simulation and UI state live in Core/View.
+    public sealed class FlightHost : MonoBehaviour,IStage,IOverlay
+    {
+        sealed class Part { public Mesh Data; public Material Surface; }
+        readonly Dictionary<string,List<Part>> models=new Dictionary<string,List<Part>>();
+        readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
+        readonly AudioClip[] sounds=new AudioClip[4];
+        Session session;
+        AudioSource source;
+        Camera lens;
+        MaterialPropertyBlock props;
+        GUIStyle label;
+        Shader shader;
+        string root;
+        Vector3 lastMouse;
+        bool ignoreMouse;
+        static Vector3 U(N.Vector3 v)=>new Vector3(v.X,v.Y,v.Z);
+        static Color C(uint rgb,float opacity=1)=>new Color((rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f,opacity);
+        static bool Press(K k)=>Input.GetKeyDown(k);
+        static int Axis(K positive,K negative)=>(Input.GetKey(positive)?1:0)-(Input.GetKey(negative)?1:0);
+
+        void Awake()
+        {
+            root=Path.Combine(Application.streamingAssetsPath,"RiftRun");
+            if(!File.Exists(Path.Combine(root,"Striker.rfm")))
+                throw new FileNotFoundException("From repository root run python tools/StageFlight.py before opening Unity.");
+            session=new Session(Path.Combine(Application.persistentDataPath,"pilot.ini"));
+            shader=Resources.Load<Shader>("FlightSurface");
+            if(shader==null)throw new InvalidOperationException("Missing FlightSurface shader");
+            lens=gameObject.AddComponent<Camera>();
+            lens.clearFlags=CameraClearFlags.SolidColor;
+            lens.backgroundColor=C(0x081320);
+            lens.nearClipPlane=.08f; lens.farClipPlane=620;
+            gameObject.AddComponent<AudioListener>();
+            source=gameObject.AddComponent<AudioSource>();
+            source.playOnAwake=false;
+            string[] ids={"laser-shot","hit-confirm","shield-hit","hull-hit"};
+            for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
+            session.Play=cue=>source.PlayOneShot(sounds[(int)cue],cue==Cue.Laser?.34f:.55f);
+            props=new MaterialPropertyBlock();
+            foreach(var g in Geometry.Build(new Level())) Add("station",g);
+            foreach(var g in Geometry.Read(root,"Reactor"))Add("Reactor",g);
+            Add("orb",Stage.Orb());Add("ring",Stage.Loop());Add("drone",Stage.Drone());
+            Add("backdrop",Backdrop());
+            lastMouse=Input.mousePosition;
+            Application.targetFrameRate=90;
+        }
+
+        AudioClip LoadCue(string id)
+        {
+            // The repository contains four fixed PCM WAV exports, 16-bit mono.
+            byte[] b=File.ReadAllBytes(Path.Combine(root,id+".wav"));
+            if(b.Length<44 || BitConverter.ToInt32(b,24)!=22050 || BitConverter.ToInt16(b,34)!=16 ||
+                BitConverter.ToInt16(b,22)!=1 || BitConverter.ToInt32(b,40)!=b.Length-44)
+                throw new InvalidDataException(id);
+            var data=new float[(b.Length-44)/2];
+            for(int i=0;i<data.Length;i++)data[i]=BitConverter.ToInt16(b,44+i*2)/32768f;
+            var clip=AudioClip.Create(id,data.Length,1,22050,false);
+            clip.SetData(data,0);
+            return clip;
+        }
+        static Geometry Backdrop()
+        {
+            var g=new Geometry{Texture="Hangar-original"};
+            g.Panel(N.Vector3.Zero,V.X,-V.Y,0xbacbe0);
+            return g;
+        }
+        Texture2D Surface(string key,bool linear=false)
+        {
+            if(textures.TryGetValue(key,out var cached))return cached;
+            string path=Path.Combine(root,key);
+            var tex=new Texture2D(2,2,TextureFormat.RGBA32,true,linear){name=key,filterMode=FilterMode.Trilinear};
+            if(!ImageConversion.LoadImage(tex,File.ReadAllBytes(path+(File.Exists(path+".png")?".png":".jpg")),true))
+                throw new InvalidDataException(path);
+            textures.Add(key,tex);return tex;
+        }
+        void Add(string key,Geometry g)
+        {
+            var mesh=new Mesh{name=key};
+            mesh.SetVertices(g.Vertices.ConvertAll(U));
+            mesh.SetNormals(g.Normals.ConvertAll(U));
+            mesh.SetUVs(0,g.UV.ConvertAll(v=>new Vector2(v.X,1-v.Y)));
+            mesh.SetColors(g.Tint.ConvertAll(c=>C(c)));
+            mesh.SetTriangles(g.Indices.ConvertAll(i=>(int)i),0,true);
+            mesh.UploadMeshData(true);
+            var mat=new Material(shader){name=key};
+            if(g.Glow)mat.SetFloat("_Mode",3);
+            else if(key=="backdrop" || g.Texture.StartsWith("steel"))
+            {
+                mat.SetFloat("_Mode",key=="backdrop"?4:1);
+                mat.SetTexture("_MainTex",Surface(g.Texture));
+            }
+            else if(g.Texture.Length>0)
+            {
+                mat.SetFloat("_Mode",2);
+                mat.SetTexture("_MainTex",Surface(g.Texture+"_base"));
+                mat.SetTexture("_Orm",Surface(g.Texture+"_orm",true));
+                mat.SetTexture("_Detail",Surface(g.Texture+"_normal",true));
+            }
+            if(!models.ContainsKey(key))models.Add(key,new List<Part>());
+            models[key].Add(new Part{Data=mesh,Surface=mat});
+        }
+        public void Mesh(string key,N.Vector3 pos,N.Quaternion rotation,N.Vector3 scale,uint tint)
+        {
+            if(!models.ContainsKey(key)) foreach(var g in Geometry.Read(root,key))Add(key,g);
+            var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
+            props.SetColor("_Tint",C(tint));
+            foreach(var item in models[key])
+                Graphics.DrawMesh(item.Data,matrix,item.Surface,0,lens,0,props,ShadowCastingMode.Off,false,null,LightProbeUsage.Off,null);
+        }
+        void Update()
+        {
+            var s=session;
+            bool was=s.InFlight;
+            var mouse=Input.mousePosition;
+            var delta=mouse-lastMouse; lastMouse=mouse;
+            var f=new Frame{
+                Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
+                Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
+                Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
+                Tab=Press(K.Tab),Help=Press(K.F1),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
+                Controls=new Command{Move=new N.Vector3(Axis(K.D,K.A),Axis(K.Space,K.LeftControl),Axis(K.W,K.S)),
+                    Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
+                    Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
+            };
+            if(ignoreMouse) f.Delta=N.Vector2.Zero;
+            s.Update(f,Screen.width,Screen.height);
+            ignoreMouse=was!=s.InFlight;
+            if(ignoreMouse) SetLock(s.InFlight);
+            if(s.Quit) { Application.Quit();
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying=false;
+#endif
+                return;
+            }
+            lens.transform.SetPositionAndRotation(U(s.Eye),Quaternion.LookRotation(U(s.Forward),U(s.Up)));
+            lens.fieldOfView=s.Lens;
+            if(s.Bay)
+            {
+                float y=50*Mathf.Tan(s.Lens*Mathf.Deg2Rad*.5f)*Mathf.Max(1,lens.aspect*9/16);
+                Mesh("backdrop",V.Z*50,N.Quaternion.Identity,new N.Vector3(y*16/9,y,1),0xffffff);
+            }
+            Stage.Draw(s,this);
+        }
+        static void SetLock(bool flight)
+        {
+            Cursor.lockState=flight?CursorLockMode.Locked:CursorLockMode.None;
+            Cursor.visible=!flight;
+        }
+        void OnApplicationFocus(bool focus)
+        {
+            if(focus || session==null || !session.InFlight)return;
+            session.Mode=ScreenMode.Pause; SetLock(false);
+        }
+        void OnDestroy()
+        {
+            SetLock(false);
+            session?.Save();
+            foreach(var group in models.Values) foreach(var part in group){ Destroy(part.Data);Destroy(part.Surface); }
+            foreach(var texture in textures.Values) Destroy(texture);
+            foreach(var clip in sounds) if(clip) Destroy(clip);
+            if(label!=null && label.font)Destroy(label.font);
+        }
+        void OnGUI()
+        {
+            if(session==null || Event.current.type!=EventType.Repaint) return;
+            if(label==null)label=new GUIStyle(GUI.skin.label){font=Font.CreateDynamicFontFromOSFont("Segoe UI",28),padding=new RectOffset(),alignment=TextAnchor.MiddleLeft};
+            var saved=GUI.matrix;
+            GUI.matrix=Matrix4x4.Scale(new Vector3(session.Scale,session.Scale,1));
+            Interface.Draw(session,this);GUI.matrix=saved;
+        }
+        public void Text(string text,float x,float y,float size,uint color,float anchor,bool heavy)
+        {
+            label.fontStyle=heavy?FontStyle.Bold:FontStyle.Normal;
+            label.fontSize=Mathf.RoundToInt(size);
+            label.normal.textColor=C(color);
+            var content=new GUIContent(text);
+            float width=label.CalcSize(content).x+4;
+            GUI.Label(new Rect(x-width*anchor,y-size*.25f,width,size*1.5f),content,label);
+        }
+        public void Rect(float x,float y,float w,float h,uint color,float alpha)
+        {
+            GUI.color=C(color,alpha); GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture); GUI.color=Color.white;
+        }
+        public void Line(float x,float y,float ex,float ey,float width,uint color)
+        {
+            var matrix=GUI.matrix;
+            var dir=new Vector2(ex-x,ey-y);
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg,new Vector2(x,y));
+            Rect(x,y-width*.5f,dir.magnitude,width,color,1);
+            GUI.matrix=matrix;
+        }
+    }
+}

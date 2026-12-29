@@ -1,3 +1,15 @@
+# Rift Run · Сектор 07
+
+**PC 0.1 для Windows x64** — свободный полёт и одиночная миссия, шесть кораблей, станция и кристальные пещеры. Ветка `unity/first-flight` сохраняет исходную игру Roblox. Разработка версии для PC ведётся отдельно.
+
+**[Как запустить и собрать игру](docs/PC_PREVIEW.md)** · **[Проект игры и дорожная карта](docs/UNITY_ROADMAP.md)** · **[Памятка игроку](Desktop/PLAY.txt)**
+
+Автономная пробная версия для Windows использует raylib и тот же код C#, что и [проект Unity](Unity). Проверка сцены и сборка Unity Player ещё впереди. Для разработки после `git lfs pull` выполните `python -B tools/StageFlight.py`, затем откройте в Unity папку `Unity`.
+
+![Rift Run — вылет к центральному узлу](docs/evidence/pc/flight.png)
+
+---
+
 > Transfer checkpoint 2026-10-20: the full saved place, source tree, imported assets and fresh low-poly candidates are included. Large binary files use Git LFS. See [setup on another computer](docs/TRANSFER.md) and [development handoff](docs/IMPLEMENTATION_HANDOFF.md).
 
 # Project Descent

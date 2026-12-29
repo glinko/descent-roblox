@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <DefineConstants Condition="'$(EditorCheck)' != 'false'">UNITY_EDITOR</DefineConstants>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(UnityManaged)/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(UnityManaged)/UnityEditor*.dll" Private="false" Condition="'$(EditorCheck)' != 'false'" />
+    <Compile Include="../Unity/Assets/RiftRun/**/*.cs" Exclude="../Unity/Assets/RiftRun/Editor/*.cs" />
+    <Compile Include="../Unity/Assets/RiftRun/Editor/*.cs" Condition="'$(EditorCheck)' != 'false'" />
+  </ItemGroup>
+  <Target Name="NeedUnity" BeforeTargets="ResolveReferences" Condition="!Exists('$(UnityManaged)/UnityEngine.CoreModule.dll')">
+    <Error Text="Pass -p:UnityManaged=.../Editor/Data/Managed/UnityEngine" />
+  </Target>
+</Project>
