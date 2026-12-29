@@ -8,7 +8,8 @@ namespace Deathsend
     internal sealed class Verification
     {
         readonly Session session;
-        readonly Action<string> Capture,Log;
+        readonly Action<string> writeFrame,Log;
+        readonly HashSet<string> captured=new HashSet<string>();
         int stage,framesInStage,probeFrame,reportFrames;
         readonly HashSet<string> charts=new HashSet<string>();
         string chartName;
@@ -16,7 +17,57 @@ namespace Deathsend
         public bool Done {get;private set;}
         public Verification(Session session,Action<string> capture,Action<string> log)
         {
-            this.session=session; Capture=capture; Log=log;
+            this.session=session; writeFrame=capture; Log=log;
+        }
+        void Capture(string name)
+        {
+            if(captured.Add(name)) writeFrame(name);
+        }
+        // Fly Meltdown with the same inputs as a player. Never move the pilot or targets directly.
+        void Meltdown(int width,int height)
+        {
+            var s=session;
+            var g=s.Game;
+            if(g==null || g.Kind!=Activity.Meltdown)throw new InvalidOperationException("Meltdown unavailable");
+            if(s.Mode==ScreenMode.Report)
+            {
+                if(g.State!=Phase.Won || !g.Carrying || s.Record!=g.Score)
+                    throw new InvalidOperationException("Meltdown extraction failed");
+                if(++reportFrames==2)Capture("extraction");
+                if(reportFrames>=7)
+                {
+                    s.Update(new Frame{Tab=true},width,height);
+                    if(s.Mode!=ScreenMode.Bay)throw new InvalidOperationException("No return from Meltdown");
+                    Next();
+                }
+                return;
+            }
+            if(!s.InFlight)throw new InvalidOperationException("Meltdown interrupted");
+            var p=g.P;
+            for(int i=0;i<6 && s.InFlight;i++)
+            {
+                bool escape=g.State==Phase.Escape;
+                var target=g.State==Phase.Reactor?g.Reactor:g.Goal==Level.RelayA?g.A:g.B;
+                bool attack=!escape && V.Distance(p.Pos,target.Pos)<46 && g.Map.Visible(p.Pos,target.Pos,target!=g.Reactor);
+                var q=N.Quaternion.Inverse(p.Rotation);
+                var d=V.Apply(q,V.Unit((attack?target.Pos:g.Hint)-p.Pos));
+                var look=new N.Vector2(MathF.Atan2(d.X,d.Z),-MathF.Asin(Math.Clamp(d.Y,-1,1)));
+                bool firing=attack && d.Z>.991f;
+                s.Update(new Frame{Dt=Sortie.StepSeconds,Delta=look*(.06f/.0038f),
+                    Tab=escape && !g.Carrying && !g.Salvage,
+                    Controls=new Command{Move=attack?N.Vector3.Zero:V.Apply(q,V.Limit((g.Hint-p.Pos)/15,1)),
+                        Brake=attack,Fire=firing,Salvo=firing && g.Lock==g.Reactor && p.Missiles==6}},width,height);
+            }
+            if(g.State==Phase.Relays && g.Beam>0 && g.Confirm>0)Capture("relay-hit");
+            if(g.State==Phase.Reactor && g.Reactor.Hp<g.Reactor.MaxHp && g.Beam>0)Capture("reactor-hit");
+            int outbound=0;
+            foreach(var shot in g.Shots)if(shot.Lock==g.Reactor && shot.Age>.12f)outbound++;
+            if(outbound==3)Capture("salvo");
+            if(g.State==Phase.Escape)
+            {
+                Capture("meltdown");
+                if(g.Carrying)Capture("recorder");
+            }
         }
         void Next()
         {
@@ -123,18 +174,30 @@ namespace Deathsend
             {
                 if(s.Profile.Child==0 || s.Profile.Completed!=3 || s.Profile.Qualification!=3)
                     throw new InvalidOperationException("Missing Genesis or trial");
+                if(framesInStage==1)
+                {
+                    Click(260,s.Height-60);
+                    if(s.Choice!=Activity.Meltdown)throw new InvalidOperationException("Meltdown selection");
+                    PressFrame(new Frame{Action=true});
+                    return;
+                }
+                Meltdown(width,height);
+                return;
+            }
+            if(stage==7)
+            {
                 Click(100,s.Height-60);
                 if(!s.Free)throw new InvalidOperationException("Free flight");
                 PressFrame(new Frame{Action=true}); Next();return;
             }
-            if(stage==7)
+            if(stage==8)
             {
                 PressFrame(new Frame{Dt=.016f,Controls=new Command{Move=V.Z},Camera=framesInStage==26});
                 if(framesInStage==18 || framesInStage==34)Capture(s.Cockpit?"cockpit":"external");
                 if(framesInStage>40){PressFrame(new Frame{Back=true});Next();}
                 return;
             }
-            if(stage==8)
+            if(stage==9)
             {
                 if(s.Mode!=ScreenMode.Pause)throw new InvalidOperationException("Lost pause");
                 Capture("pause");
@@ -153,6 +216,10 @@ namespace Deathsend
             {
                 if(!s.Bay || !s.Cockpit || s.Profile.Generation!=1)
                     throw new InvalidOperationException("Incomplete return to hangar");
+                foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
+                    "chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
+                    "relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
+                    if(!captured.Contains(name))throw new InvalidOperationException("Probe missed "+name);
                 Done=true;
             }
         }

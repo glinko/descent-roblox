@@ -9,6 +9,7 @@ Brood_Talon 19500 triangles, 1 materials
 Reactor 61296 triangles, 6 materials
 
 Simulation only | dotnet run --project Checks -c Release | selected output
+PASS • 50 runtime files verified, missing and damaged models and invalid indexes rejected
 Level: 287 cells, reachable 286
 PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
 PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
@@ -17,9 +18,9 @@ PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+5
 PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
 PASS • chart controls and 8 passable variants, receiver to dock 700–820 m to 300 m
 PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses
-PASS • 1280x720 input route through Genesis, 3057 frame updates, 36 view states
-PASS • 960x720 input route through Genesis, 3057 frame updates, 36 view states
-PASS • 1920x1080 input route through Genesis, 3057 frame updates, 36 view states
+PASS • 1280x720 input route through Genesis and Meltdown, 3621 frame updates, 42 view states
+PASS • 960x720 input route through Genesis and Meltdown, 3621 frame updates, 42 view states
+PASS • 1920x1080 input route through Genesis and Meltdown, 3621 frame updates, 42 view states
 DEATHSEND Striker race 29.4s • duel 10.4s • Genesis 1 • 132 bugs
 DEATHSEND Brood_Talon race 31.5s • duel 11.1s • Genesis 1 • 142 bugs
 DEATHSEND Tideborne_Hunter race 25.6s • duel 9.5s • Genesis 1 • 122 bugs
@@ -34,7 +35,7 @@ Sortie Venom_Crest: Won, t=22.0, armor=75 pos=<0.029017562, -6.8991933, -128.197
 Sortie Aether_Sphere: Won, t=25.1, armor=95 pos=<0.02663404, -6.815828, -128.25641> goal=<0, 0, -132>
 Sortie Obsidian_Warden: Won, t=26.9, armor=165 pos=<0.03095465, -6.9711366, -128.15933> goal=<0, 0, -132>
 Sortie Striker: Won, t=27.9, armor=100 pos=<-0.00042838915, 0.37455237, -124.26074> goal=<0, 0, -132>
-PASS: 207964 checks
+PASS: 209749 checks
 
 C# 9.0 / Unity editor compiler 4.3.1-3.22526.13 / .NET Standard 2.1 / warnings as errors
 Editor assembly references: OK

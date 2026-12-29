@@ -34,10 +34,22 @@ namespace Deathsend
 
         void Awake()
         {
+            review=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsVerify")>=0;
+            try { StartFlight(); }
+            catch(Exception ex)
+            {
+                enabled=false;
+                Debug.LogException(ex);
+                if(review)EndVerification(2);
+            }
+        }
+        void StartFlight()
+        {
             root=Path.Combine(Application.streamingAssetsPath,"Deathsend");
             if(!File.Exists(Path.Combine(root,"Striker.rfm")))
                 throw new FileNotFoundException("From repository root run python tools/StageFlight.py before opening Unity.");
-            review=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsVerify")>=0;
+            if(review && !Application.isEditor)
+                Debug.Log("DEATHSEND ASSETS "+FlightFiles.Verify(root,Resources.Load<TextAsset>("DeathsendFiles").text));
             session=review?new Session(null,416013):new Session(Path.Combine(Application.persistentDataPath,"pilot.ini"));
             shader=Resources.Load<Shader>("FlightSurface");
             if(shader==null || !shader.isSupported)throw new InvalidOperationException("Missing or unsupported FlightSurface shader");

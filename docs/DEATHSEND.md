@@ -62,7 +62,7 @@ python -B tools/StageFlight.py
 dotnet run --project Checks -c Release
 ```
 
-Если репозиторий уже клонирован, после сохранения правок переключитесь на ветку `unity/deathsend` и начните с `git lfs pull`. Скрипт подготовки проверяет семь GLB и восстанавливает локальные модели и материалы в `Unity/Assets/StreamingAssets/Deathsend`. Директория исключена из Git. Сам ангар создаётся в 3D кодом [Machines.cs](../Unity/Assets/Deathsend/View/Machines.cs).
+Если репозиторий уже клонирован, после сохранения правок переключитесь на ветку `unity/deathsend` и начните с `git lfs pull`. Скрипт подготовки проверяет семь GLB и восстанавливает локальные модели и материалы в `Unity/Assets/StreamingAssets/Deathsend`. Директория исключена из Git. Состав и контрольные суммы 50 файлов должны совпасть с [ведомостью](../Unity/Assets/Deathsend/Resources/DeathsendFiles.txt). При несовпадении проверьте версию исходных моделей и загрузку Git LFS. Сам ангар создаётся в 3D кодом [Machines.cs](../Unity/Assets/Deathsend/View/Machines.cs).
 
 Откройте каталог `Unity` и сцену `Assets/Deathsend/Deathsend.unity`. В режиме Play у объекта DEATHSEND создаются камера и модели. В меню **DEATHSEND → Build Windows x64** собирается `Builds/Windows/DEATHSEND.exe`. Для распространения необходима вся папка Windows. Старая версия под raylib заморожена на [отдельной ветке](https://github.com/glinko/descent-roblox/tree/unity/first-flight).
 
@@ -78,7 +78,7 @@ $logs=(New-Item -Force -ItemType Directory -Path .\Builds\Logs).FullName
 & .\Builds\Windows\DEATHSEND.exe -dsVerify -screen-width 1280 -screen-height 720 -screen-fullscreen 0 -logFile "$logs\Player.log" | Out-Host
 ```
 
-Параметр `-dsVerify` использует отдельный профиль в памяти. Он запускает автоматические вылеты с клавиатурными командами, переключение камер, архив и паузу. В Windows Player создаются кадры в `Validation\Windows` внутри каталога профиля. В пакетном режиме редактора захват кадров отключён. В журнале должны быть результаты `DEATHSEND VERIFY PASS` и код выхода 0. Отдельно проверяются работа реальной мыши, звук и читаемость текста.
+Параметр `-dsVerify` использует отдельный профиль в памяти. Он проверяет выбор шести кораблей, гонку, бой, три рейса до Genesis, карту, мастерскую, Meltdown с залпом по реактору и спасением самописца, свободный полёт, переключение камер, архив и паузу. В Windows Player создаются кадры в `Validation\Windows` внутри каталога профиля. В пакетном режиме редактора захват кадров отключён. В журнале должны быть результаты `DEATHSEND VERIFY PASS` и код выхода 0. Отдельно проверяются работа реальной мыши, звук и читаемость текста.
 
 ## Ресурсы
 

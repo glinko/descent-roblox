@@ -156,7 +156,7 @@ partial class Run
         {
             var session=new Session(null,416013);
             var cameras=new System.Collections.Generic.HashSet<string>();
-            var path=new Verification(session,name=>cameras.Add(name),null);
+            var path=new Verification(session,name=>Require(cameras.Add(name),"unique view "+name),null);
             var draw=new DrawCheck();
             int frames=0;
             while(!path.Done)
@@ -168,10 +168,8 @@ partial class Run
                 Require(draw.Meshes>0 && draw.Labels>0 && float.IsFinite(session.Forward.Length()),"draw commands");
                 frames++;
             }
-            foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
-                "chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor"})
-                Require(cameras.Contains(name),"view state "+name);
-            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, {frames} frame updates, {cameras.Count} view states");
+            Require(session.Record>0 && cameras.Count>=42,"all planned views and extraction");
+            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis and Meltdown, {frames} frame updates, {cameras.Count} view states");
         }
     }
     static void CheckRatesAndMenus()

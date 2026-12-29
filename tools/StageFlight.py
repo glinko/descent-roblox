@@ -77,16 +77,31 @@ def main():
     stage_mesh(ART/"fleet/BroodTalon_LowPoly_Roblox.glb",
                "ba37e54833501434f69f43a23266b43800adac219dea307a5fd37b0bfb834cfe","Brood_Talon",5.5)
     stage_mesh(ART/"reactor/scifi_reactor_core.glb",json.loads((ART/"reactor/manifest.json").read_text())["sourceSha256"],"Reactor",18)
+    sounds = ["hit-confirm", "hull-hit", "laser-shot", "shield-hit"]
     for path in [ART/"textures/station/steel-panels-dark.png",
-                 ART/"textures/station/steel-panels-light.png", *sorted((ART/"audio").glob("*.wav"))]:
+                 ART/"textures/station/steel-panels-light.png", *(ART/"audio"/(name+".wav") for name in sounds)]:
         if path.stat().st_size < 1000:
             raise ValueError(f"Missing {path}, run git lfs pull")
         shutil.copyfile(path,DEST/path.name)
-    (DEST/"Credits.txt").write_text("SciFi Reactor Core by iedalton (CC BY 4.0)\n"
-        "https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668\n"
-        "https://creativecommons.org/licenses/by/4.0/\n"
-        "Recentered, rescaled, axes and winding converted, in-game lighting and core glow added.\n"
-        "Ships supplied by project owner. Original station panels and synthesized cues.\n",encoding="utf-8")
+    (DEST/"Credits.txt").write_bytes(b"SciFi Reactor Core by iedalton (CC BY 4.0)\n"
+        b"https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668\n"
+        b"https://creativecommons.org/licenses/by/4.0/\n"
+        b"Recentered, rescaled, axes and winding converted, in-game lighting and core glow added.\n"
+        b"Ships supplied by project owner. Original station panels and synthesized cues.\n")
+    index = ROOT / "Unity/Assets/Deathsend/Resources/DeathsendFiles.txt"
+    entries = index.read_text(encoding="utf-8").splitlines()
+    staged = {p.name for p in DEST.iterdir() if p.suffix.lower() != ".meta"}
+    if len(entries) != 50 or len(staged) != 50:
+        raise ValueError("Expected exactly 50 indexed resources in StreamingAssets/Deathsend")
+    for entry in entries:
+        expected, name = entry.split("  ", 1)
+        if name not in staged:
+            raise ValueError(f"Missing or repeated resource: {name}")
+        staged.remove(name)
+        path = DEST / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Asset mismatch: {name}. Check the source and the tracked resource index.")
+    print(f"Verified {len(entries)} runtime resources")
 
 
 if __name__ == "__main__":
