@@ -60,7 +60,8 @@ namespace Deathsend
                 R(30,y,300,334,Ink,.925f);R(30,y,3,334,ship.Tint);
                 T($"КОРПУС  0{s.Index+1}   /   06",51,y+18,15,ship.Tint,0,true);
                 T(ship.Name,51,y+45,ship.Name.Length>13?21:27,White,0,true);
-                T(ship.Class,51,y+81,17,Muted);
+                var part=campaign?mind.Installed(s.Index):Module.Empty;
+                T(part==Module.Empty?ship.Class:Continuity.PartName(part)+"   /   ON",51,y+81,17,part==Module.Empty?Muted:Cyan);
                 int speed=(int)Round(ship.Speed*(campaign && mind.HasBoost(s.Index)?1.12f:1));
                 Meter("СКОРОСТЬ",speed+" м/с",speed/70f,51,y+120,253,ship.Tint);
                 Meter("МАНЁВР",ship.Agility+"°/с",ship.Agility/200f,51,y+163,253,ship.Tint);
@@ -74,6 +75,11 @@ namespace Deathsend
                 T(campaign?mind.Title:s.Free?"Свободный полёт":race?"Вертикаль":duel?"Боевой допуск":"Meltdown",x+20,y+48,21,White,0,true);
                 string[] info;
                 if(campaign && !mind.Unlocked)info=new[]{"Требуется допуск.","Пройдите гонку за 95 с","или победите в бою.","Достаточно одного испытания."};
+                else if(campaign && mind.Gateway && mind.Returning==0)info=new[]{
+                    mind.Cargo>0?"Кварц на борту":"Добыча в HOLLOW",
+                    $"Груз   {s.Planned} / {ship.Hold}    •    +{mind.Quote(s.Planned)} жучков",
+                    $"С грузом в гроте   {Round(ship.Speed*mind.Throttle(s.Index,s.Planned,true))} м/с",
+                    mind.Child>0?"Genesis    DS-"+mind.Child:"Цель рейса   /   Genesis"};
                 else if(campaign)info=new[]{
                     mind.Active?"Скрим установлен":mind.Contract<2?"Груз ждёт в NEXUS":"Добыча в HOLLOW",
                     mind.Returning>0?"Оплачено   +"+mind.Returning:"Оплата от "+mind.Pay+" жучков",
@@ -85,8 +91,12 @@ namespace Deathsend
                 else info=new[]{"Уничтожьте узлы и реактор.","До выхода   45 секунд","Tab — забрать самописец","Рекорд    "+s.Record};
                 for(int i=0;i<info.Length;i++)T(info[i],x+20,y+99+i*33,16,i==0?White:Muted);
                 R(x+20,y+241,260,1,0x34516b);
-                T(mind.Unlocked?"ДОПУСК ПОЛУЧЕН":"КВАЛИФИКАЦИЯ",x+20,y+263,16,mind.Unlocked?Cyan:Gold,0,true);
-                T(mind.Unlocked?"NEXUS   /   локальная копия":"Нужна гонка или бой",x+20,y+291,15,Muted);
+                if(s.CanPlan)Button($"C    КВАРЦ     {s.Planned} / {ship.Hold}    >",x+20,y+261,260,49,s.CycleLoad,false,16);
+                else
+                {
+                    T(mind.Unlocked?"ДОПУСК ПОЛУЧЕН":"КВАЛИФИКАЦИЯ",x+20,y+263,16,mind.Unlocked?Cyan:Gold,0,true);
+                    T(mind.Unlocked?"NEXUS   /   локальная копия":"Нужна гонка или бой",x+20,y+291,15,Muted);
+                }
                 Button("<",m-285,mid+16,47,54,()=>s.Cycle(-1),false,24);
                 Button(">",m+238,mid+16,47,54,()=>s.Cycle(1),false,24);
                 R(0,h-144,w,144,Ink,.955f);R(0,h-145,w,1,0x305069);
@@ -97,10 +107,45 @@ namespace Deathsend
                     m-178,h-90,356,62,()=>{if(campaign&&!mind.Unlocked)s.Choose(Activity.Racing);else s.Launch();},true,19);
                 if(campaign && mind.Unlocked && !mind.Active)
                 {
-                    Button("РЕМОНТ   "+mind.RepairPrice(s.Index),w-356,h-86,150,54,()=>s.Service(false),false,15);
-                    Button(mind.HasBoost(s.Index)?"ТЯГА  +12%":"ТЯГА +12%   18",w-194,h-86,164,54,()=>s.Service(true),false,15);
+                    Button("РЕМОНТ   "+mind.RepairPrice(s.Index),w-372,h-86,138,54,s.Service,false,15);
+                    Button("U    МАСТЕРСКАЯ",w-222,h-86,192,54,s.Workshop,false,15);
                 }
                 else T("A / D     ВЫБОР КОРПУСА",w-42,h-70,16,Muted,1,true);
+                return;
+            }
+            if(s.Mode==ScreenMode.Workshop)
+            {
+                var mind=s.Profile;
+                var current=mind.Installed(s.Index);
+                float x=m-420,y=mid-287;
+                R(0,0,w,h,Ink,.8f); R(x-36,y-14,912,604,Ink);
+                R(x-36,y-14,912,3,Cyan);
+                T("МАСТЕРСКАЯ   /   "+s.Hull.Name,x,y+17,24,White,0,true);
+                T(mind.Bugs+"   ЖУЧКОВ",x+840,y+22,18,Gold,1,true);
+                T("Один модуль на корпус. При замене возвращается половина цены старого.",x,y+75,17,Ice);
+                string[] info={"","Скорость без груза   "+s.Hull.Speed+" → "+Round(s.Hull.Speed*1.12f)+" м/с",
+                    "Щит при вылете   35 → 70","Ракеты при вылете   6 → 12"};
+                for(int i=1;i<=3;i++)
+                {
+                    var part=(Module)i;
+                    float row=y+123+(i-1)*94;
+                    bool installed=part==current;
+                    R(x,row,840,82,installed?0x143b47u:0x112638u);
+                    R(x,row,3,82,installed?Cyan:Muted);
+                    T(Continuity.PartName(part),x+22,row+11,20,installed?Cyan:White,0,true);
+                    T(info[i],x+22,row+45,16,Muted);
+                    T($"{Continuity.Cost(part)} Ж",x+518,row+30,17,Gold,1,true);
+                    if(installed)T("УСТАНОВЛЕНО",x+692,row+29,16,Cyan,.5f,true);
+                    else
+                    {
+                        string verb=current==Module.Empty?"КУПИТЬ":"ЗАМЕНИТЬ";
+                        Button(verb+"    −"+mind.Price(s.Index,part)+" Ж",x+564,row+15,255,51,()=>s.Equip(part),false,16);
+                    }
+                }
+                T(s.MessageTime>0?s.Message:"Только для кампании. При потере корабля модуль пропадает.",x,y+429,17,s.MessageTime>0?Gold:Muted);
+                if(current!=Module.Empty)
+                    Button("ПРОДАТЬ МОДУЛЬ    +"+Continuity.Cost(current)/2+" Ж",x,y+496,334,56,()=>s.Equip(Module.Empty),false,16);
+                Button("В АНГАР    /    ESC",x+492,y+496,348,56,()=>s.Mode=ScreenMode.Bay,true,17);
                 return;
             }
             if(s.Mode==ScreenMode.Archive)
@@ -153,14 +198,21 @@ namespace Deathsend
                 Button(s.Invert?"ИНВЕРСИЯ   ВКЛ":"ИНВЕРСИЯ   ВЫКЛ",r,y+269,306,44,()=>s.Invert=!s.Invert);
                 Button(s.Quiet?"ЗВУК   ВЫКЛ":"ЗВУК   ВКЛ",r,y+325,306,44,()=>s.Quiet=!s.Quiet);
                 R(x,y+407,766,1,0x35546a);
-                T("Ромб ведёт через ближайший проём. В кампании F тратит 4 жучка на ремонт.",x,y+428,18);
-                T("J в ангаре — архив. Лазер после полного перегрева блокируется на 6 секунд.",x,y+459,18);
+                T("M — схема трассы или рейса. Ромб указывает следующий проём.",x,y+418,17);
+                T("J — архив в ангаре. F в рейсе восстанавливает до 20 брони за 4 жучка.",x,y+445,17);
+                T("C — количество кварца до погрузки. Полный перегрев блокирует лазер на 6 с.",x,y+472,17);
                 T("SciFi Reactor Core   /   iedalton, CC BY 4.0   /   Credits.txt",x,y+512,15,Muted);
                 Button("НАЗАД    /    ESC",x,y+559,760,55,()=>{s.Mode=s.Behind;s.Save();},true);
                 return;
             }
             var game=s.Game;
             if(game==null)return;
+            if(s.Mode==ScreenMode.Map)
+            {
+                if(!click)s.Chart.Draw(ui,m,mid);
+                Button("M     ПРОДОЛЖИТЬ",m+201,mid+216,309,55,s.Resume,true,17);
+                return;
+            }
             if(s.Mode==ScreenMode.ConfirmLoss)
             {
                 R(0,0,w,h,Ink,.84f); R(m-298,mid-168,596,336,Ink);
@@ -189,7 +241,7 @@ namespace Deathsend
                 Button(pause?"ПРОДОЛЖИТЬ":home?"В АНГАР    /    ENTER":"ЕЩЁ ВЫЛЕТ",m-195,mid-56,390,50,()=>{if(pause)s.Resume();else if(home)s.Dock();else s.Launch();},true);
                 if(pause && !expedition) Button("ЗАНОВО   /   R",m-195,mid+6,390,48,s.Launch);
                 else if(pause)Button("ПОКИНУТЬ КОРПУС…",m-195,mid+6,390,48,()=>s.Mode=ScreenMode.ConfirmLoss,false,16);
-                else if(expedition)T(!won?(game.Profile.Active?"Попробуйте перезапуск":"Загружен резервный корпус"):game.Job==0?"ПЕРЕМЫЧКА ОТКРЫТА":game.Job==1?"ПОРТАЛ HOLLOW АКТИВЕН":"GENESIS   /   DS-"+game.Profile.Child,m,mid+19,16,Gold,.5f,true);
+                else if(expedition)T(!won?(game.Profile.Active?"Попробуйте перезапуск":"Загружен резервный корпус"):game.Job==0?$"До дока   {game.DetourMeters} м   →   {game.DirectMeters} м":game.Job==1?"ПОРТАЛ HOLLOW АКТИВЕН":"GENESIS   /   DS-"+game.Profile.Child,m,mid+19,16,Gold,.5f,true);
                 else if(game.Trial && won)T(s.Profile.Unlocked?"ДОПУСК В КАМПАНИЮ ПОЛУЧЕН":"ОШИБКА ЗАПИСИ",m,mid+20,16,Gold,.5f,true);
                 else T(won ? "ЛУЧШИЙ СЧЁТ    "+Math.Max(s.Record,game.Score) :
                     (game.P.Armor<=0 ? "КОРПУС РАЗРУШЕН" : "ВРЕМЯ ВЫШЛО"),m,mid+22,16,Muted,.5f,true);
@@ -211,6 +263,16 @@ namespace Deathsend
             R(25,24,3,75,exit?Gold:Cyan);
             T(game.Map.Area(p.Pos),44,34,15,Muted,0,true);
             T(game.Objective,44,59,20,White,0,true);
+            if(s.HasMap)
+            {
+                R(w-246,76,220,32,Ink,.82f);
+                T(game.Kind==Activity.Racing?"M    /    СХЕМА ТРАССЫ":"M    /    КАРТА МИРА",w-136,83,15,Cyan,.5f,true);
+                if(game.CanReserve)
+                {
+                    R(w-246,112,220,32,Ink,.82f);
+                    T($"C    КВАРЦ   {s.Profile.Booked} / {p.Ship.Hold}     +{s.Profile.Quote(s.Profile.Booked)} Ж",w-136,119,15,Gold,.5f,true);
+                }
+            }
             if(exit)
             {
                 R(m-207,24,414,72,Ink,.92f);

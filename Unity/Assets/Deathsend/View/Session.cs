@@ -6,12 +6,12 @@ using static System.MathF;
 
 namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop }
     public struct Frame
     {
         public float Dt, Wheel;
         public Vector2 Cursor, Delta;
-        public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log;
+        public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
     }
     public sealed class Session
@@ -26,10 +26,19 @@ namespace Deathsend
         public bool Cockpit, Quiet, Invert, Quit;
         public float Sensitivity=1,Fov=78;
         public Sortie Game;
+        public FlightChart Chart {get;private set;}
+        public bool HasMap=>Game!=null && Game.Map.Tunnels.Count>0;
         public Action<Cue> Play;
         public Hull Hull => Hull.All[Index];
+        int reserved;
+        public bool CanPlan=>Choice==Activity.Campaign && Profile.Gateway && !Profile.Active && Hull.Hold>1;
+        public int Planned=>Profile.Active?Profile.Booked:!Profile.Gateway?1:reserved==0?Hull.Hold:Math.Min(Hull.Hold,reserved);
+        public void CycleLoad()
+        {
+            if(CanPlan)reserved=Planned%Hull.Hold+1;
+        }
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => Mode==ScreenMode.Bay || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => Mode==ScreenMode.Bay || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -75,7 +84,7 @@ namespace Deathsend
         public void Cycle(int d)
         {
             if(Choice==Activity.Campaign && Profile.Active){Notice("Скрим уже установлен. Продолжите рейс.");return;}
-            Index=(Index+d+Hull.All.Length)%Hull.All.Length;Angle=-151; Pitch=-23;Zoom=1;
+            Index=(Index+d+Hull.All.Length)%Hull.All.Length;Angle=-151; Pitch=-23;Zoom=1;reserved=0;
         }
         public void Notice(string text) { Message=text; MessageTime=4; }
         public void Choose(Activity a)
@@ -85,14 +94,29 @@ namespace Deathsend
             if(Profile.Active)Index=Profile.Busy;
             else if(Profile.Integrity(Index)==0)Index=Profile.Home;
         }
-        public void Service(bool tune)
+        public void Service()
         {
             if(!Profile.Unlocked || Profile.Active){Notice("Сервис доступен в доке после рейса");return;}
-            bool ok=tune?Profile.Tune(Index):Profile.Service(Index);
+            bool ok=Profile.Service(Index);
             if(ok && !Quiet)Play?.Invoke(Cue.Shield);
-            Notice(ok?(tune?"Усилитель тяги установлен":"Ремонт завершён"):
-                Profile.Status.Length>0?Profile.Status:Profile.Integrity(Index)==0 && tune?"Сначала восстановите корпус":
-                tune && Profile.HasBoost(Index)?"Уже установлено":!tune && Profile.RepairPrice(Index)==0?"Корпус цел":"Не хватает жучков");
+            Notice(ok?"Ремонт завершён":Profile.Status.Length>0?Profile.Status:
+                Profile.RepairPrice(Index)==0?"Корпус цел":"Не хватает жучков");
+        }
+        public void Workshop()
+        {
+            if(Choice!=Activity.Campaign || !Profile.Unlocked || Profile.Active)
+            {Notice("Мастерская доступна в кампании между рейсами");return;}
+            if(Profile.Integrity(Index)==0){Notice("Сначала восстановите корпус");return;}
+            Mode=ScreenMode.Workshop;
+            MessageTime=0;
+        }
+        public void Equip(Module module)
+        {
+            if(Mode!=ScreenMode.Workshop || Profile.Installed(Index)==module)return;
+            if(!Profile.Equip(Index,module))
+            {Notice(Profile.Status.Length>0?Profile.Status:"Не хватает жучков");return;}
+            if(!Quiet)Play?.Invoke(Cue.Shield);
+            Notice(module==Module.Empty?"Модуль продан":Continuity.PartName(module)+"   /   Установлено");
         }
         public void Launch()
         {
@@ -100,7 +124,7 @@ namespace Deathsend
             {
                 if(!Profile.Unlocked){Notice("Пройдите гонку или боевое испытание");return;}
                 if(Profile.Active)Index=Profile.Busy;
-                else if(!Profile.Begin(Index))
+                else if(!Profile.Begin(Index,Planned))
                 {
                     Notice(Profile.Status.Length>0?Profile.Status:"Восстановите корпус или смените его");return;
                 }
@@ -111,14 +135,15 @@ namespace Deathsend
         }
         public void Resume()
         {
+            Chart=null;
             Mode=ScreenMode.Flight; pending=Vector2.Zero; salvo=repair=false; remainder=0; waitForRelease=Input.Held;
         }
         public void Dock()
         {
-            Game?.Suspend();
+            if(Game!=null && !Game.Suspend()){Mode=ScreenMode.Pause;return;}
             if(Game!=null && Game.Trial && Game.State==Phase.Won && Profile.Unlocked)Choose(Activity.Campaign);
             if(Game!=null && Game.Kind==Activity.Campaign && Game.State==Phase.Lost)Index=Profile.Home;
-            Mode=ScreenMode.Bay; Game=null; drag=false; Save();
+            Mode=ScreenMode.Bay; Game=null; drag=false; reserved=0; Save();
         }
         public void ConfirmLoss()
         {
@@ -139,7 +164,17 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
-            if(mode==ScreenMode.ConfirmLoss)
+            if(mode==ScreenMode.Workshop)
+            {
+                if(f.Workshop||f.Back||f.Action)Mode=ScreenMode.Bay;
+            }
+            else if(mode==ScreenMode.Map)
+            {
+                if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
+                else if(f.Chart || f.Action)Resume();
+                else Chart.Turn(f);
+            }
+            else if(mode==ScreenMode.ConfirmLoss)
             {
                 // Default to safety. Losing focus, pressing Enter or Escape cannot scrap a carrier.
                 if(f.Back || f.FocusLost || f.Action)Mode=ScreenMode.Pause;
@@ -152,15 +187,22 @@ namespace Deathsend
             {
                 if(f.Action||f.Back||f.Help) { Mode=Behind; Save(); }
             }
+            else if((mode==ScreenMode.Flight || mode==ScreenMode.Pause) && f.Chart && HasMap && !f.FocusLost)
+            {
+                Chart=new FlightChart(Game);
+                Mode=ScreenMode.Map;
+            }
             else if(f.Help)
             {
                 Behind=mode==ScreenMode.Flight ? ScreenMode.Pause : mode;
                 Mode=ScreenMode.Help;
             }
             else if(mode==ScreenMode.Bay && f.Log) Mode=ScreenMode.Archive;
+            else if(mode==ScreenMode.Bay && f.Workshop)Workshop();
             else if(mode==ScreenMode.Bay)
             {
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
+                if(f.Cargo)CycleLoad();
                 if(f.Tab) Choose((Activity)(((int)Choice+1)%5));
                 if(f.Action)
                 {
@@ -187,6 +229,7 @@ namespace Deathsend
             else
             {
                 if(f.Camera) Cockpit=!Cockpit;
+                if(f.Cargo) Game.CycleLoad();
                 if(f.Tab) Game.ToggleRoute();
                 if(f.Reset && Free) Game.ResetFlight();
                 var cmd=f.Controls;

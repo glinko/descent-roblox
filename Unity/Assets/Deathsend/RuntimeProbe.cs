@@ -58,7 +58,7 @@ namespace Deathsend
             if(route.Done)
             {
                 int pngs=Directory.GetFiles(reportPath,"*.png").Length;
-                if(!Application.isEditor && (pngs!=frames.Count || pngs<30))
+                if(!Application.isEditor && (pngs!=frames.Count || pngs<36))
                     throw new InvalidOperationException("Missing captures: "+pngs+" of "+frames.Count);
                 if(airframes.Count>2)throw new InvalidOperationException("Airframe cache over budget");
                 string result="DEATHSEND VERIFY PASS Unity "+Application.unityVersion+" • "+SystemInfo.graphicsDeviceName+

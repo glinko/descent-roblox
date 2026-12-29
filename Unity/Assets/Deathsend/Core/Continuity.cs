@@ -7,6 +7,8 @@ using static System.Math;
 
 namespace Deathsend
 {
+    public enum Module { Empty, Thruster, Capacitor, Rack }
+
     // One file per local universe. Nothing here authorizes a multiplayer admission.
     public sealed class Continuity
     {
@@ -26,11 +28,17 @@ namespace Deathsend
         public int Selected {get; private set;}
         public int Home {get; private set;}
         public int Cargo {get; private set;}
-        public int Held {get; private set;}
+        // Slot 12 used to hold only the delivered count. Zero on an old active
+        // save retains its original policy of taking as much quartz as fits.
+        int booked;
         public int Paid {get; private set;}
         public int MissionNumber {get; private set;}
         public int Upgrades {get; private set;}
         public int Returning {get; private set;}
+        public int Shield {get; private set;}
+        public int Missiles {get; private set;}
+        public bool CacheTaken {get; private set;}
+        public int Defeated {get; private set;}
         public bool Away {get; private set;}
         public bool Unlocked=>Qualification!=0;
         public bool Drive=>Completed>=1;
@@ -38,7 +46,32 @@ namespace Deathsend
         public int Contract=>Min(3,Completed);
         public string Title=>Jobs[Returning>0?Min(3,Completed-1):Contract];
         public int Pay=>Contract==0?DriveFee:Contract==1?PortalFee:Contract==2?48:18;
-        public bool HasBoost(int i)=>(Upgrades&(1<<i))!=0;
+        public int Quote(int units)=>Pay+Math.Max(0,units-1)*5;
+        public int Booked=>!Active?0:booked>0?booked:Contract>=2?Capacity:1;
+        public float Throttle(int ship,int units,bool hollow)=>
+            (HasBoost(ship)?1.12f:1f)*(hollow?.76f:1f)/(1+units*.048f);
+        // One bay per carrier. The first six bits retain the thrusters in older profiles.
+        static int Bit(int ship,Module module)=>module==Module.Empty?0:1<<(ship+((int)module-1)*Hull.All.Length);
+        public static int Cost(Module module)=>module==Module.Thruster?18:module==Module.Capacitor?20:module==Module.Rack?16:0;
+        public static string PartName(Module module)=>module==Module.Thruster?"Усилитель тяги":module==Module.Capacitor?"Конденсатор щита":
+            module==Module.Rack?"Ракетная кассета":"Свободный слот";
+        public Module Installed(int ship)
+        {
+            for(var m=Module.Thruster;m<=Module.Rack;m++)
+                if((Upgrades&Bit(ship,m))!=0)return m;
+            return Module.Empty;
+        }
+        public bool HasBoost(int i)=>Installed(i)==Module.Thruster;
+        public int Price(int ship,Module module)=>Cost(module)-Cost(Installed(ship))/2;
+        public bool Equip(int ship,Module module)
+        {
+            if(!Unlocked || Active || ship<0 || ship>=health.Length || health[ship]==0 ||
+                module<Module.Empty || module>Module.Rack || Installed(ship)==module)return false;
+            var current=Installed(ship);
+            int change=Price(ship,module);
+            if(change>Bugs)return false;
+            return Commit(()=>{Bugs-=change;Upgrades=(Upgrades&~Bit(ship,current))|Bit(ship,module);});
+        }
         public int Integrity(int i)=>health[i];
         public bool Active=>Busy>=0;
         public int Capacity=>Active?Hull.All[Busy].Hold:0;
@@ -63,13 +96,24 @@ namespace Deathsend
             else Save();
         }
         public bool Fault {get; private set;}
-        int[] Values()=>new[]{Identity,Qualification,Bugs,BestRace,Completed,Losses,Generation,Child,Busy,Selected,Home,Cargo,Held,Paid,MissionNumber,Upgrades,Returning,Away?1:0}.Concat(health).ToArray();
+        int[] Values()=>new[]{Identity,Qualification,Bugs,BestRace,Completed,Losses,Generation,Child,Busy,Selected,Home,Cargo,booked,Paid,MissionNumber,Upgrades,Returning,Away?1:0}
+            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated}).ToArray();
+        void Arm(int ship)
+        {
+            var module=Installed(ship);
+            Shield=module==Module.Capacitor?70:35;
+            Missiles=module==Module.Rack?12:6;
+            CacheTaken=false;Defeated=0;
+        }
         void Assign(int[] a)
         {
             Identity=a[0];Qualification=a[1];Bugs=a[2];BestRace=a[3];Completed=a[4];
             Losses=a[5];Generation=a[6];Child=a[7];Busy=a[8];Selected=a[9];Home=a[10];Cargo=a[11];
-            Held=a[12];Paid=a[13];MissionNumber=a[14];Upgrades=a[15];Returning=a[16];Away=a[17]==1;
+            booked=a[12];Paid=a[13];MissionNumber=a[14];Upgrades=a[15];Returning=a[16];Away=a[17]==1;
             Array.Copy(a,18,health,0,health.Length);
+            int tail=18+health.Length;
+            if(a.Length==tail){if(Active)Arm(Busy);return;}
+            Shield=a[tail];Missiles=a[tail+1];CacheTaken=a[tail+2]==1;Defeated=a[tail+3];
         }
         static uint Check(byte[] data)
         {
@@ -83,17 +127,28 @@ namespace Deathsend
             {
                 if(!File.Exists(path) || new FileInfo(path).Length>4096)return false;
                 var lines=File.ReadAllLines(path);
-                if(lines.Length!=3 || lines[0]!="DEATHSEND/1/"+Level.Generator ||
+                if(lines.Length!=3)return false;
+                bool previous=lines[0]=="DEATHSEND/1/"+Level.Generator;
+                if((!previous && lines[0]!="DEATHSEND/2/"+Level.Generator) ||
                     lines[2]!=Check(Encoding.UTF8.GetBytes(lines[1])).ToString("X8"))return false;
                 var a=lines[1].Split(',').Select(x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray();
-                if(a.Length!=18+health.Length || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
+                int tail=18+health.Length;
+                if(a.Length!=tail+(previous?0:4) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
                     || a[9]>=health.Length || a[10]>=health.Length || a[11]>4 || a[12]>4 || a[13]>a[14] || a[17]>1
                     || a.Where((x,i)=>i!=8 && x<0).Any())return false;
-                for(int i=0;i<health.Length;i++)if(a[i+18]>Hull.All[i].Armor)return false;
+                if((a[15]>>(health.Length*3))!=0)return false;
+                for(int i=0;i<health.Length;i++)
+                {
+                    if(a[i+18]>Hull.All[i].Armor)return false;
+                    int mask=a[15]&(Bit(i,Module.Thruster)|Bit(i,Module.Capacitor)|Bit(i,Module.Rack));
+                    if((mask&(mask-1))!=0 || (mask!=0 && a[i+18]==0))return false;
+                }
                 if(a[8]==-1 && (a[11]!=0 || a[16]!=0 || a[17]!=0))return false;
-                if(a[8]>=0 && (a[1]==0 || a[18+a[8]]==0 || a[11]>Hull.All[a[8]].Hold))return false;
+                if(a[8]>=0 && (a[1]==0 || a[18+a[8]]==0 || Math.Max(a[11],a[12])>Hull.All[a[8]].Hold))return false;
+                if(a[4]<2 && (a[12]>1 || a[11]>1))return false;
                 if(a[16]>0 && (a[4]==0 || a[13]!=a[14] || a[11]>0 || a[17]!=0))return false;
                 if(a[17]!=0 && a[4]<2)return false;
+                if(!previous && (a[tail]>100 || a[tail+1]>12 || a[tail+1]%3!=0 || a[tail+2]>1 || a[tail+3]>15))return false;
                 Assign(a);return true;
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is FormatException || e is OverflowException){return false;}
@@ -106,7 +161,7 @@ namespace Deathsend
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
                 var data=string.Join(",",Values().Select(x=>x.ToString(CultureInfo.InvariantCulture)));
-                var content="DEATHSEND/1/"+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
+                var content="DEATHSEND/2/"+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
                 using(var stream=new FileStream(file+".next",FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     byte[] b=Encoding.UTF8.GetBytes(content);
@@ -138,16 +193,24 @@ namespace Deathsend
                 else Qualification|=Combat;
             });
         }
-        public bool Begin(int ship)
+        public bool Begin(int ship,int units=0)
         {
             if(!Unlocked || Active || ship<0 || ship>=health.Length || health[ship]==0)return false;
-            return Commit(()=>{Busy=ship;Selected=ship;MissionNumber++;Away=false;Returning=0;});
+            int limit=Contract>=2?Hull.All[ship].Hold:1;
+            if(units<0 || units>limit)return false;
+            return Commit(()=>{Busy=ship;Selected=ship;MissionNumber++;Away=false;Returning=0;booked=units==0?limit:units;Arm(ship);});
+        }
+        public bool Reserve(int ticket,int units)
+        {
+            if(!Active || ticket!=MissionNumber || Contract<2 || Cargo>0 || Returning>0 ||
+                units<1 || units>Capacity || units==Booked)return false;
+            return Commit(()=>booked=units);
         }
         public bool Collect(int ticket)
         {
             if(!Active || MissionNumber!=ticket || Paid==ticket || Cargo>0 || Returning>0)return false;
             if(Contract>=2 && !Away)return false;
-            return Commit(()=>Cargo=Contract>=2?Capacity:1);
+            return Commit(()=>Cargo=Booked);
         }
         public bool Cross(int ticket)
         {
@@ -158,8 +221,8 @@ namespace Deathsend
         {
             if(!Active || ticket!=MissionNumber || ticket==Paid || Cargo<1 || Away || Returning>0)return false;
             return Commit(()=>{
-                int payment=Pay+(Cargo-1)*5;
-                Bugs+=payment;Held=Cargo;Cargo=0;Paid=ticket;Returning=payment;
+                int payment=Quote(Cargo);
+                Bugs+=payment;booked=Cargo;Cargo=0;Paid=ticket;Returning=payment;
                 if(Completed==2)
                 {
                     Child=100000+((Identity+32749)%900000);
@@ -171,13 +234,13 @@ namespace Deathsend
         public bool Berth(int ticket,int hp)
         {
             if(!Active || ticket!=MissionNumber || ticket!=Paid || Away || Returning==0 || hp<1)return false;
-            return Commit(()=>{health[Busy]=Min(Hull.All[Busy].Armor,hp);Home=Busy;Busy=-1;Returning=0;Held=0;});
+            return Commit(()=>{health[Busy]=Min(Hull.All[Busy].Armor,hp);Home=Busy;Busy=-1;Returning=0;booked=0;});
         }
         public bool Recover(int ticket)
         {
             if(!Active || ticket!=MissionNumber)return false;
             return Commit(()=>{
-                health[Busy]=0;Upgrades&=~(1<<Busy);Losses++;Cargo=0;Held=0;Busy=-1;Away=false;Returning=0;
+                health[Busy]=0;Upgrades&=~Bit(Busy,Installed(Busy));Losses++;Cargo=0;booked=0;Busy=-1;Away=false;Returning=0;
                 Home=Array.FindIndex(health,x=>x>0);
                 if(Home<0){Home=0;health[0]=Hull.All[0].Armor;}
                 Selected=Home;
@@ -190,21 +253,19 @@ namespace Deathsend
             if(!Unlocked || Active || price==0 || Bugs<price)return false;
             return Commit(()=>{Bugs-=price;health[ship]=Min(Hull.All[ship].Armor,health[ship]==0?Hull.All[ship].Armor:health[ship]+price*5);});
         }
-        public bool Tune(int ship)
-        {
-            if(Active || Bugs<18 || health[ship]==0 || HasBoost(ship))return false;
-            return Commit(()=>{Bugs-=18;Upgrades|=1<<ship;});
-        }
         public bool PatchHull(int ticket,int hp)
         {
             if(!Active || MissionNumber!=ticket || hp<=0 || hp>=Hull.All[Busy].Armor || Bugs<4)return false;
             return Commit(()=>{Bugs-=4;health[Busy]=Min(Hull.All[Busy].Armor,hp+20);});
         }
-        public bool Snapshot(int ticket,int hp)
+        public bool Snapshot(int ticket,int hp,int shield,int missiles,bool cacheTaken,int defeated)
         {
-            if(!Active || ticket!=MissionNumber || hp<1)return false;
+            if(!Active || ticket!=MissionNumber || hp<1 || shield<0 || shield>100 ||
+                missiles<0 || missiles>12 || missiles%3!=0 || defeated<0 || defeated>15)return false;
             hp=Min(Hull.All[Busy].Armor,hp);
-            return health[Busy]==hp || Commit(()=>health[Busy]=hp);
+            cacheTaken|=CacheTaken;defeated|=Defeated;
+            if(health[Busy]==hp && Shield==shield && Missiles==missiles && CacheTaken==cacheTaken && Defeated==defeated)return true;
+            return Commit(()=>{health[Busy]=hp;Shield=shield;Missiles=missiles;CacheTaken=cacheTaken;Defeated=defeated;});
         }
     }
 }

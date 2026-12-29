@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using N=System.Numerics;
 
 namespace Deathsend
@@ -9,6 +10,9 @@ namespace Deathsend
         readonly Session session;
         readonly Action<string> Capture,Log;
         int stage,framesInStage,probeFrame,reportFrames;
+        readonly HashSet<string> charts=new HashSet<string>();
+        string chartName;
+        int chartFrame;
         public bool Done {get;private set;}
         public Verification(Session session,Action<string> capture,Action<string> log)
         {
@@ -42,7 +46,25 @@ namespace Deathsend
                 if(s.Mode==ScreenMode.Bay)
                 {
                     if(framesInStage==2) Capture("mode-"+stage);
+                    if(stage==4 && framesInStage==3)
+                    {
+                        PressFrame(new Frame{Workshop=true});
+                        if(s.Mode!=ScreenMode.Workshop)throw new InvalidOperationException("Workshop unavailable");
+                        return;
+                    }
                     if(framesInStage>=5) Click(s.Width*.5f,s.Height-60);
+                    return;
+                }
+                if(s.Mode==ScreenMode.Workshop)
+                {
+                    if(framesInStage==5)Capture("workshop");
+                    if(framesInStage==7)Click(s.Width*.5f+266,s.Height*.5f-34);
+                    if(framesInStage==9)Capture("capacitor");
+                    if(framesInStage==11)
+                    {
+                        if(s.Profile.Installed(s.Index)!=Module.Capacitor)throw new InvalidOperationException("Missing module");
+                        PressFrame(new Frame{Back=true});
+                    }
                     return;
                 }
                 if(s.Mode==ScreenMode.Report)
@@ -60,8 +82,27 @@ namespace Deathsend
                     }
                     return;
                 }
+                if(s.Mode==ScreenMode.Map)
+                {
+                    chartFrame++;
+                    if(chartFrame==2)Capture(chartName);
+                    if(chartFrame==3)PressFrame(new Frame{Held=true,Delta=new N.Vector2(230,20)});
+                    if(chartFrame==5)PressFrame(new Frame{Chart=true});
+                    return;
+                }
                 if(s.Game==null || !s.InFlight)throw new InvalidOperationException("No sortie");
                 var g=s.Game;
+                if(g.Ticks>=120 && s.HasMap)
+                {
+                    string key="chart-"+g.Map.World+"-"+(g.Map.Open?"open":"closed");
+                    if(charts.Add(key))
+                    {
+                        chartName=key;chartFrame=0;
+                        PressFrame(new Frame{Chart=true});
+                        if(s.Mode!=ScreenMode.Map)throw new InvalidOperationException("Chart not opened");
+                        return;
+                    }
+                }
                 if(g.Ticks>=120)Capture("flight-"+stage+"-"+g.Map.World+"-"+g.Profile.Completed);
                 for(int n=0;n<6 && s.InFlight;n++)
                 {

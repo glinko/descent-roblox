@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using static System.MathF;
+using static Deathsend.V;
+
+namespace Deathsend
+{
+    // The map holds a snapshot of a paused route, never a second simulation.
+    public sealed class FlightChart
+    {
+        const uint Ink=0x06131e,White=0xf1f8ff,Green=0x6cf4ed,Gold=0xffbd66,Muted=0x94afc4;
+        readonly Sortie game;
+        readonly List<Vector3> route=new List<Vector3>();
+        readonly Vector3 goal,position,heading;
+        readonly List<(Vector3 A,Vector3 B)> lines;
+        public int Meters {get;}
+        public float Yaw {get;private set;}=-30;
+        public float Pitch {get;private set;}=32;
+        public FlightChart(Sortie g)
+        {
+            game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
+            lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
+            Meters=g.Map.Trace(position,goal,route);
+        }
+        public void Turn(Frame f)
+        {
+            if(f.Reset){Yaw=-30;Pitch=32;return;}
+            if(f.Held && !f.Click)
+            {
+                Yaw=(Yaw+f.Delta.X*.34f)%360f;
+                Pitch=Max(-89,Min(89,Pitch+f.Delta.Y*.32f));
+            }
+        }
+        public void Draw(IOverlay ui,float m,float mid)
+        {
+            float x=m-512,y=mid-280,r=m+201;
+            var map=game.Map;
+            bool race=map.World==Region.Circuit;
+            string world=race?"ВЕРТИКАЛЬ":map.World==Region.Nexus?"NEXUS":"HOLLOW";
+            ui.Rect(0,0,2*m,2*mid,Ink,.86f);
+            ui.Rect(x-32,y-23,1088,606,Ink,1);
+            ui.Rect(x-32,y-23,1088,3,Green);
+            ui.Text(world,x,y,27,White,0,true);
+            ui.Text("СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
+            ui.Rect(x,y+60,667,411,0x0b2031,1);
+            for(int i=1;i<16;i++)ui.Rect(x+i*41.7f,y+60,1,411,0x17354b,.65f);
+            for(int i=1;i<10;i++)ui.Rect(x,y+60+i*41,667,1,0x17354b,.65f);
+            var rotation=Rot(X,Pitch)*Rot(Y,Yaw);
+            var lo=new Vector2(float.PositiveInfinity);
+            var hi=new Vector2(float.NegativeInfinity);
+            Vector2 Flat(Vector3 p)
+            {
+                var q=rotation.Apply(p);
+                return new Vector2(q.X,-q.Y);
+            }
+            void Include(Vector3 p)
+            {
+                var q=Flat(p);
+                lo=Vector2.Min(lo,q);hi=Vector2.Max(hi,q);
+            }
+            foreach(var e in lines){Include(e.A);Include(e.B);}
+            Include(position);Include(goal);
+            var scale=Min(589/Max(1,hi.X-lo.X),333/Max(1,hi.Y-lo.Y));
+            var pivot=new Vector2(x+333,y+265)-(lo+hi)*(.5f*scale);
+            Vector2 Project(Vector3 p)=>pivot+scale*Flat(p);
+            void Stroke(Vector2 a,Vector2 b,float width,uint color)
+            {
+                if((a-b).LengthSquared()>.01f)ui.Line(a.X,a.Y,b.X,b.Y,width,color);
+            }
+            void Node(Vector2 a,float radius,uint color)=>ui.Rect(a.X-radius,a.Y-radius,2*radius,2*radius,color);
+            lines.Sort((a,b)=>rotation.Apply(b.A+b.B).Z.CompareTo(rotation.Apply(a.A+a.B).Z));
+            foreach(var e in lines)
+            {
+                var a=Project(e.A);var b=Project(e.B);
+                Stroke(a,b,10,Ink);Stroke(a,b,5,0x496d87);Node(a,3,Muted);Node(b,3,Muted);
+            }
+            if(race)
+            {
+                for(int i=0;i<map.Gates.Count;i++)
+                    Node(Project(map.Gates[i]),3.6f,i<game.Gate?Green:Gold);
+            }
+            if(map.World==Region.Nexus)
+            {
+                if(!map.Open)
+                {
+                    var a=Project(Level.Door);var d=new Vector2(8,8);var e=new Vector2(-8,8);
+                    Stroke(a-d,a+d,4,0xff6843);Stroke(a-e,a+e,4,0xff6843);
+                }
+                Node(Project(Level.Origin),5,Muted);Node(Project(Level.Portal),5,0xb088ff);
+                Node(Project(Level.Genesis),5,game.Profile.Child>0?Green:Muted);
+            }
+            else if(!race)Node(Project(Level.Origin),5,0xb088ff);
+            for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            var target=Project(goal);
+            for(int i=0;i<4;i++)
+            {
+                Vector2 Corner(int n)=>target+new Vector2(Cos(n*PI/2),Sin(n*PI/2))*12;
+                Stroke(Corner(i),Corner(i+1),3,Gold);
+            }
+            var ship=Project(position);
+            var dir=Flat(heading);
+            Node(ship,8,Ink);Node(ship,5,White);
+            if(dir.LengthSquared()>.01f)
+            {
+                var v=Vector2.Normalize(dir);
+                var left=new Vector2(-v.Y,v.X)*6;
+                Stroke(ship+v*19,ship+v*8+left,3,White);
+                Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            ui.Text("ТЕКУЩАЯ ЦЕЛЬ",r,y+7,15,Green,0,true);
+            ui.Text(game.Objective,r,y+51,20,White,0,true);
+            ui.Text(Meters<0?"Маршрут недоступен":$"По коридорам   ≈ {Meters} м",r,y+90,17,Muted);
+            string[] labels={"Ваш корабль","Следующий участок","Цель",race?"Оставшиеся ворота":"Портал"};
+            uint[] colors={White,Green,Gold,race?Gold:0xb088ff};
+            for(int i=0;i<labels.Length;i++)
+            {
+                float row=y+148+i*36;
+                if(i==1)ui.Rect(r,row+8,18,4,Green);
+                else if(i==2)
+                {
+                    var a=new Vector2(r+8,row+10);
+                    for(int j=0;j<4;j++)
+                    {
+                        Vector2 D(int k)=>a+new Vector2(Cos(k*PI/2),Sin(k*PI/2))*8;
+                        Stroke(D(j),D(j+1),2,Gold);
+                    }
+                }
+                else ui.Rect(r+3,row+5,10,10,colors[i]);
+                ui.Text(labels[i],r+32,row,17,White);
+            }
+            ui.Rect(r,y+313,308,1,0x35546a);
+            string title,one,two;
+            if(race)
+            {
+                title="ПОРЯДОК ВОРОТ";
+                one="Войдите со стороны стрелок.";
+                two="На обратном ходу нет зачёта.";
+            }
+            else if(map.World==Region.Hollow)
+            {
+                title="ПОЛЕ HOLLOW";one="Тяга снижена до 76%.";
+                two="Снизьте скорость перед шахтой.";
+            }
+            else if(!map.Open)
+            {
+                title="×   ПЕРЕМЫЧКА ЗАКРЫТА";one="Везите привод через шахту.";
+                two=$"От приёмника до дока   {game.DetourMeters} м";
+            }
+            else
+            {
+                title="ПЕРЕМЫЧКА ОТКРЫТА";
+                one=game.Job==0?$"До дока на {game.SavedMeters} м короче.":"Летите по прямой магистрали.";
+                two=game.Profile.Gateway?"Портал HOLLOW активен.":"Порталу нужен стабилизатор.";
+            }
+            ui.Text(title,r,y+344,16,map.World==Region.Nexus && !map.Open?Gold:Green,0,true);
+            ui.Text(one,r,y+385,16,White);ui.Text(two,r,y+416,16,Muted);
+            ui.Text("ЛКМ    Повернуть     /     R    Исходный вид     /     Esc    Пауза",x,y+513,16,Muted);
+        }
+    }
+}

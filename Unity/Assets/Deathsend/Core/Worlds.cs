@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using static Deathsend.V;
 
@@ -16,8 +17,9 @@ namespace Deathsend
             Receiver=At(0,0,6), Portal=At(-8,0,6), Genesis=At(8,0,6),
             Mine=At(0,5,9), Door=At(0,0,1);
         public static Vector3 At(int x,int y,int z)=>new Cell(x,y,z).Center;
-        public readonly System.Collections.Generic.List<Vector3> Gates=new System.Collections.Generic.List<Vector3>();
-        public readonly System.Collections.Generic.List<Vector3> Directions=new System.Collections.Generic.List<Vector3>();
+        public readonly List<Vector3> Gates=new List<Vector3>();
+        public readonly List<Vector3> Directions=new List<Vector3>();
+        public readonly List<(Vector3 A,Vector3 B)> Tunnels=new List<(Vector3,Vector3)>();
         public bool Stone(Cell cell)=>World==Region.Hollow || (World==Region.Sector && Rock(cell));
         public string Area(Vector3 p)
         {
@@ -39,6 +41,7 @@ namespace Deathsend
                 var a=sockets[i-1];var b=sockets[i];
                 if((a.A!=b.A?1:0)+(a.B!=b.B?1:0)+(a.C!=b.C?1:0)!=1)
                     throw new ArgumentException("Unaligned tunnel sockets");
+                Tunnels.Add((a.Center,b.Center));
                 Box(Math.Min(a.A,b.A),Math.Min(a.B,b.B),Math.Min(a.C,b.C),
                     Math.Max(a.A,b.A),Math.Max(a.B,b.B),Math.Max(a.C,b.C));
             }
@@ -51,11 +54,11 @@ namespace Deathsend
             {
                 Room(0,0,-9);Room(0,0,-3);Room(0,0,6);Room(-8,0,6);Room(8,0,6,2);
                 Path(C(0,0,-9),C(0,0,0));Path(C(0,0,2),C(0,0,6));
-                if(open) Box(0,0,1,0,0,1);
                 Path(C(0,0,-3),C(dx,0,-3),C(dx,up,-3),C(dx,up,6),C(0,up,6),C(0,0,6));
                 Path(C(-8,0,6),C(8,0,6));
                 Path(C(-8,0,6),C(-8,-up,6),C(-8,-up,-3),C(0,-up,-3),C(0,0,-3));
                 Room(dx,up,1);Room(-8,-up,1);
+                if(open)OpenDrive();
             }
             else if(World==Region.Hollow)
             {
@@ -83,6 +86,7 @@ namespace Deathsend
         public bool OpenDrive()
         {
             if(World!=Region.Nexus || !Cells.Add(Cell.At(Door)))return false;
+            Tunnels.Add((Door-Z*Size,Door+Z*Size));
             next.Clear();queue.Clear();return true;
         }
     }

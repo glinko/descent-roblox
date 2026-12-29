@@ -152,6 +152,37 @@ namespace Deathsend
             }
         }
         public int Reachable => next.Count;
+        // Follow the same passable cells used for guidance. Distance is along the
+        // cell centres, not the length of the player's actual flight.
+        public int Trace(Vector3 from,Vector3 goal,List<Vector3> points=null)
+        {
+            points?.Clear();
+            Route(goal);
+            var cell=Cell.At(from);
+            if(!next.ContainsKey(cell))return -1;
+            points?.Add(from);
+            float length=0;
+            Vector3 last=from;
+            void AddPoint(Vector3 p)
+            {
+                if(p==last)return;
+                length+=Distance(p,last);
+                points?.Add(p);
+                last=p;
+            }
+            if(cell.Equals(Cell.At(goal)))AddPoint(goal);
+            else
+            {
+                AddPoint(cell.Center);
+                while(!cell.Equals(next[cell]))
+                {
+                    cell=next[cell];
+                    AddPoint(cell.Center);
+                }
+                AddPoint(goal);
+            }
+            return (int)Round(length);
+        }
         public Vector3 Guide(Vector3 p,Vector3 goal)
         {
             Route(goal);

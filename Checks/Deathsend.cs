@@ -11,7 +11,11 @@ partial class Run
     {
         CheckRatesAndMenus();
         CheckPortalResume();
+        CheckLegacySave();
+        CheckPayload();
         CheckAbandonment();
+        CheckCharts();
+        CheckWorkshop();
         CheckFullRoute();
         foreach(var g in Stage.BayGeometry())
             Require(g.Indices.Count>0 && g.Vertices.Count<65536,"hangar batch");
@@ -71,7 +75,7 @@ partial class Run
         var resume=new Sortie(Hull.All[0],Activity.Campaign,c);
         Fly(resume);
         Require(resume.State==Phase.Won && c.Completed==1,"return");
-        Require(c.Tune(0) && c.Bugs==6 && !c.Tune(0),"buy once");
+        Require(c.Equip(0,Module.Thruster) && c.Bugs==6 && !c.Equip(0,Module.Thruster),"buy once");
         Require(c.Begin(0) && c.Collect(2) && c.PatchHull(2,68) && c.Integrity(0)==88 && c.Bugs==2,"repair");
         var loss=new Sortie(Hull.All[0],Activity.Campaign,c);
         loss.P.Armor=0;loss.Step(default);
@@ -97,7 +101,7 @@ partial class Run
         var pilot=session.Profile;
         var id=pilot.Identity;
         Require(pilot.Qualify(Activity.Deathmatch,100) && pilot.Begin(0) && pilot.Collect(1)
-            &&pilot.Deliver(1) &&pilot.Berth(1,90) &&pilot.Tune(0),"dock setup");
+            &&pilot.Deliver(1) &&pilot.Berth(1,90) &&pilot.Equip(0,Module.Thruster),"dock setup");
         session.Choose(Activity.Campaign);
         void Input(Frame frame)=>session.Update(frame,1280,720);
         void Click(int x,int y)=>Input(new Frame{Cursor=new Vector2(x,y),Click=true,Held=true});
@@ -164,7 +168,8 @@ partial class Run
                 Require(draw.Meshes>0 && draw.Labels>0 && float.IsFinite(session.Forward.Length()),"draw commands");
                 frames++;
             }
-            foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5"})
+            foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
+                "chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor"})
                 Require(cameras.Contains(name),"view state "+name);
             Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, {frames} frame updates, {cameras.Count} view states");
         }
@@ -199,6 +204,107 @@ partial class Run
             Send(new Frame{Tab=true});Require(session.Bay,"dock after pause");
         }
         Console.WriteLine("PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help");
+    }
+    static void CheckLegacySave()
+    {
+        var dir=Path.Combine(Path.GetTempPath(),"ds-version-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var file=Path.Combine(dir,"nexus.ds");
+        string old="DEATHSEND/1/1\n416013,2,56,8000,2,0,0,0,5,5,0,0,0,2,3,32,0,1,100,130,80,75,95,165\nA2E0FC25";
+        File.WriteAllText(file,old);
+        var a=new Continuity(file);
+        Require(!a.Fault && a.Identity==416013 && a.MissionNumber==3 && a.Away && a.Booked==4 && a.HasBoost(5),"v1 load");
+        var s=new Sortie(Hull.All[5],Activity.Campaign,a);
+        Require(s.P.Missiles==6 && s.P.Shield==35 && s.Targets.Count==2,"v1 starting condition");
+        s.P.Shield=8;s.P.Missiles=3;s.Targets[0].Hp=0;s.Supplies[0].Used=true;
+        Require(s.Suspend() && File.ReadAllText(file+".bak")==old && File.ReadAllText(file).StartsWith("DEATHSEND/2/"),"migrate with backup");
+        var b=new Continuity(file);
+        var resume=new Sortie(Hull.All[5],Activity.Campaign,b);
+        Require(resume.P.Shield==8 && resume.P.Missiles==3 && !resume.Targets[0].Alive &&
+            resume.Targets[1].Alive && resume.Supplies[0].Used,"retain combat state");
+        Require(b.Collect(3) && b.Cross(3),"back to Nexus");
+        var returned=new Sortie(Hull.All[5],Activity.Campaign,new Continuity(file));
+        Require(returned.Targets.All(t=>t.Alive) && returned.P.Missiles==3 && returned.P.Shield==8,"defeat isolation per world");
+        Require(returned.Profile.Recover(3) && returned.Profile.Begin(0) && returned.Profile.Shield==35 &&
+            returned.Profile.Missiles==6 && returned.Profile.Defeated==0 && !returned.Profile.CacheTaken,"fresh state on next mission");
+        File.Delete(file);File.Delete(file+".bak");Directory.Delete(dir);
+        Console.WriteLine("PASS • v1 migration, v2 backup, no free shield, missile refill, repeated cache or guardian respawn");
+    }
+    static void CheckWorkshop()
+    {
+        var dir=Path.Combine(Path.GetTempPath(),"ds-service-"+Guid.NewGuid().ToString("N"));
+        var path=Path.Combine(dir,"pilot.ini");
+        var session=new Session(path,123456);
+        var a=session.Profile;
+        Require(!a.Equip(0,Module.Thruster) && a.Qualify(Activity.Racing,9800),"shop locked");
+        Require(!a.Equip(0,Module.Capacitor) && !a.Equip(0,(Module)20),"shop budget");
+        for(int i=1;i<=2;i++)
+            Require(a.Begin(0) && a.Collect(i) && a.Deliver(i) && a.Berth(i,100),"shop funds");
+        Require(a.Equip(0,Module.Thruster) && a.Bugs==38 && a.Equip(1,Module.Rack) && a.Bugs==22,"separate bays");
+        session=new Session(path);a=session.Profile;
+        Require(a.Installed(0)==Module.Thruster && a.Installed(1)==Module.Rack &&
+            a.Installed(2)==Module.Empty && a.Price(0,Module.Capacitor)==11,"persisted loadout");
+        session.Update(new Frame{Workshop=true},1280,720);
+        Require(session.Mode==ScreenMode.Workshop,"shop shortcut");
+        session.Update(new Frame{Click=true,Cursor=new Vector2(900,325)},1280,720);
+        Require(a.Installed(0)==Module.Capacitor && !a.HasBoost(0) && a.Bugs==11 && !a.Equip(0,Module.Capacitor),"one slot");
+        Require(a.Equip(0,Module.Empty) && a.Bugs==21 && !a.Equip(0,Module.Empty) && a.Equip(0,Module.Capacitor) && a.Bugs==1,"sale");
+        Require(a.Begin(0) && !a.Equip(0,Module.Empty),"cannot sell while flying");
+        Require(new Sortie(Hull.All[0],Activity.Campaign,a).P.Shield==70,"boosted shield");
+        Require(a.Recover(3) && a.Installed(0)==Module.Empty && a.Installed(1)==Module.Rack,"lost module");
+        Require(a.Begin(1) && new Sortie(Hull.All[1],Activity.Campaign,a).P.Missiles==12,"two extra salvos");
+        foreach(var test in new[]{Activity.Deathmatch,Activity.Racing,Activity.Explore,Activity.Meltdown})
+        {
+            var ship=new Sortie(Hull.All[1],test,a);
+            Require(ship.P.Missiles==6 && ship.P.Shield==35 && ship.Thrust==1,"normal loadout outside campaign");
+        }
+        Require(!a.Equip(1,Module.Empty) && a.Bugs==1 && a.Recover(4) && !a.Equip(1,Module.Rack),"inactive craft");
+        foreach(var name in new[]{"pilot.ini","nexus.ds","nexus.ds.bak"})File.Delete(Path.Combine(dir,name));
+        Directory.Delete(dir);
+        Console.WriteLine("PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses");
+    }
+    static void CheckPayload()
+    {
+        var dir=Path.Combine(Path.GetTempPath(),"ds-manifest-"+Guid.NewGuid().ToString("N"));
+        var path=Path.Combine(dir,"pilot.ini");
+        var session=new Session(path,316724);
+        void RunFrame(Frame f)=>session.Update(f,1280,720);
+        var a=session.Profile;
+        Require(a.Qualify(Activity.Deathmatch,5302),"qualification");
+        for(int i=1;i<=2;i++)
+        {
+            Require(!a.Begin(5,2) && a.Begin(0) && a.Collect(i) && a.Deliver(i) && a.Berth(i,90),"single module");
+        }
+        session.Choose(Activity.Campaign);
+        RunFrame(new Frame{Left=true});
+        Require(session.Index==5 && session.Planned==4 && session.CanPlan && !a.Begin(5,5),"limit");
+        RunFrame(new Frame{Click=true,Cursor=new Vector2(1100,458)});
+        Require(session.Planned==1 && a.Quote(1)==48 && a.Throttle(5,1,true)>a.Throttle(5,4,true),"light and fast");
+        RunFrame(new Frame{Cargo=true});
+        RunFrame(new Frame{Action=true});
+        Require(session.InFlight && a.Booked==2 && !a.Reserve(2,4) && !a.Reserve(3,5) && !a.Reserve(3,0),"pre-flight");
+        // Simulate an unwritable staging file. The accepted manifest must not change.
+        var scratch=Path.Combine(dir,"nexus.ds.next");
+        Directory.CreateDirectory(scratch);
+        Require(!a.Reserve(3,3) && a.Booked==2,"disk error rollback");
+        Directory.Delete(scratch);
+        session=new Session(path);
+        Require(session.Index==5 && session.Profile.Booked==2 && !session.CanPlan,"held reservation");
+        RunFrame(new Frame{Action=true});
+        RunFrame(new Frame{Cargo=true});
+        var b=session.Profile;
+        Require(b.Booked==3 && b.Cross(3) && b.Collect(3) && b.Cargo==3,"three slots");
+        RunFrame(new Frame{Cargo=true});
+        Require(b.Booked==3 && !b.Reserve(3,1) && !b.Collect(3),"cargo locked");
+        session=new Session(path);
+        RunFrame(new Frame{Action=true});
+        Require(session.Game.Hold==3 && session.Profile.Away && session.Game.Thrust==b.Throttle(5,3,true),"three saved units");
+        Fly(session.Game);
+        var saved=new Session(path).Profile;
+        Require(saved.Bugs==114 && saved.Generation==1 && saved.Booked==0 && !saved.Deliver(3),"three unit payment exactly once");
+        foreach(var name in new[]{"pilot.ini","nexus.ds","nexus.ds.bak"})File.Delete(Path.Combine(dir,name));
+        Directory.Delete(dir);
+        Console.WriteLine("PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+58)");
     }
     static void CheckPortalResume()
     {
