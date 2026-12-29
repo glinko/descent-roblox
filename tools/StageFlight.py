@@ -10,7 +10,7 @@ import struct
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets"
-DEST = ROOT / "Unity/Assets/StreamingAssets/RiftRun"
+DEST = ROOT / "Unity/Assets/StreamingAssets/Deathsend"
 FLEET = ART / "incoming/fleet-lowpoly-20261015"
 
 
@@ -77,7 +77,7 @@ def main():
     stage_mesh(ART/"fleet/BroodTalon_LowPoly_Roblox.glb",
                "ba37e54833501434f69f43a23266b43800adac219dea307a5fd37b0bfb834cfe","Brood_Talon",5.5)
     stage_mesh(ART/"reactor/scifi_reactor_core.glb",json.loads((ART/"reactor/manifest.json").read_text())["sourceSha256"],"Reactor",18)
-    for path in [ART/"hangar/Hangar-original.jpg",ART/"textures/station/steel-panels-dark.png",
+    for path in [ART/"textures/station/steel-panels-dark.png",
                  ART/"textures/station/steel-panels-light.png", *sorted((ART/"audio").glob("*.wav"))]:
         if path.stat().st_size < 1000:
             raise ValueError(f"Missing {path}, run git lfs pull")
@@ -86,7 +86,7 @@ def main():
         "https://sketchfab.com/3d-models/scifi-reactor-core-b3fe00d6b73841a0b6b3a288efc03668\n"
         "https://creativecommons.org/licenses/by/4.0/\n"
         "Recentered, rescaled, axes and winding converted, in-game lighting and core glow added.\n"
-        "Ships and hangar art supplied by project owner. Original station panels and synthesized cues.\n",encoding="utf-8")
+        "Ships supplied by project owner. Original station panels and synthesized cues.\n",encoding="utf-8")
 
 
 if __name__ == "__main__":

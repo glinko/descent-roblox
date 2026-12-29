@@ -1,12 +1,12 @@
-# Rift Run · Сектор 07
+# DEATHSEND · THE FRACTURED CORE
 
-**PC 0.1 для Windows x64** — свободный полёт и одиночная миссия, шесть кораблей, станция и кристальные пещеры. Ветка `unity/first-flight` сохраняет исходную игру Roblox. Разработка версии для PC ведётся отдельно.
+Игра о фрагментах машинного разума для Windows x64. Один интеллект меняет корпуса, проходит боевое или гоночное испытание и доставляет компоненты между NEXUS и HOLLOW. От результата рейса зависит, какие пути откроются и появится ли на станции новый разум.
 
-**[Как запустить и собрать игру](docs/PC_PREVIEW.md)** · **[Проект игры и дорожная карта](docs/UNITY_ROADMAP.md)** · **[Памятка игроку](Desktop/PLAY.txt)**
+**[Дорожная карта D1–D12](docs/UNITY_ROADMAP.md)** · **[Управление и сборка Unity](docs/DEATHSEND.md)** · **[Проверки](docs/DEATHSEND_TESTS.md)**
 
-Автономная пробная версия для Windows использует raylib и тот же код C#, что и [проект Unity](Unity). Проверка сцены и сборка Unity Player ещё впереди. Для разработки после `git lfs pull` выполните `python -B tools/StageFlight.py`, затем откройте в Unity папку `Unity`.
+Основной проект ветки `unity/deathsend` — [Unity](Unity), сцена [Deathsend.unity](Unity/Assets/Deathsend/Deathsend.unity). После клонирования выполните `git lfs pull` и `python -B tools/StageFlight.py` из корня репозитория. Для проверки симуляции выполните `dotnet run --project Checks -c Release`.
 
-![Rift Run — вылет к центральному узлу](docs/evidence/pc/flight.png)
+[Пробная версия Rift Run](https://github.com/glinko/descent-roblox/tree/unity/first-flight) осталась в отдельной ветке. Её кадры и исполняемый файл относятся к сборке 0.1. Сейчас для игры используется только Unity. Раздел ниже описывает исторический проект Roblox.
 
 ---
 

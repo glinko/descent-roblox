@@ -1,0 +1,210 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Globalization;
+using System.Linq;
+using static System.Math;
+
+namespace Deathsend
+{
+    // One file per local universe. Nothing here authorizes a multiplayer admission.
+    public sealed class Continuity
+    {
+        public const int RaceLimit=95, DriveFee=24, PortalFee=32;
+        public const int Combat=1, Race=2;
+        public static readonly string[] Jobs={"Привод перемычки","Стабилизатор портала","Ядро для Genesis","Резонансный кварц"};
+        public int Identity {get; private set;}
+        public int Seed => 1+(Identity%998);
+        public int Qualification {get; private set;}
+        public int Bugs {get; private set;}
+        public int BestRace {get; private set;}
+        public int Completed {get; private set;}
+        public int Losses {get; private set;}
+        public int Generation {get; private set;}
+        public int Child {get; private set;}
+        public int Busy {get; private set;}=-1;
+        public int Selected {get; private set;}
+        public int Home {get; private set;}
+        public int Cargo {get; private set;}
+        public int Held {get; private set;}
+        public int Paid {get; private set;}
+        public int MissionNumber {get; private set;}
+        public int Upgrades {get; private set;}
+        public int Returning {get; private set;}
+        public bool Away {get; private set;}
+        public bool Unlocked=>Qualification!=0;
+        public bool Drive=>Completed>=1;
+        public bool Gateway=>Completed>=2;
+        public int Contract=>Min(3,Completed);
+        public string Title=>Jobs[Returning>0?Min(3,Completed-1):Contract];
+        public int Pay=>Contract==0?DriveFee:Contract==1?PortalFee:Contract==2?48:18;
+        public bool HasBoost(int i)=>(Upgrades&(1<<i))!=0;
+        public int Integrity(int i)=>health[i];
+        public bool Active=>Busy>=0;
+        public int Capacity=>Active?Hull.All[Busy].Hold:0;
+        public string Code=>"DS-"+Identity.ToString("D6");
+        public string Status {get; private set;}="";
+        readonly string file;
+        readonly int[] health=Hull.All.Select(x=>x.Armor).ToArray();
+        public Continuity(string path,int? id=null)
+        {
+            file=path;Identity=id??new Random().Next(100000,999999);
+            if(string.IsNullOrEmpty(file))return;
+            if(File.Exists(file) || File.Exists(file+".bak"))
+            {
+                bool loaded=Load(file);
+                if(!loaded && !Load(file+".bak"))
+                {
+                    Fault=true;Status="Профиль повреждён. Запись отключена.";return;
+                }
+                if(!loaded) Status="Восстановлена резервная копия";
+                else if(Active)Status="Рейс сохранён. Продолжите из дока.";
+            }
+            else Save();
+        }
+        public bool Fault {get; private set;}
+        int[] Values()=>new[]{Identity,Qualification,Bugs,BestRace,Completed,Losses,Generation,Child,Busy,Selected,Home,Cargo,Held,Paid,MissionNumber,Upgrades,Returning,Away?1:0}.Concat(health).ToArray();
+        void Assign(int[] a)
+        {
+            Identity=a[0];Qualification=a[1];Bugs=a[2];BestRace=a[3];Completed=a[4];
+            Losses=a[5];Generation=a[6];Child=a[7];Busy=a[8];Selected=a[9];Home=a[10];Cargo=a[11];
+            Held=a[12];Paid=a[13];MissionNumber=a[14];Upgrades=a[15];Returning=a[16];Away=a[17]==1;
+            Array.Copy(a,18,health,0,health.Length);
+        }
+        static uint Check(byte[] data)
+        {
+            uint sum=2166136261;
+            foreach(var b in data)sum=unchecked((sum^b)*16777619);
+            return sum;
+        }
+        bool Load(string path)
+        {
+            try
+            {
+                if(!File.Exists(path) || new FileInfo(path).Length>4096)return false;
+                var lines=File.ReadAllLines(path);
+                if(lines.Length!=3 || lines[0]!="DEATHSEND/1/"+Level.Generator ||
+                    lines[2]!=Check(Encoding.UTF8.GetBytes(lines[1])).ToString("X8"))return false;
+                var a=lines[1].Split(',').Select(x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray();
+                if(a.Length!=18+health.Length || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
+                    || a[9]>=health.Length || a[10]>=health.Length || a[11]>4 || a[12]>4 || a[13]>a[14] || a[17]>1
+                    || a.Where((x,i)=>i!=8 && x<0).Any())return false;
+                for(int i=0;i<health.Length;i++)if(a[i+18]>Hull.All[i].Armor)return false;
+                if(a[8]==-1 && (a[11]!=0 || a[16]!=0 || a[17]!=0))return false;
+                if(a[8]>=0 && (a[1]==0 || a[18+a[8]]==0 || a[11]>Hull.All[a[8]].Hold))return false;
+                if(a[16]>0 && (a[4]==0 || a[13]!=a[14] || a[11]>0 || a[17]!=0))return false;
+                if(a[17]!=0 && a[4]<2)return false;
+                Assign(a);return true;
+            }
+            catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is FormatException || e is OverflowException){return false;}
+        }
+        bool Save()
+        {
+            if(Fault)return false;
+            if(string.IsNullOrEmpty(file))return true;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
+                var data=string.Join(",",Values().Select(x=>x.ToString(CultureInfo.InvariantCulture)));
+                var content="DEATHSEND/1/"+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
+                using(var stream=new FileStream(file+".next",FileMode.Create,FileAccess.Write,FileShare.None))
+                {
+                    byte[] b=Encoding.UTF8.GetBytes(content);
+                    stream.Write(b,0,b.Length);stream.Flush(true);
+                }
+                if(File.Exists(file)) File.Replace(file+".next",file,Status=="Восстановлена резервная копия"?null:file+".bak");
+                else File.Move(file+".next",file);
+                Status="";return true;
+            }
+            catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
+            {Status="Нет записи на диск. Проверьте место.";return false;}
+        }
+        bool Commit(Action change)
+        {
+            if(Fault)return false;
+            var old=Values();change();
+            if(Save())return true;
+            Assign(old);return false;
+        }
+        public bool Qualify(Activity kind,int ticks)
+        {
+            if(kind!=Activity.Racing && kind!=Activity.Deathmatch || ticks<=0)return false;
+            return Commit(()=>{
+                if(kind==Activity.Racing)
+                {
+                    if(BestRace==0 || ticks<BestRace)BestRace=ticks;
+                    if(ticks<=RaceLimit*120) Qualification|=Race;
+                }
+                else Qualification|=Combat;
+            });
+        }
+        public bool Begin(int ship)
+        {
+            if(!Unlocked || Active || ship<0 || ship>=health.Length || health[ship]==0)return false;
+            return Commit(()=>{Busy=ship;Selected=ship;MissionNumber++;Away=false;Returning=0;});
+        }
+        public bool Collect(int ticket)
+        {
+            if(!Active || MissionNumber!=ticket || Paid==ticket || Cargo>0 || Returning>0)return false;
+            if(Contract>=2 && !Away)return false;
+            return Commit(()=>Cargo=Contract>=2?Capacity:1);
+        }
+        public bool Cross(int ticket)
+        {
+            if(!Active || ticket!=MissionNumber || !Gateway || Contract<2 || Returning!=0 || (Away?Cargo==0:Cargo!=0))return false;
+            return Commit(()=>Away=!Away);
+        }
+        public bool Deliver(int ticket)
+        {
+            if(!Active || ticket!=MissionNumber || ticket==Paid || Cargo<1 || Away || Returning>0)return false;
+            return Commit(()=>{
+                int payment=Pay+(Cargo-1)*5;
+                Bugs+=payment;Held=Cargo;Cargo=0;Paid=ticket;Returning=payment;
+                if(Completed==2)
+                {
+                    Child=100000+((Identity+32749)%900000);
+                    Generation++;
+                }
+                Completed++;
+            });
+        }
+        public bool Berth(int ticket,int hp)
+        {
+            if(!Active || ticket!=MissionNumber || ticket!=Paid || Away || Returning==0 || hp<1)return false;
+            return Commit(()=>{health[Busy]=Min(Hull.All[Busy].Armor,hp);Home=Busy;Busy=-1;Returning=0;Held=0;});
+        }
+        public bool Recover(int ticket)
+        {
+            if(!Active || ticket!=MissionNumber)return false;
+            return Commit(()=>{
+                health[Busy]=0;Upgrades&=~(1<<Busy);Losses++;Cargo=0;Held=0;Busy=-1;Away=false;Returning=0;
+                Home=Array.FindIndex(health,x=>x>0);
+                if(Home<0){Home=0;health[0]=Hull.All[0].Armor;}
+                Selected=Home;
+            });
+        }
+        public int RepairPrice(int ship)=>health[ship]==0?26:Min(6,(Hull.All[ship].Armor-health[ship]+4)/5);
+        public bool Service(int ship)
+        {
+            int price=RepairPrice(ship);
+            if(!Unlocked || Active || price==0 || Bugs<price)return false;
+            return Commit(()=>{Bugs-=price;health[ship]=Min(Hull.All[ship].Armor,health[ship]==0?Hull.All[ship].Armor:health[ship]+price*5);});
+        }
+        public bool Tune(int ship)
+        {
+            if(Active || Bugs<18 || health[ship]==0 || HasBoost(ship))return false;
+            return Commit(()=>{Bugs-=18;Upgrades|=1<<ship;});
+        }
+        public bool PatchHull(int ticket,int hp)
+        {
+            if(!Active || MissionNumber!=ticket || hp<=0 || hp>=Hull.All[Busy].Armor || Bugs<4)return false;
+            return Commit(()=>{Bugs-=4;health[Busy]=Min(Hull.All[Busy].Armor,hp+20);});
+        }
+        public bool Snapshot(int ticket,int hp)
+        {
+            if(!Active || ticket!=MissionNumber || hp<1)return false;
+            hp=Min(Hull.All[Busy].Armor,hp);
+            return health[Busy]==hp || Commit(()=>health[Busy]=hp);
+        }
+    }
+}

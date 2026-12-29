@@ -8,8 +8,8 @@
   <ItemGroup>
     <Reference Include="$(UnityManaged)/UnityEngine*.dll" Private="false" />
     <Reference Include="$(UnityManaged)/UnityEditor*.dll" Private="false" Condition="'$(EditorCheck)' != 'false'" />
-    <Compile Include="../Unity/Assets/RiftRun/**/*.cs" Exclude="../Unity/Assets/RiftRun/Editor/*.cs" />
-    <Compile Include="../Unity/Assets/RiftRun/Editor/*.cs" Condition="'$(EditorCheck)' != 'false'" />
+    <Compile Include="../Unity/Assets/Deathsend/**/*.cs" Exclude="../Unity/Assets/Deathsend/Editor/*.cs" />
+    <Compile Include="../Unity/Assets/Deathsend/Editor/*.cs" Condition="'$(EditorCheck)' != 'false'" />
   </ItemGroup>
   <Target Name="NeedUnity" BeforeTargets="ResolveReferences" Condition="!Exists('$(UnityManaged)/UnityEngine.CoreModule.dll')">
     <Error Text="Pass -p:UnityManaged=.../Editor/Data/Managed/UnityEngine" />

@@ -1,4 +1,4 @@
-Shader "RiftRun/FlightSurface"
+Shader "Deathsend/FlightSurface"
 {
     Properties
     {

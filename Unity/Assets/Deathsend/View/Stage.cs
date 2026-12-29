@@ -1,15 +1,15 @@
 using System;
 using System.Numerics;
 using static System.MathF;
-using static RiftRun.V;
+using static Deathsend.V;
 
-namespace RiftRun
+namespace Deathsend
 {
     public interface IStage
     {
         void Mesh(string id,Vector3 position,Quaternion rotation,Vector3 scale,uint tint=0xffffff);
     }
-    public static class Stage
+    public static partial class Stage
     {
         public static Geometry Orb()
         {
@@ -56,10 +56,7 @@ namespace RiftRun
             }
             if(s.Bay)
             {
-                float z=10.65f*(s.Height/720f)/s.Zoom;
-                float x=-224f/s.Height*(2*Tan(s.Lens*Deg*.5f))*z;
-                var rotation=Rot(X,s.Pitch)*Rot(Y,s.Angle)*Rot(Z,-3)*ArtRotation(s.Hull);
-                view.Mesh(s.Hull.Key,new Vector3(x,.43f+.055f*Sin(s.Clock*1.5f),z),rotation,Vector3.One);
+                Hangar(s,view);
                 return;
             }
             var game=s.Game;
@@ -67,7 +64,8 @@ namespace RiftRun
             var p=game.P;
             float t=game.Time;
             view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
-            if(Distance(p.Pos,Level.Core)<145)
+            if(game.Custom) Devices(game,view);
+            if(game.Map.World==Region.Sector && Distance(p.Pos,Level.Core)<145)
             {
                 view.Mesh("Reactor",Level.Core,Rot(Y,-90),Vector3.One);
                 uint hue=game.Reactor.Alive ? (game.State==Phase.Reactor?0xff6f26u:0x49e3ffu) : 0xff3322u;

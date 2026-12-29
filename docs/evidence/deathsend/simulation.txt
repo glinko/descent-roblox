@@ -1,0 +1,40 @@
+DEATHSEND 0.2.0 | Windows x64 | 2026-12-29
+Source assets staged by tools/StageFlight.py
+Striker 17000 triangles, 1 materials
+Obsidian_Warden 17000 triangles, 1 materials
+Aether_Sphere 16999 triangles, 1 materials
+Tideborne_Hunter 17975 triangles, 1 materials
+Venom_Crest 17889 triangles, 1 materials
+Brood_Talon 19500 triangles, 1 materials
+Reactor 61296 triangles, 6 materials
+
+Simulation only | dotnet run --project Checks -c Release | selected output
+Level: 287 cells, reachable 286
+PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
+PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
+PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
+PASS • 1280x720 input route through Genesis, 3034 frame updates, 30 view states
+PASS • 960x720 input route through Genesis, 3034 frame updates, 30 view states
+PASS • 1920x1080 input route through Genesis, 3034 frame updates, 30 view states
+DEATHSEND Striker race 29.4s • duel 10.4s • Genesis 1 • 132 bugs
+DEATHSEND Brood_Talon race 31.5s • duel 11.1s • Genesis 1 • 142 bugs
+DEATHSEND Tideborne_Hunter race 25.6s • duel 9.5s • Genesis 1 • 122 bugs
+DEATHSEND Venom_Crest race 27.9s • duel 10.0s • Genesis 1 • 122 bugs
+DEATHSEND Aether_Sphere race 32.7s • duel 11.3s • Genesis 1 • 132 bugs
+DEATHSEND Obsidian_Warden race 34.9s • duel 12.1s • Genesis 1 • 152 bugs
+PASS • graph, gate, replay, cargo, recovery, isolation and corrupt-save cases
+Sortie Striker: Won, t=23.0, armor=100 pos=<0.025142943, -6.8641915, -128.25797> goal=<0, 0, -132>
+Sortie Brood_Talon: Won, t=24.3, armor=130 pos=<0.029639421, -6.8651886, -128.25949> goal=<0, 0, -132>
+Sortie Tideborne_Hunter: Won, t=20.3, armor=80 pos=<0.020788463, -6.997665, -128.20541> goal=<0, 0, -132>
+Sortie Venom_Crest: Won, t=22.0, armor=75 pos=<0.029017562, -6.8991933, -128.19797> goal=<0, 0, -132>
+Sortie Aether_Sphere: Won, t=25.1, armor=95 pos=<0.02663404, -6.815828, -128.25641> goal=<0, 0, -132>
+Sortie Obsidian_Warden: Won, t=26.9, armor=165 pos=<0.03095465, -6.9711366, -128.15933> goal=<0, 0, -132>
+Sortie Striker: Won, t=27.9, armor=100 pos=<-0.00042838915, 0.37455237, -124.26074> goal=<0, 0, -132>
+PASS: 205275 checks
+
+C# 9.0 / Unity editor compiler 4.3.1-3.22526.13 / .NET Standard 2.1 / warnings as errors
+Editor assembly references: OK
+Windows x64 Mono player assembly references: OK
+
+Unity 6000.3.31f1 Editor Play request failed before opening the scene. Exit 198.
+No valid Unity Editor license found. Please activate your license.

@@ -1,11 +1,12 @@
 # Project instructions
 
-## PC development on unity/first-flight
+## DEATHSEND on unity/deathsend
 
-- The owner requested a single-player PC game in Unity first, with multiplayer later. Read `docs/UNITY_ROADMAP.md` and `docs/PC_PREVIEW.md`. Keep the existing Roblox source, saved place, and raw assets intact. The Roblox Studio workflow below applies to changes to the Roblox version.
-- Run `git lfs pull` and `python -B tools/StageFlight.py` before opening the Unity project. Keep shared rules under `Unity/Assets/RiftRun/Core`. Run `dotnet run --project Checks -c Release` and record which renderer was exercised. Validate both Play and a Windows player in Unity before calling the Unity build complete.
+- The owner chose Unity for DEATHSEND on PC. Start with `docs/UNITY_ROADMAP.md`, `docs/DEATHSEND.md` and `docs/DEATHSEND_TESTS.md`. Single-player first. Preserve the Roblox place, Luau and original GLBs. The Roblox instructions below apply to work on the Roblox version.
+- From the root run `git lfs pull` and `python -B tools/StageFlight.py` before importing the `Unity` folder. Keep stable meta GUIDs. Use `Unity/Assets/Deathsend/Core` for simulation and `View` for presentation. Keep QA profiles separate.
+- Run `dotnet run --project Checks -c Release` and both Unity verification paths in the guide. Distinguish compilation, simulation, Editor Play and Windows Player results.
 
-## Current scope
+## Historical Roblox scope
 
 - Owner request (2026-10-20): transfer the current game to another development computer through private GitHub repository `glinko/descent-roblox`. The canonical entry point is root `ProjectDescent.rbxlx`; keep its saved scripts identical to `src`. Large place/GLB files use Git LFS. Fresh five-airframe 16–18k candidates live in `assets/incoming/fleet-lowpoly-20261015` and are NOT installed into the current fleet. See `docs/TRANSFER.md` and `docs/IMPLEMENTATION_HANDOFF.md`. Preserve existing local snapshots; ignore new snapshots in Git. This transfer does not authorize publishing the Roblox experience.
 

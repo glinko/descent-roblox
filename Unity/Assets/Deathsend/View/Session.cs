@@ -1,30 +1,35 @@
 using System;
 using System.Numerics;
 using System.IO;
-using static RiftRun.V;
+using static Deathsend.V;
 using static System.MathF;
 
-namespace RiftRun
+namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss }
     public struct Frame
     {
         public float Dt, Wheel;
         public Vector2 Cursor, Delta;
-        public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost;
+        public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log;
         public Command Controls;
     }
     public sealed class Session
     {
         public ScreenMode Mode=ScreenMode.Bay, Behind;
         public int Index, Record;
-        public bool Free, Cockpit, Quiet, Invert, Quit;
+        public Activity Choice=Activity.Racing;
+        public readonly Continuity Profile;
+        public string Message="";
+        public float MessageTime;
+        public bool Free=>Choice==Activity.Explore;
+        public bool Cockpit, Quiet, Invert, Quit;
         public float Sensitivity=1,Fov=78;
         public Sortie Game;
         public Action<Cue> Play;
         public Hull Hull => Hull.All[Index];
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => Mode==ScreenMode.Bay || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => Mode==ScreenMode.Bay || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -34,11 +39,14 @@ namespace RiftRun
         public float Scale=1;
         double remainder;
         Vector2 pending;
-        bool salvo,drag,waitForRelease;
+        bool salvo,repair,drag,waitForRelease;
         readonly string settings;
-        public Session(string file)
+        public Session(string file,int? identity=null)
         {
             settings=file;
+            Profile=new Continuity(string.IsNullOrEmpty(file)?null:Path.Combine(Path.GetDirectoryName(file),"nexus.ds"),identity);
+            if(Profile.Unlocked){Choice=Activity.Campaign;Index=Profile.Active?Profile.Busy:Profile.Selected;}
+            if(Profile.Status!="")Notice(Profile.Status);
             if(string.IsNullOrEmpty(file) || !File.Exists(file)) return;
             try
             {
@@ -48,6 +56,8 @@ namespace RiftRun
                 Sensitivity=Math.Clamp(int.Parse(t[1]),3,24)*.1f;
                 Fov=Math.Clamp(int.Parse(t[2]),60,100);
                 Quiet=t[3]=="1"; Invert=t[4]=="1"; Record=Math.Max(0,int.Parse(t[5]));
+                if(Profile.Active)Index=Profile.Busy;
+                else if(Profile.Integrity(Index)==0) Index=Profile.Home;
             }
             catch(Exception e) when(e is IOException || e is FormatException || e is OverflowException || e is UnauthorizedAccessException) { }
         }
@@ -64,19 +74,59 @@ namespace RiftRun
         }
         public void Cycle(int d)
         {
+            if(Choice==Activity.Campaign && Profile.Active){Notice("Скрим уже установлен. Продолжите рейс.");return;}
             Index=(Index+d+Hull.All.Length)%Hull.All.Length;Angle=-151; Pitch=-23;Zoom=1;
+        }
+        public void Notice(string text) { Message=text; MessageTime=4; }
+        public void Choose(Activity a)
+        {
+            Choice=a; MessageTime=0;
+            if(a!=Activity.Campaign)return;
+            if(Profile.Active)Index=Profile.Busy;
+            else if(Profile.Integrity(Index)==0)Index=Profile.Home;
+        }
+        public void Service(bool tune)
+        {
+            if(!Profile.Unlocked || Profile.Active){Notice("Сервис доступен в доке после рейса");return;}
+            bool ok=tune?Profile.Tune(Index):Profile.Service(Index);
+            if(ok && !Quiet)Play?.Invoke(Cue.Shield);
+            Notice(ok?(tune?"Усилитель тяги установлен":"Ремонт завершён"):
+                Profile.Status.Length>0?Profile.Status:Profile.Integrity(Index)==0 && tune?"Сначала восстановите корпус":
+                tune && Profile.HasBoost(Index)?"Уже установлено":!tune && Profile.RepairPrice(Index)==0?"Корпус цел":"Не хватает жучков");
         }
         public void Launch()
         {
-            Save(); Game=new Sortie(Hull,Free); boostFov=0;
+            if(Choice==Activity.Campaign)
+            {
+                if(!Profile.Unlocked){Notice("Пройдите гонку или боевое испытание");return;}
+                if(Profile.Active)Index=Profile.Busy;
+                else if(!Profile.Begin(Index))
+                {
+                    Notice(Profile.Status.Length>0?Profile.Status:"Восстановите корпус или смените его");return;
+                }
+            }
+            Save(); Game=new Sortie(Hull,Choice,Profile); boostFov=0;
             Game.Audio=cue=>{if(!Quiet)Play?.Invoke(cue);};
             Resume(); Camera();
         }
         public void Resume()
         {
-            Mode=ScreenMode.Flight; pending=Vector2.Zero; salvo=false; remainder=0; waitForRelease=Input.Held;
+            Mode=ScreenMode.Flight; pending=Vector2.Zero; salvo=repair=false; remainder=0; waitForRelease=Input.Held;
         }
-        public void Dock() { Mode=ScreenMode.Bay; Game=null; drag=false; Save(); }
+        public void Dock()
+        {
+            Game?.Suspend();
+            if(Game!=null && Game.Trial && Game.State==Phase.Won && Profile.Unlocked)Choose(Activity.Campaign);
+            if(Game!=null && Game.Kind==Activity.Campaign && Game.State==Phase.Lost)Index=Profile.Home;
+            Mode=ScreenMode.Bay; Game=null; drag=false; Save();
+        }
+        public void ConfirmLoss()
+        {
+            if(Mode!=ScreenMode.ConfirmLoss || Game==null)return;
+            if(!Game.Abandon()){Mode=ScreenMode.Pause;Notice(Profile.Status);return;}
+            Dock();
+            Notice("Разум восстановлен в резервном корпусе");
+        }
         public void Resize(int w,int h)
         {
             Scale=Min(w/1280f,h/720f); Scale=Max(.1f,Scale);
@@ -87,9 +137,18 @@ namespace RiftRun
             Resize(w,h);
             f.Cursor/=Scale; Input=f;
             f.Dt=Min(.1f,Max(0,f.Dt));
-            Clock+=f.Dt;
+            Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
-            if(mode==ScreenMode.Help)
+            if(mode==ScreenMode.ConfirmLoss)
+            {
+                // Default to safety. Losing focus, pressing Enter or Escape cannot scrap a carrier.
+                if(f.Back || f.FocusLost || f.Action)Mode=ScreenMode.Pause;
+            }
+            else if(mode==ScreenMode.Archive)
+            {
+                if(f.Action||f.Back||f.Log||f.Help)Mode=ScreenMode.Bay;
+            }
+            else if(mode==ScreenMode.Help)
             {
                 if(f.Action||f.Back||f.Help) { Mode=Behind; Save(); }
             }
@@ -98,12 +157,17 @@ namespace RiftRun
                 Behind=mode==ScreenMode.Flight ? ScreenMode.Pause : mode;
                 Mode=ScreenMode.Help;
             }
+            else if(mode==ScreenMode.Bay && f.Log) Mode=ScreenMode.Archive;
             else if(mode==ScreenMode.Bay)
             {
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
-                if(f.Tab) Free=!Free;
-                if(f.Action) Launch();
-                if(f.Click && f.Cursor.X<Width*.65f && f.Cursor.Y>100 && f.Cursor.Y<Height-132) drag=true;
+                if(f.Tab) Choose((Activity)(((int)Choice+1)%5));
+                if(f.Action)
+                {
+                    if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);
+                    else Launch();
+                }
+                if(f.Click && Abs(f.Cursor.X-Width*.5f)<265 && f.Cursor.Y>147 && f.Cursor.Y<Height-168) drag=true;
                 if(!f.Held) drag=false;
                 if(drag) { Angle-=f.Delta.X*.38f; Pitch+=f.Delta.Y*.34f; }
                 Zoom=Min(1.25f,Max(.72f,Zoom+f.Wheel*.06f));
@@ -112,12 +176,12 @@ namespace RiftRun
             {
                 if(f.Back||f.Action)Resume();
                 else if(f.Tab) Dock();
-                else if(f.Reset)Launch();
+                else if(f.Reset && Game.Kind!=Activity.Campaign)Launch();
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Action) Launch();
-                if(f.Back||f.Tab) Dock();
+                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Trial && Game.State==Phase.Won)) Dock();
+                else if(f.Action) Launch();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;
             else
@@ -129,7 +193,7 @@ namespace RiftRun
                 waitForRelease&=f.Held;
                 if(waitForRelease)cmd.Fire=false;
                 pending+=new Vector2(f.Delta.X,f.Delta.Y*(Invert?1:-1))*(.0038f*Sensitivity);
-                salvo|=cmd.Salvo;
+                salvo|=cmd.Salvo;repair|=cmd.Repair;
                 remainder+=f.Dt;
                 int ticks=(int)(remainder/Sortie.StepSeconds);
                 if(ticks>0)
@@ -137,7 +201,7 @@ namespace RiftRun
                     cmd.Look=pending/ticks; pending=Vector2.Zero;
                     for(int i=0;i<ticks;i++)
                     {
-                        cmd.Salvo=salvo; salvo=false;
+                        cmd.Salvo=salvo; salvo=false;cmd.Repair=repair;repair=false;
                         Game.Step(cmd);
                         remainder-=Sortie.StepSeconds;
                     }
@@ -146,7 +210,8 @@ namespace RiftRun
                 if(Game.Ended)
                 {
                     Mode=ScreenMode.Report;
-                    if(Game.State==Phase.Won) {Record=Math.Max(Record,Game.Score); Save();}
+                    if(Game.State==Phase.Won && Game.Kind==Activity.Meltdown) Record=Math.Max(Record,Game.Score);
+                    Save();
                 }
             }
             // Only process actions on the screen that received the click.
@@ -157,7 +222,7 @@ namespace RiftRun
         {
             if(Bay)
             {
-                Lens=34; Eye=Vector3.Zero; Forward=Z; Right=X; Up=Y;return;
+                Lens=38; Eye=Vector3.Zero; Forward=Z; Right=X; Up=Y;return;
             }
             if(Game==null) return;
             var p=Game.P;

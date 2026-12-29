@@ -4,9 +4,9 @@
 PlayerSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 28
-  productGUID: 310723f930934109affb7b34a80574c5
+  productGUID: 2c3f8201b92145cf9dab68cb7586f61b
   companyName: Sector07
-  productName: Rift Run
+  productName: DEATHSEND
   defaultScreenWidth: 1280
   defaultScreenHeight: 720
   defaultIsNativeResolution: 0
@@ -17,7 +17,7 @@ PlayerSettings:
   activeInputHandler: 0
   forceSingleInstance: 1
   applicationIdentifier:
-    Standalone: com.sector07.riftrun
+    Standalone: com.sector07.deathsend
   scriptingBackend:
     Standalone: 0
-  bundleVersion: 0.1.0
+  bundleVersion: 0.2.0

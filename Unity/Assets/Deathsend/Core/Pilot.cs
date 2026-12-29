@@ -2,7 +2,7 @@ using System;
 using System.Numerics;
 using static System.MathF;
 
-namespace RiftRun
+namespace Deathsend
 {
     public static class V
     {
@@ -32,6 +32,7 @@ namespace RiftRun
     {
         public readonly string Key, Name, Class;
         public readonly int Speed, Agility, Armor;
+        public int Hold => Armor>=150 ? 4 : Armor>=120 ? 3 : Speed>56 || Armor<80 ? 1 : 2;
         public readonly uint Tint;
         public readonly float JetWidth, Tail;
         Hull(string key,string role,int speed,int agility,int armor,uint tint,float width,float tail)
@@ -54,7 +55,7 @@ namespace RiftRun
         public Vector3 Move;
         public Vector2 Look; // angular displacement in radians during this step
         public float Roll;
-        public bool Fire, Salvo, Boost, Brake;
+        public bool Fire, Salvo, Boost, Brake, Repair;
     }
 
     public sealed class Pilot
@@ -72,7 +73,7 @@ namespace RiftRun
         public int Missiles=6;
         public Pilot(Hull ship,Vector3 pos) { Ship=ship; Pos=pos; Armor=ship.Armor; }
         Vector3 filtered;
-        public void Step(Level level,Command input,float dt)
+        public void Step(Level level,Command input,float dt,float thrust=1)
         {
             float turn=Ship.Agility*V.Deg;
             var target=V.Limit(new Vector3(-input.Look.Y,input.Look.X,0)/dt,turn);
@@ -83,7 +84,7 @@ namespace RiftRun
             var move=input.Brake ? Vector3.Zero : V.Limit(input.Move,1);
             Boosting=input.Boost && move.LengthSquared()>.1f && Battery>(Boosting ? 0 : .15f);
             Battery=V.Sat(Battery+dt*(Boosting ? -.45f : .18f));
-            var desired=Rotation.Apply(move)*(Ship.Speed*(Boosting?1.62f:1));
+            var desired=Rotation.Apply(move)*(Ship.Speed*thrust*(Boosting?1.62f:1));
             bool idle=move.LengthSquared()<.01f;
             float acceleration=input.Brake ? 430 : (idle || Vector3.Dot(desired,Velocity)<0 || Boosting ? 220 : 155);
             Velocity+=V.Limit((desired-Velocity)*(idle?12:9),acceleration)*dt;

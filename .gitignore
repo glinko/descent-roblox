@@ -27,10 +27,8 @@ __pycache__/
 /Unity/.vs/
 /Unity/*.sln*
 /Unity/*.csproj
-/Unity/Assets/StreamingAssets/RiftRun/
-/Unity/Assets/StreamingAssets/RiftRun.meta
-/Desktop/bin/
-/Desktop/obj/
+/Unity/Assets/StreamingAssets/Deathsend/
+/Unity/Assets/StreamingAssets/Deathsend.meta
 /Checks/bin/
 /Checks/obj/
 /Builds/

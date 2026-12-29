@@ -6,6 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/RiftRun/Flight.unity
+    path: Assets/Deathsend/Deathsend.unity
     guid: 507c8e893fda4329b1a4c75a0ab21312
   m_configObjects: {}

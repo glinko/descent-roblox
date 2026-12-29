@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using static System.MathF;
-using static RiftRun.V;
+using static Deathsend.V;
 
-namespace RiftRun
+namespace Deathsend
 {
-    public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost }
+    public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
     public enum Cue { Laser, Hit, Shield, Hull }
     public enum Actor { Relay, Drone, Sentry, Core }
     public sealed class Target
@@ -38,10 +38,10 @@ namespace RiftRun
         public Supply(Vector3 pos,bool ammo=false) {Pos=pos; Ammo=ammo;}
     }
 
-    public sealed class Sortie
+    public sealed partial class Sortie
     {
         public const float StepSeconds=1f/120;
-        public readonly Level Map=new Level();
+        public Level Map {get;private set;}
         public readonly Pilot P;
         public readonly List<Target> Targets=new List<Target>();
         public readonly List<Supply> Supplies=new List<Supply>();
@@ -71,21 +71,25 @@ namespace RiftRun
         public Action<Cue> Audio;
         public readonly bool Free;
         readonly Random random=new Random(451);
-        public Vector3 Goal => State==Phase.Won ? Level.Exit : State==Phase.Escape ? (Salvage ? Recorder : Level.Exit) : State==Phase.Reactor ? Level.Core-Z*15 :
+        public Vector3 Goal => Custom ? Destination : State==Phase.Won ? Level.Exit : State==Phase.Escape ? (Salvage ? Recorder : Level.Exit) : State==Phase.Reactor ? Level.Core-Z*15 :
             !A.Alive ? Level.RelayB : !B.Alive ? Level.RelayA :
             Distance(P.Pos,Level.RelayA)<=Distance(P.Pos,Level.RelayB) ? Level.RelayA : Level.RelayB;
-        public string Objective => State==Phase.Explore ? "Свободный полёт" :
+        public string Objective => Custom ? Instruction : State==Phase.Explore ? "Свободный полёт" :
             State==Phase.Escape ? (Salvage?"Заберите самописец":"Вернитесь к шлюзу 01") : State==Phase.Reactor ? "Разрушьте ядро реактора" :
             "Отключите узлы огнём   "+((A.Alive?0:1)+(B.Alive?0:1))+" / 2";
 
-        public Sortie(Hull ship,bool free)
+        public Sortie(Hull ship,bool free) : this(ship,free?Activity.Explore:Activity.Meltdown,null) { }
+        public Sortie(Hull ship,Activity activity,Continuity profile)
         {
-            Free=free; State=free ? Phase.Explore : Phase.Relays;
+            Kind=activity; Profile=profile; Free=activity==Activity.Explore;
+            State=Free ? Phase.Explore : Phase.Relays;
+            Map=new Level();
             P=new Pilot(ship,Level.Dock); Checkpoint=Level.Dock;
             A=new Target(Actor.Relay,Level.RelayA,140,3.8f);
             B=new Target(Actor.Relay,Level.RelayB,140,3.8f);
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
-            if(!free)
+            if(Custom) StartMode();
+            else if(!Free)
             {
                 Targets.Add(A); Targets.Add(B); Targets.Add(Reactor);
                 Spawn(Actor.Drone,Level.Hub+X*9);
@@ -129,7 +133,8 @@ namespace RiftRun
             Ticks++;
             const float dt=StepSeconds;
             Confirm-=dt; Beam-=dt; Hurt-=dt; ToastTime-=dt; SalvoDelay-=dt;
-            P.Step(Map,cmd,dt);
+            var before=P.Pos;
+            P.Step(Map,cmd,dt,Thrust);
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             foreach(var t in Targets)
             {
@@ -147,13 +152,13 @@ namespace RiftRun
                 }
             }
             Target hit=Inspect();
-            if(P.Gun.Step(cmd.Fire))
+            if(P.Gun.Step(cmd.Fire && Kind!=Activity.Racing))
             {
                 LaserEnd=Aim; Beam=.065f; Audio?.Invoke(Cue.Laser);
                 if(hit!=null) Damage(hit,Laser.Damage,Aim);
                 else Burst(Aim,0xffae53,5,6);
             }
-            if(cmd.Salvo && SalvoDelay<=0)
+            if(cmd.Salvo && SalvoDelay<=0 && Kind!=Activity.Racing)
             {
                 if(P.Missiles<3) Say("Нет ракет");
                 else if(Lock==null || !Lock.Alive) Say("Наведите прицел на цель");
@@ -166,7 +171,12 @@ namespace RiftRun
                 }
             }
             for(int i=Shots.Count-1;i>=0;i--) if(Advance(Shots[i])) Shots.RemoveAt(i);
-            if(P.Armor<=0) { State=Phase.Lost; return; }
+            if(P.Armor<=0)
+            {
+                if(Kind==Activity.Campaign && !Profile.Recover(Ticket))Say(Profile.Status);
+                State=Phase.Lost; return;
+            }
+            if(Custom) AdvanceMode(before,cmd);
             foreach(var item in Supplies)
             {
                 if(item.Used || Distance(P.Pos,item.Pos)>6) continue;
@@ -186,7 +196,12 @@ namespace RiftRun
                 if(Ticks>=deadline) State=Phase.Lost;
                 else if(Distance(P.Pos,Level.Exit)<8) { State=Phase.Won; Score+=300+(int)Remaining*10+(Carrying?750:0); }
             }
-            if(!Free && !Ended && Ticks%8==0) Hint=Map.Guide(P.Pos,Goal);
+            if(!Free && !Ended && Ticks%8==0)
+            {
+                var point=Goal;
+                if(Kind==Activity.Racing && Vector3.Dot(P.Pos-point,Map.Directions[Gate])>=0)point-=Map.Directions[Gate]*12;
+                Hint=Map.Guide(P.Pos,point);
+            }
         }
 
         Target Inspect()
@@ -205,7 +220,7 @@ namespace RiftRun
                 if(dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
                 { Lock=t; best=dot; }
             }
-            if(Free || !Reactor.Alive)
+            if(Map.World==Region.Sector && (Free || !Reactor.Alive || Custom))
             {
                 float coreHit=Hit(P.Pos,dir,Level.Core,Level.CoreRadius);
                 if(coreHit<dist) { dist=coreHit; first=null; }

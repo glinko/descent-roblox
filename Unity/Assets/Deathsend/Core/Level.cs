@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using static System.MathF;
-using static RiftRun.V;
+using static Deathsend.V;
 
-namespace RiftRun
+namespace Deathsend
 {
     public readonly struct Cell : IEquatable<Cell>
     {
@@ -21,7 +21,7 @@ namespace RiftRun
 
     // A continuous interior. A single occupancy graph feeds rendering, collision,
     // sight lines, route hints and the flight checks.
-    public sealed class Level
+    public sealed partial class Level
     {
         public const float Size=20, Half=Size/2;
         public readonly HashSet<Cell> Cells=new HashSet<Cell>();
@@ -43,8 +43,11 @@ namespace RiftRun
         {
             for(int x=x1;x<=x2;x++) for(int y=y1;y<=y2;y++) for(int z=z1;z<=z2;z++) Cells.Add(new Cell(x,y,z));
         }
-        public Level()
+        public Level(Region region=Region.Sector, int seed=17, bool open=false)
         {
+            World=region;
+            Seed=seed;
+            if(region!=Region.Sector) { Generate(open); return; }
             Box(-1,-1,-7,1,1,-5); Box(0,0,-4,0,0,-2); Box(-1,-1,-1,1,1,1);
             Box(-7,-1,-1,-5,1,1); Box(-4,0,0,5,0,0); Box(-6,0,-6,-6,0,-2); Box(-5,0,-6,-2,0,-6);
             Box(6,-1,-1,8,1,1); Box(7,2,0,7,3,2); Box(6,2,3,8,4,5);
@@ -74,7 +77,7 @@ namespace RiftRun
                 var offset=p-cell.Center;
                 Push(ref p,ref velocity,offset-Vector3.Clamp(offset,new Vector3(-Half),new Vector3(Half)),r);
             }
-            Push(ref p,ref velocity,p-Core,r+CoreRadius);
+            if(World==Region.Sector) Push(ref p,ref velocity,p-Core,r+CoreRadius);
         }
         static void Push(ref Vector3 p,ref Vector3 velocity,Vector3 diff,float r)
         {
@@ -96,7 +99,7 @@ namespace RiftRun
         }
         public float Ray(Vector3 p,Vector3 dir,float range,bool includeCore=true)
         {
-            float limit=includeCore ? Min(range,Hit(p,dir,Core,CoreRadius)) : range;
+            float limit=includeCore && World==Region.Sector ? Min(range,Hit(p,dir,Core,CoreRadius)) : range;
             Cell cell=Cell.At(p);
             int sx=dir.X<0?-1:1, sy=dir.Y<0?-1:1, sz=dir.Z<0?-1:1;
             var offset=p-cell.Center;
@@ -129,12 +132,14 @@ namespace RiftRun
 
         readonly Dictionary<Cell,Cell> next=new Dictionary<Cell,Cell>();
         readonly Queue<Cell> queue=new Queue<Cell>();
-        Vector3 cachedGoal;
+        Cell cachedGoal;
         public void Route(Vector3 goal)
         {
-            if(goal==cachedGoal && next.Count>0) return;
-            cachedGoal=goal; next.Clear(); queue.Clear();
-            var end=Cell.At(goal); next.Add(end,end); queue.Enqueue(end);
+            // Moving targets rarely leave their cell. Exact aim is resolved in Guide.
+            var end=Cell.At(goal);
+            if(end.Equals(cachedGoal) && next.Count>0) return;
+            cachedGoal=end; next.Clear(); queue.Clear();
+            next.Add(end,end); queue.Enqueue(end);
             while(queue.Count>0)
             {
                 Cell here=queue.Dequeue();

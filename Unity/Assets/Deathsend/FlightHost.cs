@@ -6,14 +6,15 @@ using UnityEngine.Rendering;
 using N = System.Numerics;
 using K = UnityEngine.KeyCode;
 
-namespace RiftRun
+namespace Deathsend
 {
     // Built-in pipeline, Windows target. All simulation and UI state live in Core/View.
-    public sealed class FlightHost : MonoBehaviour,IStage,IOverlay
+    public sealed partial class FlightHost : MonoBehaviour,IStage,IOverlay
     {
         sealed class Part { public Mesh Data; public Material Surface; }
         readonly Dictionary<string,List<Part>> models=new Dictionary<string,List<Part>>();
         readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
+        readonly List<string> airframes=new List<string>(2);
         readonly AudioClip[] sounds=new AudioClip[4];
         Session session;
         AudioSource source;
@@ -24,6 +25,8 @@ namespace RiftRun
         string root;
         Vector3 lastMouse;
         bool ignoreMouse;
+        Level drawn;
+        bool gateOpen;
         static Vector3 U(N.Vector3 v)=>new Vector3(v.X,v.Y,v.Z);
         static Color C(uint rgb,float opacity=1)=>new Color((rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f,opacity);
         static bool Press(K k)=>Input.GetKeyDown(k);
@@ -31,12 +34,13 @@ namespace RiftRun
 
         void Awake()
         {
-            root=Path.Combine(Application.streamingAssetsPath,"RiftRun");
+            root=Path.Combine(Application.streamingAssetsPath,"Deathsend");
             if(!File.Exists(Path.Combine(root,"Striker.rfm")))
                 throw new FileNotFoundException("From repository root run python tools/StageFlight.py before opening Unity.");
-            session=new Session(Path.Combine(Application.persistentDataPath,"pilot.ini"));
+            review=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsVerify")>=0;
+            session=review?new Session(null,416013):new Session(Path.Combine(Application.persistentDataPath,"pilot.ini"));
             shader=Resources.Load<Shader>("FlightSurface");
-            if(shader==null)throw new InvalidOperationException("Missing FlightSurface shader");
+            if(shader==null || !shader.isSupported)throw new InvalidOperationException("Missing or unsupported FlightSurface shader");
             lens=gameObject.AddComponent<Camera>();
             lens.clearFlags=CameraClearFlags.SolidColor;
             lens.backgroundColor=C(0x081320);
@@ -48,12 +52,11 @@ namespace RiftRun
             for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
             session.Play=cue=>source.PlayOneShot(sounds[(int)cue],cue==Cue.Laser?.34f:.55f);
             props=new MaterialPropertyBlock();
-            foreach(var g in Geometry.Build(new Level())) Add("station",g);
-            foreach(var g in Geometry.Read(root,"Reactor"))Add("Reactor",g);
+            foreach(var g in Stage.BayGeometry())Add("bay",g);
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());Add("drone",Stage.Drone());
-            Add("backdrop",Backdrop());
             lastMouse=Input.mousePosition;
             Application.targetFrameRate=90;
+            if(review)BeginVerification();
         }
 
         AudioClip LoadCue(string id)
@@ -68,12 +71,6 @@ namespace RiftRun
             var clip=AudioClip.Create(id,data.Length,1,22050,false);
             clip.SetData(data,0);
             return clip;
-        }
-        static Geometry Backdrop()
-        {
-            var g=new Geometry{Texture="Hangar-original"};
-            g.Panel(N.Vector3.Zero,V.X,-V.Y,0xbacbe0);
-            return g;
         }
         Texture2D Surface(string key,bool linear=false)
         {
@@ -95,9 +92,9 @@ namespace RiftRun
             mesh.UploadMeshData(true);
             var mat=new Material(shader){name=key};
             if(g.Glow)mat.SetFloat("_Mode",3);
-            else if(key=="backdrop" || g.Texture.StartsWith("steel"))
+            else if(g.Texture.StartsWith("steel"))
             {
-                mat.SetFloat("_Mode",key=="backdrop"?4:1);
+                mat.SetFloat("_Mode",1);
                 mat.SetTexture("_MainTex",Surface(g.Texture));
             }
             else if(g.Texture.Length>0)
@@ -110,12 +107,45 @@ namespace RiftRun
             if(!models.ContainsKey(key))models.Add(key,new List<Part>());
             models[key].Add(new Part{Data=mesh,Surface=mat});
         }
+        void ReleaseModel(string key)
+        {
+            if(!models.TryGetValue(key,out var parts))return;
+            foreach(var part in parts){ Destroy(part.Data);Destroy(part.Surface); }
+            models.Remove(key);
+        }
+        void LoadAsset(string key)
+        {
+            // Each airframe owns its base/normal/ORM textures. Reserve room for the
+            // current ship alongside the Genesis carrier, without pinning all six.
+            if(key!="Reactor")
+            {
+                if(airframes.Count==2)
+                {
+                    string drop=airframes[0];
+                    airframes.RemoveAt(0);
+                    ReleaseModel(drop);
+                    foreach(var id in new List<string>(textures.Keys))
+                        if(id.StartsWith(drop+"_",StringComparison.Ordinal))
+                        {
+                            Destroy(textures[id]);
+                            textures.Remove(id);
+                        }
+                }
+                airframes.Add(key);
+            }
+            foreach(var g in Geometry.Read(root,key))Add(key,g);
+        }
         public void Mesh(string key,N.Vector3 pos,N.Quaternion rotation,N.Vector3 scale,uint tint)
         {
-            if(!models.ContainsKey(key)) foreach(var g in Geometry.Read(root,key))Add(key,g);
+            if(!models.TryGetValue(key,out var parts))
+            {
+                LoadAsset(key);
+                parts=models[key];
+            }
+            else if(airframes.Count==2 && airframes[0]==key)airframes.Reverse();
             var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
             props.SetColor("_Tint",C(tint));
-            foreach(var item in models[key])
+            foreach(var item in parts)
                 Graphics.DrawMesh(item.Data,matrix,item.Surface,0,lens,0,props,ShadowCastingMode.Off,false,null,LightProbeUsage.Off,null);
         }
         void Update()
@@ -129,15 +159,20 @@ namespace RiftRun
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
                 Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
-                Tab=Press(K.Tab),Help=Press(K.F1),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
+                Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
                 Controls=new Command{Move=new N.Vector3(Axis(K.D,K.A),Axis(K.Space,K.LeftControl),Axis(K.W,K.S)),
                     Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
-                    Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
+                    Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
             };
             if(ignoreMouse) f.Delta=N.Vector2.Zero;
-            s.Update(f,Screen.width,Screen.height);
+            if(review)
+            {
+                try{ VerifyStep(); }
+                catch(Exception ex){ Debug.LogException(ex);EndVerification(2);return; }
+            }
+            else s.Update(f,Screen.width,Screen.height);
             ignoreMouse=was!=s.InFlight;
-            if(ignoreMouse) SetLock(s.InFlight);
+            if(ignoreMouse && !review) SetLock(s.InFlight);
             if(s.Quit) { Application.Quit();
 #if UNITY_EDITOR
                 UnityEditor.EditorApplication.isPlaying=false;
@@ -146,10 +181,17 @@ namespace RiftRun
             }
             lens.transform.SetPositionAndRotation(U(s.Eye),Quaternion.LookRotation(U(s.Forward),U(s.Up)));
             lens.fieldOfView=s.Lens;
-            if(s.Bay)
+            if(s.Bay && drawn!=null)
             {
-                float y=50*Mathf.Tan(s.Lens*Mathf.Deg2Rad*.5f)*Mathf.Max(1,lens.aspect*9/16);
-                Mesh("backdrop",V.Z*50,N.Quaternion.Identity,new N.Vector3(y*16/9,y,1),0xffffff);
+                ReleaseModel("station");
+                drawn=null;
+            }
+            else if(!s.Bay && s.Game!=null && (drawn!=s.Game.Map || gateOpen!=s.Game.Map.Open))
+            {
+                ReleaseModel("station");
+                drawn=s.Game.Map;gateOpen=drawn.Open;
+                if(drawn.World==Region.Sector && !models.ContainsKey("Reactor"))LoadAsset("Reactor");
+                foreach(var g in Geometry.Build(drawn)) Add("station",g);
             }
             Stage.Draw(s,this);
         }
@@ -160,12 +202,14 @@ namespace RiftRun
         }
         void OnApplicationFocus(bool focus)
         {
-            if(focus || session==null || !session.InFlight)return;
+            if(review || focus || session==null || !session.InFlight)return;
+            session.Game?.Suspend();
             session.Mode=ScreenMode.Pause; SetLock(false);
         }
         void OnDestroy()
         {
             SetLock(false);
+            session?.Game?.Suspend();
             session?.Save();
             foreach(var group in models.Values) foreach(var part in group){ Destroy(part.Data);Destroy(part.Surface); }
             foreach(var texture in textures.Values) Destroy(texture);

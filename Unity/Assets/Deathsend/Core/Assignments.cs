@@ -1,0 +1,207 @@
+using System;
+using System.Numerics;
+using static System.MathF;
+using static Deathsend.V;
+
+namespace Deathsend
+{
+    public sealed partial class Sortie
+    {
+        public readonly Activity Kind;
+        public readonly Continuity Profile;
+        public int Ticket {get;private set;}
+        public int Gate {get;private set;}
+        public int Payout {get;private set;}
+        public int Job {get;private set;}
+        public float Pulse, Repairing;
+        public bool Custom=>Kind==Activity.Racing || Kind==Activity.Campaign || Kind==Activity.Deathmatch;
+        public int Hold=>Kind==Activity.Campaign ? Profile.Cargo : 0;
+        public float Thrust=>Kind!=Activity.Campaign || !Profile.Active?1:
+            (Profile.HasBoost(Profile.Busy)?1.12f:1f)*(Map.World==Region.Hollow?.76f:1f)/(1+Hold*.048f);
+        public const int CombatTargets=4;
+        public bool Trial=>Kind==Activity.Racing || Kind==Activity.Deathmatch;
+        public string Instruction
+        {
+            get
+            {
+                if(Kind==Activity.Racing)return $"Ворота   {Gate} / {Map.Gates.Count}";
+                if(Kind==Activity.Deathmatch)return $"Уничтожьте охрану   {Kills} / {CombatTargets}";
+                if(Profile.Returning>0 || State==Phase.Won)return "Вернитесь в ангар";
+                if(Profile.Away)return Hold>0?"К порталу NEXUS":"Извлеките кварц";
+                if(Hold==0)return Job<2?"Заберите груз":"Войдите в HOLLOW";
+                return Job==0?"Доставьте привод":Job==1?"Запитайте портал":"К платформе Genesis";
+            }
+        }
+        public string Beacon=>Kind==Activity.Deathmatch?"ЦЕЛЬ":Kind==Activity.Racing?"ВОРОТА":
+            Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
+            Job==0?"ПРИВОД":Job==1?"ПОРТАЛ":"GENESIS";
+        Vector3 Destination
+        {
+            get
+            {
+                if(Kind==Activity.Racing)return Map.Gates[Math.Min(Gate,Map.Gates.Count-1)];
+                if(Kind==Activity.Deathmatch)
+                {
+                    float best=float.MaxValue;var chosen=Level.Hub;
+                    foreach(var t in Targets)if(t.Alive && Distance(t.Pos,P.Pos)<best)
+                    {best=Distance(t.Pos,P.Pos);chosen=t.Pos;}
+                    return chosen;
+                }
+                if(Profile.Returning!=0 || State==Phase.Won)return Level.Origin;
+                if(Profile.Away)return Hold>0?Level.Origin:Level.Mine;
+                if(Hold==0)return Job<2?Level.Freight:Level.Portal;
+                return Job==0?Level.Receiver:Job==1?Level.Portal:Level.Genesis;
+            }
+        }
+        void StartMode()
+        {
+            if(Kind==Activity.Racing)
+            {
+                State=Phase.Race; Map=new Level(Region.Circuit,17);
+                P.Pos=Level.Origin; Checkpoint=P.Pos;
+            }
+            else if(Kind==Activity.Deathmatch)
+            {
+                State=Phase.Duel;
+                Spawn(Actor.Drone,Level.Hub+X*8);
+                Spawn(Actor.Sentry,Level.RelayA);
+                Spawn(Actor.Drone,Level.Cave);
+                Spawn(Actor.Drone,Level.RelayB);
+                Supplies.Add(new Supply(Level.Hub-X*14));
+            }
+            else
+            {
+                if(Profile==null || !Profile.Active || Hull.All[Profile.Busy]!=P.Ship)throw new InvalidOperationException("Missing installed contract");
+                State=Phase.Contract;Ticket=Profile.MissionNumber;
+                Job=Profile.Returning>0?Math.Min(Profile.Completed-1,3):Profile.Contract;
+                Payout=Profile.Returning;
+                P.Armor=Profile.Integrity(Profile.Busy);
+                EnterRegion(true);
+            }
+        }
+        void EnterRegion(bool resume)
+        {
+            bool cavern=Profile.Away;
+            Map=new Level(cavern?Region.Hollow:Region.Nexus,Profile.Seed,Profile.Drive);
+            Targets.Clear();Shots.Clear();Supplies.Clear();Lock=null;
+            Array.Clear(Sparks,0,Sparks.Length);
+            if(cavern)
+            {
+                Spawn(Actor.Drone,Level.Mine+X*12);
+                Spawn(Actor.Sentry,Level.At(0,0,-3)+Y*10);
+                Supplies.Add(new Supply(Level.At(0,0,-3)-Y*10));
+            }
+            else if(Job==0 && Profile.Returning==0)
+            {
+                // A training sentry covers the last room, long after the first corner.
+                Spawn(Actor.Sentry,Level.Receiver+X*18+Y*9);
+            }
+            else if(Job>=1 && Profile.Returning==0)
+            {
+                Spawn(Actor.Drone,Level.Receiver+X*10);
+                if(Job>=2)Spawn(Actor.Sentry,Level.Genesis+Y*13);
+            }
+            P.Pos=cavern ? Level.Origin+Z*12 : !resume?Level.Portal+X*12:
+                Profile.Returning>0?(Job==0?Level.Receiver:Job==1?Level.Portal:Level.Genesis):
+                Profile.Cargo>0?(Job<2?Level.Freight:Level.Portal):Level.Origin;
+            P.Rotation=Quaternion.Identity;
+            P.Velocity=Vector3.Zero;P.Angular=Vector3.Zero;Checkpoint=P.Pos;
+            Hint=Map.Guide(P.Pos,Goal);
+            if(Distance(Hint,P.Pos)>.1f)P.Rotation=Face(Hint-P.Pos);
+            Pulse=1;Beam=0;
+            Say(cavern?"HOLLOW   /   Тяга 76%":Profile.Returning>0?"Груз принят. К шлюзу!":"NEXUS   /   "+Continuity.Jobs[Job]);
+        }
+        public void Suspend()
+        {
+            if(Kind==Activity.Campaign && !Ended && P.Armor>0)
+                Profile.Snapshot(Ticket,(int)Ceiling(P.Armor));
+        }
+        public bool Abandon()
+        {
+            if(Kind!=Activity.Campaign || Ended || !Profile.Recover(Ticket))return false;
+            State=Phase.Lost;
+            return true;
+        }
+        public static bool Crosses(Vector3 a,Vector3 b,Vector3 point,Vector3 normal,float radius)
+        {
+            float d=Vector3.Dot(a-point,normal), end=Vector3.Dot(b-point,normal);
+            if(d>=0 || end<0)return false;
+            return Distance(Vector3.Lerp(a,b,-d/(end-d)),point)<=radius;
+        }
+        void AdvanceMode(Vector3 before,Command cmd)
+        {
+            Repairing=Max(0,Repairing-StepSeconds);Pulse=Max(0,Pulse-StepSeconds*1.55f);
+            if(Kind==Activity.Racing)
+            {
+                if(Crosses(before,P.Pos,Goal,Map.Directions[Gate],7.65f))
+                {
+                    Gate++; Pulse=.48f;Audio?.Invoke(Cue.Hit);Score+=100;
+                    if(Gate==Map.Gates.Count)
+                    {
+                        State=Ticks<=Continuity.RaceLimit*120 ? Phase.Won : Phase.Lost;
+                        Profile?.Qualify(Kind,Ticks);
+                    }
+                    else Hint=Map.Guide(P.Pos,Goal);
+                }
+                else if(Distance(P.Pos,Goal)<28 && Vector3.Dot(P.Pos-Goal,Map.Directions[Gate])>=0)
+                {
+                    // Passing outside the ring requires a second approach from the indicated side.
+                    Hint=Goal-Map.Directions[Gate]*12;
+                    if(ToastTime<=0)Say("Облетите ворота и войдите по стрелке");
+                }
+                return;
+            }
+            if(Kind==Activity.Deathmatch)
+            {
+                if(Kills>=CombatTargets) { State=Phase.Won;Profile?.Qualify(Kind,Ticks); }
+                return;
+            }
+            if(cmd.Repair && Repairing<=0)
+            {
+                if(Profile.PatchHull(Ticket,(int)Ceiling(P.Armor)))
+                {
+                    P.Armor=Profile.Integrity(Profile.Busy);Repairing=1.4f;
+                    Audio?.Invoke(Cue.Shield);Say("Жучки восстановили корпус   −4");
+                }
+                else Say(P.Armor>=P.Ship.Armor?"Корпус цел":"Нужно четыре жучка");
+            }
+            if(Ticks%600==0)Suspend();
+            if(Job==0 && Hold>0 && Distance(P.Pos,Level.Door)<51 && P.Pos.Z<Level.Door.Z && ToastTime<0)
+                Say("Нет питания. Следуйте за ромбом");
+            if(Distance(P.Pos,Goal)>=7)return;
+            bool delivered=Profile.Returning>0;
+            if(delivered)
+            {
+                if(!Profile.Berth(Ticket,(int)Ceiling(P.Armor))) { Say(Profile.Status);return; }
+                State=Phase.Won;Audio?.Invoke(Cue.Hit);return;
+            }
+            if(Profile.Away && Hold>0 || !Profile.Away && Job>=2 && Hold==0)
+            {
+                if(Profile.Cross(Ticket)) { EnterRegion(false);Audio?.Invoke(Cue.Shield); }
+                else Say(Profile.Status);
+                return;
+            }
+            if(Hold==0)
+            {
+                if(!Profile.Collect(Ticket)){Say(Profile.Status);return;}
+                Say($"Трюм   {Hold} / {P.Ship.Hold}   •   "+(Profile.Away?"Кварц":"Модуль"));
+            }
+            else
+            {
+                if(!Profile.Deliver(Ticket)){Say(Profile.Status);return;}
+                Payout=Profile.Returning;
+                if(Job==0)
+                {
+                    Map.OpenDrive();
+                    // A restored receiver also shuts down its own defense.
+                    foreach(var target in Targets)target.Hp=0;
+                    Shots.Clear(); Lock=null;
+                }
+                Say(Job==0?"Перемычка открыта":Job==1?"Портал HOLLOW активен":
+                    Job==2?"Genesis   /   Новый разум":"Кварц передан");
+            }
+            Pulse=1; Hint=Map.Guide(P.Pos,Goal); Audio?.Invoke(Cue.Hit);
+            Burst(P.Pos,0x63ffcb,36,12);
+        }
+    }
+}

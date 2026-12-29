@@ -1,0 +1,89 @@
+using System;
+using System.Numerics;
+using static Deathsend.V;
+
+namespace Deathsend
+{
+    public enum Region { Sector, Nexus, Hollow, Circuit }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch }
+    public sealed partial class Level
+    {
+        public readonly Region World;
+        public readonly int Seed;
+        public const int Generator=1;
+        public bool Open => World==Region.Nexus && Cells.Contains(new Cell(0,0,1));
+        public static readonly Vector3 Origin=At(0,0,-9), Freight=At(0,0,-3),
+            Receiver=At(0,0,6), Portal=At(-8,0,6), Genesis=At(8,0,6),
+            Mine=At(0,5,9), Door=At(0,0,1);
+        public static Vector3 At(int x,int y,int z)=>new Cell(x,y,z).Center;
+        public readonly System.Collections.Generic.List<Vector3> Gates=new System.Collections.Generic.List<Vector3>();
+        public readonly System.Collections.Generic.List<Vector3> Directions=new System.Collections.Generic.List<Vector3>();
+        public bool Stone(Cell cell)=>World==Region.Hollow || (World==Region.Sector && Rock(cell));
+        public string Area(Vector3 p)
+        {
+            if(World==Region.Circuit)return "ТРАССА    /    ВЕРТИКАЛЬ";
+            if(World==Region.Hollow)return "HOLLOW    /    ГРОТ";
+            if(World==Region.Sector)return Zone(p);
+            if(Distance(p,Genesis)<42)return "NEXUS    /    GENESIS";
+            if(Distance(p,Portal)<42)return "NEXUS    /    ПОРТАЛ";
+            if(MathF.Abs(p.Y)>22)return "NEXUS    /    ШАХТА";
+            return p.Z<-114 ? "NEXUS    /    ДОК" : p.Z>76 ? "NEXUS    /    ПРИЁМНИК" : "NEXUS    /    МАГИСТРАЛЬ";
+        }
+
+        void Room(int x,int y,int z,int radius=1)=>Box(x-radius,y-radius,z-radius,x+radius,y+radius,z+radius);
+        // Each socket connects exactly one axis. Coincident endpoints are intentional junctions.
+        void Path(params Cell[] sockets)
+        {
+            for(int i=1;i<sockets.Length;i++)
+            {
+                var a=sockets[i-1];var b=sockets[i];
+                if((a.A!=b.A?1:0)+(a.B!=b.B?1:0)+(a.C!=b.C?1:0)!=1)
+                    throw new ArgumentException("Unaligned tunnel sockets");
+                Box(Math.Min(a.A,b.A),Math.Min(a.B,b.B),Math.Min(a.C,b.C),
+                    Math.Max(a.A,b.A),Math.Max(a.B,b.B),Math.Max(a.C,b.C));
+            }
+        }
+        void Generate(bool open)
+        {
+            int dx=6+(Seed&3), up=4+((Seed>>2)&1);
+            Cell C(int a,int b,int c)=>new Cell(a,b,c);
+            if(World==Region.Nexus)
+            {
+                Room(0,0,-9);Room(0,0,-3);Room(0,0,6);Room(-8,0,6);Room(8,0,6,2);
+                Path(C(0,0,-9),C(0,0,0));Path(C(0,0,2),C(0,0,6));
+                if(open) Box(0,0,1,0,0,1);
+                Path(C(0,0,-3),C(dx,0,-3),C(dx,up,-3),C(dx,up,6),C(0,up,6),C(0,0,6));
+                Path(C(-8,0,6),C(8,0,6));
+                Path(C(-8,0,6),C(-8,-up,6),C(-8,-up,-3),C(0,-up,-3),C(0,0,-3));
+                Room(dx,up,1);Room(-8,-up,1);
+            }
+            else if(World==Region.Hollow)
+            {
+                Room(0,0,-9); Room(0,0,-3,2); Room(0,5,9,2);
+                Path(C(0,0,-9),C(0,0,-3),C(dx,0,-3),C(dx,0,4),C(dx,5,4),C(dx,5,9),C(0,5,9));
+                Path(C(0,0,-3),C(0,5,-3),C(-dx,5,-3),C(-dx,5,9),C(0,5,9));
+                Room(-dx,5,3,2);Room(dx,0,1);Room(dx,5,5);
+                Path(C(-dx,5,3),C(-dx,0,3),C(dx,0,3));
+            }
+            else
+            {
+                Cell[] corners={C(0,0,-9),C(0,0,3),C(0,up,3),C(0,up,10),C(dx,up,10),
+                    C(dx,-3,10),C(dx,-3,1),C(-dx,-3,1),C(-dx,-3,-8),C(-dx,0,-8),C(-dx,0,-13)};
+                Path(corners);
+                Room(0,0,-9);Room(-dx,0,-13);
+                for(int i=1;i<corners.Length;i++)
+                {
+                    Vector3 b=corners[i].Center, dir=Unit(b-corners[i-1].Center);
+                    // The ring is crossed before the bend, with a stopping distance on either side.
+                    Gates.Add(b-dir*19);Directions.Add(dir);
+                    if(i%2==0) Room(corners[i].A,corners[i].B,corners[i].C);
+                }
+            }
+        }
+        public bool OpenDrive()
+        {
+            if(World!=Region.Nexus || !Cells.Add(Cell.At(Door)))return false;
+            next.Clear();queue.Clear();return true;
+        }
+    }
+}

@@ -1,0 +1,119 @@
+using System;
+using N=System.Numerics;
+
+namespace Deathsend
+{
+    // The same input script is used by the headless simulation, Editor Play and the Windows Player.
+    internal sealed class Verification
+    {
+        readonly Session session;
+        readonly Action<string> Capture,Log;
+        int stage,framesInStage,probeFrame,reportFrames;
+        public bool Done {get;private set;}
+        public Verification(Session session,Action<string> capture,Action<string> log)
+        {
+            this.session=session; Capture=capture; Log=log;
+        }
+        void Next()
+        {
+            Log?.Invoke("DEATHSEND STEP "+stage+" "+session.Mode+" "+session.Choice+" • deliveries "+session.Profile.Completed);
+            stage++; framesInStage=0; reportFrames=0;
+        }
+        public void Tick(int width,int height)
+        {
+            if(++probeFrame>7600)throw new InvalidOperationException("Probe timeout in stage "+stage);
+            framesInStage++;
+            var s=session;
+            void PressFrame(Frame data)=>s.Update(data,width,height);
+            void Click(float x,float y)=>PressFrame(new Frame{Click=true, Cursor=new N.Vector2(x,y)*s.Scale});
+            if(stage==0)
+            {
+                PressFrame(new Frame{Dt=.025f,Right=framesInStage>1 && framesInStage%6==1});
+                if(framesInStage%6==4) Capture("bay-"+s.Index);
+                if(framesInStage>37)
+                {
+                    if(s.Index!=0 || s.Choice!=Activity.Racing)throw new InvalidOperationException("Carrier selection");
+                    Next();
+                }
+                return;
+            }
+            if(stage==1 || stage==2 || stage==3 || stage==4 || stage==5)
+            {
+                if(s.Mode==ScreenMode.Bay)
+                {
+                    if(framesInStage==2) Capture("mode-"+stage);
+                    if(framesInStage>=5) Click(s.Width*.5f,s.Height-60);
+                    return;
+                }
+                if(s.Mode==ScreenMode.Report)
+                {
+                    if(s.Game.State!=Phase.Won)throw new InvalidOperationException("Lost stage "+stage);
+                    if(++reportFrames==2)Capture("result-"+stage);
+                    if(reportFrames>=7)
+                    {
+                        PressFrame(new Frame{Tab=true});
+                        if(!s.Bay)throw new InvalidOperationException("Dock");
+                        if(stage==1)Click(s.Width*.5f-220,120);
+                        if(stage>=2 && stage<5 && s.Choice!=Activity.Campaign)
+                            throw new InvalidOperationException("Campaign unavailable");
+                        Next();
+                    }
+                    return;
+                }
+                if(s.Game==null || !s.InFlight)throw new InvalidOperationException("No sortie");
+                var g=s.Game;
+                if(g.Ticks>=120)Capture("flight-"+stage+"-"+g.Map.World+"-"+g.Profile.Completed);
+                for(int n=0;n<6 && s.InFlight;n++)
+                {
+                    var p=g.P;var aim=g.Hint;
+                    if(g.Kind==Activity.Racing && V.Distance(p.Pos,g.Goal)<12)aim=g.Goal+g.Map.Directions[g.Gate]*4;
+                    Target enemy=null;
+                    foreach(var t in g.Targets)if(t.Hostile && t.Alive && V.Distance(t.Pos,p.Pos)<53 && g.Map.Visible(p.Pos,t.Pos)) {enemy=t;break;}
+                    var q=N.Quaternion.Inverse(p.Rotation);
+                    var d=V.Apply(q,V.Unit((enemy==null?aim:enemy.Pos)-p.Pos));
+                    var turn=new N.Vector2(MathF.Atan2(d.X,d.Z),MathF.Asin(Math.Clamp(d.Y,-1,1)))*.056f;
+                    PressFrame(new Frame{Dt=Sortie.StepSeconds,Delta=new N.Vector2(turn.X,-turn.Y)/.0038f,
+                        Controls=new Command{Move=V.Apply(q,V.Limit((aim-p.Pos)/13,1)),
+                        Fire=enemy!=null && d.Z>.993f,Brake=enemy!=null}});
+                }
+                return;
+            }
+            if(stage==6)
+            {
+                if(s.Profile.Child==0 || s.Profile.Completed!=3 || s.Profile.Qualification!=3)
+                    throw new InvalidOperationException("Missing Genesis or trial");
+                Click(100,s.Height-60);
+                if(!s.Free)throw new InvalidOperationException("Free flight");
+                PressFrame(new Frame{Action=true}); Next();return;
+            }
+            if(stage==7)
+            {
+                PressFrame(new Frame{Dt=.016f,Controls=new Command{Move=V.Z},Camera=framesInStage==26});
+                if(framesInStage==18 || framesInStage==34)Capture(s.Cockpit?"cockpit":"external");
+                if(framesInStage>40){PressFrame(new Frame{Back=true});Next();}
+                return;
+            }
+            if(stage==8)
+            {
+                if(s.Mode!=ScreenMode.Pause)throw new InvalidOperationException("Lost pause");
+                Capture("pause");
+                if(framesInStage>8){PressFrame(new Frame{Tab=true});Next();}
+                return;
+            }
+            if(framesInStage==2)PressFrame(new Frame{Log=true});
+            if(framesInStage==4)
+            {
+                if(s.Mode!=ScreenMode.Archive)throw new InvalidOperationException("Missing archive");
+                Capture("archive");
+            }
+            if(framesInStage==7)PressFrame(new Frame{Back=true});
+            if(framesInStage==9)Capture("complete");
+            if(framesInStage==12)
+            {
+                if(!s.Bay || !s.Cockpit || s.Profile.Generation!=1)
+                    throw new InvalidOperationException("Incomplete return to hangar");
+                Done=true;
+            }
+        }
+    }
+}

@@ -3,9 +3,9 @@ using System.IO;
 using System.Collections.Generic;
 using System.Numerics;
 using static System.MathF;
-using static RiftRun.V;
+using static Deathsend.V;
 
-namespace RiftRun
+namespace Deathsend
 {
     public sealed class Geometry
     {
@@ -101,7 +101,7 @@ namespace RiftRun
                     if(l.Cells.Contains(cell+face)) continue;
                     Vector3 n=-face.Center/Level.Size, u=Abs(n.Y)>.8f?X:Unit(Vector3.Cross(Y,n)), v=Vector3.Cross(n,u);
                     var p=cell.Center-n*Level.Half;
-                    if(Level.Rock(cell))
+                    if(l.Stone(cell))
                     {
                         Vector3 Corner(int a,int b)=>p+10*(u*a+v*b);
                         Vector3 ridge=p+n*(.2f+Rand()*.85f)+u*(Rand()*9-4)+v*(Rand()*9-4);
@@ -127,7 +127,7 @@ namespace RiftRun
                         continue;
                     }
                     bool ceiling=n.Y<-.8f, floor=n.Y>.8f;
-                    uint tone=cell.B< -1?0xff9054u:cell.B>1?0x9a72ffu:cell.A< -2?0xffb945u:0x49e0ffu;
+                    uint tone=l.World==Region.Circuit?0xffc163u:cell.B< -1?0xff9054u:cell.B>1?0x9a72ffu:cell.A< -2?0xffb945u:0x49e0ffu;
                     var panel=ceiling || floor || (cell.A+cell.C)%3!=0 ? wall : light;
                     panel.Panel(p,u*10,v*10,panel==light?0x8499b0u:0xb8cbe1u);
                     // Offset ribs and service lamps. Small details share static batches.
@@ -154,6 +154,31 @@ namespace RiftRun
                 }
             }
             // Colored airlocks frame the different exits, visible from either side.
+            if(l.World!=Region.Sector)
+            {
+                if(l.World==Region.Nexus)
+                {
+                    for(int i=-2;i<=3;i++)
+                    {
+                        var a=Level.Door+Z*(i*16);
+                        if(!l.Open && Distance(a,Level.Door)<12)continue;
+                        metal.Ring(a,Z,9.9f,.47f,0x3e526c,8);
+                        lit.Ring(a-Z*.35f,Z,9.72f,.18f,l.Open?0x42ffd3u:0xff8e3du,8);
+                    }
+                    if(!l.Open)
+                    {
+                        foreach(int side in new[]{-1,1})
+                        {
+                            var g=Level.Door+Z*(side*10.5f);
+                            for(int i=-1;i<=1;i++)lit.Rod(g+Y*i*2.5f-X*8,g+Y*i*2.5f+X*8,.18f,0xff5b32);
+                            lit.Rod(g-X*6-Y*7,g+X*6+Y*7,.26f,0xffaf50);
+                            lit.Rod(g-X*6+Y*7,g+X*6-Y*7,.26f,0xffaf50);
+                        }
+                    }
+                }
+                list.RemoveAll(batch=>batch.Indices.Count==0);
+                return list;
+            }
             foreach(var port in new[] {
                 (Level.Hub-X*31,X,0xffb747u),(Level.Hub+X*31,X,0xb882ffu),
                 (Level.Hub+Z*31,Z,0xff8646u),(Level.Hub+Y*31,Y,0xa490ffu),

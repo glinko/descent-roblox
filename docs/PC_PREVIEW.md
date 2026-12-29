@@ -1,8 +1,10 @@
 # Rift Run · Сектор 07
 
+> Историческая инструкция для [ветки 0.1](https://github.com/glinko/descent-roblox/tree/unity/first-flight). Для текущей игры см. [DEATHSEND](DEATHSEND.md).
+
 Ветка `unity/first-flight` содержит одну одиночную миссию и свободный полёт. У них общие корабли, управление и карта. Сборка **PC 0.1** запускается в Windows x64 и выводит картинку через raylib. В проекте Unity используются те же исходники игровой логики, интерфейса и построения сцены. Проверка в самом Unity Editor и выпуск через Unity Player ещё предстоят.
 
-[Проект игры и дорожная карта](UNITY_ROADMAP.md) · [Памятка игроку](../Desktop/PLAY.txt) · [Результаты симуляции](evidence/pc/simulation.txt)
+[Проект игры и дорожная карта](RIFT_RUN_0_1.md) · [Памятка игроку](https://github.com/glinko/descent-roblox/blob/unity/first-flight/Desktop/PLAY.txt) · [Результаты симуляции](evidence/pc/simulation.txt)
 
 ![Ангар с шестью корпусами, выбран Striker](evidence/pc/hangar.png)
 

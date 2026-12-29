@@ -1,9 +1,9 @@
 using System;
 using System.Numerics;
-using RiftRun;
-using static RiftRun.V;
+using Deathsend;
+using static Deathsend.V;
 
-class Run
+partial class Run
 {
     static int checks;
     static void Require(bool value,string error)
@@ -28,8 +28,8 @@ class Run
         foreach(var g in Geometry.Build(level))
             Require(g.Indices.Count>0 && g.Vertices.Count<65536,"world mesh");
         foreach(var hull in Hull.All)
-            Require(Geometry.Read("Unity/Assets/StreamingAssets/RiftRun",hull.Key).Count==1,"mesh");
-        Require(Geometry.Read("Unity/Assets/StreamingAssets/RiftRun","Reactor").Count==6,"reactor materials");
+            Require(Geometry.Read("Unity/Assets/StreamingAssets/Deathsend",hull.Key).Count==1,"mesh");
+        Require(Geometry.Read("Unity/Assets/StreamingAssets/Deathsend","Reactor").Count==6,"reactor materials");
         Console.WriteLine($"Level: {level.Cells.Count} cells, reachable {level.Reachable}");
         Require(level.Reachable==level.Cells.Count-1,"islands"); // core cell excluded
         foreach(var ship in Hull.All)
@@ -56,6 +56,7 @@ class Run
                 Console.WriteLine($"{ship.Key} -> {goal}: {i/120f:F1}s");
             }
         }
+        VerifyDeathsend();
         CheckObjective();
         CheckSession();
         foreach(var hull in Hull.All) CompleteMission(hull);
@@ -67,9 +68,9 @@ class Run
         var s=new Session(null);
         s.Update(new Frame{Right=true},1280,720);
         Require(s.Index==1,"cycle");
-        s.Update(new Frame{Cursor=new Vector2(1100,460),Click=true},1280,720);
+        s.Update(new Frame{Cursor=new Vector2(86,660),Click=true},1280,720);
         Require(s.Free,"mode click");
-        s.Update(new Frame{Cursor=new Vector2(1100,550),Click=true},1280,720);
+        s.Update(new Frame{Cursor=new Vector2(615,657),Click=true},1280,720);
         Require(s.InFlight && s.Game.Free,"launch click");
         s.Update(new Frame{Dt=.05f,Controls=new Command{Move=Z}},1280,720);
         Require(s.Game.P.Velocity.Length()>0 && s.Game.P.Ship==Hull.All[1],"ship launch");
