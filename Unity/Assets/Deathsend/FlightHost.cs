@@ -60,15 +60,27 @@ namespace Deathsend
             gameObject.AddComponent<AudioListener>();
             source=gameObject.AddComponent<AudioSource>();
             source.playOnAwake=false;
+            // Leave headroom for laser, impact, shield and explosion on the same frame.
+            source.volume=.45f;
             string[] ids={"laser-shot","hit-confirm","shield-hit","hull-hit"};
             for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
-            session.Play=cue=>source.PlayOneShot(sounds[(int)cue],cue==Cue.Laser?.34f:.55f);
+            session.Play=PlayEffect;
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());Add("drone",Stage.Drone());
             lastMouse=Input.mousePosition;
             Application.targetFrameRate=90;
             if(review)BeginVerification();
+        }
+
+        readonly int[] lastCueFrame={-1,-1,-1,-1};
+        void PlayEffect(Cue cue)
+        {
+            // Concurrent impacts can hit a single target within one rendered frame.
+            int index=(int)cue;
+            if(lastCueFrame[index]==Time.frameCount)return;
+            lastCueFrame[index]=Time.frameCount;
+            source.PlayOneShot(sounds[index],cue==Cue.Laser?.34f:.55f);
         }
 
         AudioClip LoadCue(string id)

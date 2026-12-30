@@ -104,8 +104,11 @@ namespace Deathsend
                 flightMs.Sort();
                 string timing=FormattableString.Invariant(
                     $"DEATHSEND FLIGHT {Screen.width}x{Screen.height} frames {flightMs.Count} p50 {flightMs[flightMs.Count/2]:F2} ms p95 {flightMs[flightMs.Count*95/100]:F2} ms");
-                string audio=FormattableString.Invariant($"DEATHSEND CUES 4/4 mixer peak {peak:F5}");
+                string audio=Application.isEditor ? "DEATHSEND CUES 4/4 (mix checked in standalone player)" :
+                    FormattableString.Invariant($"DEATHSEND CUES 4/4 mixer peak {peak:F5}");
                 Debug.Log(timing);Debug.Log(audio);
+                if(!Application.isEditor && peak>1)
+                    throw new InvalidDataException("Mixer peak above full scale");
                 string result="DEATHSEND VERIFY PASS Unity "+Application.unityVersion+" • "+SystemInfo.graphicsDeviceName+
                     " • completed "+session.Profile.Completed+" • screenshots "+pngs;
                 File.WriteAllLines(Path.Combine(reportPath,"result.txt"),new[]{result,timing,audio});
