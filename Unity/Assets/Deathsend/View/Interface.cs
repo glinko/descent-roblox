@@ -88,7 +88,7 @@ namespace Deathsend
                     mind.Drive?"Перемычка открыта":"Доставка откроет перемычку",
                     mind.Child>0?"Genesis    DS-"+mind.Child:mind.Gateway?"Портал HOLLOW открыт":"Портал обесточен"};
                 else if(race)info=new[]{s.Rift?"A-17   /   16 ворот в скале":"Орбита   /   10 ворот", $"Норматив   {(s.Rift?Continuity.RiftLimit:Continuity.RaceLimit)} с","Без оружия. Shift — форсаж.",s.TrackBest>0?$"Рекорд    {s.TrackBest/120f:F2} с":"Уложитесь и получите допуск."};
-                else if(duel)info=new[]{"Уничтожьте четыре машины.","Наведение — мышь","ЛКМ — лазер, ПКМ — ракеты","Победа даёт допуск."};
+                else if(duel)info=new[]{"Уничтожьте четыре машины.","Сбросьте хвост за углом.","Луч стража — уйдите вбок.","ЛКМ — лазер, ПКМ — ракеты"};
                 else if(s.Free)info=new[]{s.Landscape==Region.Hollow?"HOLLOW   /   жилы и провалы":s.Landscape==Region.Nexus?"Литейная и обсерватория":"Сухой док и радиаторная","Без врагов и таймера","Tab — сменить ориентир","M — карта    /    R — к старту"};
                 else info=new[]{"Уничтожьте узлы и реактор.","До выхода   45 секунд","Tab — забрать самописец","Рекорд    "+s.Record};
                 for(int i=0;i<info.Length;i++)T(info[i],x+20,y+99+i*33,16,i==0?White:Muted);
@@ -423,7 +423,9 @@ namespace Deathsend
                 float stretch=Max(Abs(d.X)/(m-86),Abs(d.Y)/(mid-133));
                 if(stretch>1 || z<0)d/=Max(.0001f,stretch);
                 place=d+new Vector2(m,mid);
-                bool targetInView=game.IsDuel && room.InSight && stretch<=1 && z>0;
+                bool targetInView=(game.IsDuel && room.InSight ||
+                    !game.IsDuel && game.Kind==Activity.Deathmatch && game.Lock!=null &&
+                    Distance(game.Lock.Pos,game.Goal)<1) && stretch<=1 && z>0;
                 if(!targetInView)Mark(place,15,exit||game.IsDuel?Gold:Cyan);
                 if(d.Length()>42 && !targetInView)
                 {
@@ -432,15 +434,43 @@ namespace Deathsend
                     T(title,place.X,place.Y+22,14,exit?Gold:Cyan,.5f,true);
                 }
             }
+            // Only unobstructed threats can signal. Keep the reticle and the centre clear.
+            Target warning=null;
             foreach(var t in game.Targets)
             {
                 if(!t.Alive || Distance(t.Pos,p.Pos)>140 || !game.Map.Visible(p.Pos,t.Pos,t!=game.Reactor))continue;
                 var q=s.Pixel(t.Pos,out float d);
-                if(d<2 || q.X<40 || q.Y<143 || q.X>w-40 || q.Y>h-40)continue;
+                if(d<2 || q.X<40 || q.Y<143 || q.X>w-40 || q.Y>h-40)
+                {
+                    if(t.Guard!=null && t.Guard.Engaged && (t.Guard.Aiming || Distance(p.Pos,t.Pos)<65) &&
+                        (warning==null || t.Guard.Aiming || !warning.Guard.Aiming && Distance(p.Pos,t.Pos)<Distance(p.Pos,warning.Pos)))
+                        warning=t;
+                    continue;
+                }
                 float top=q.Y-Min(110, h*t.Radius/(d*Tan(s.Lens*.5f*Deg)*2)+13);
-                uint c=t.Hostile?Red:Gold;
+                uint c=t.Hostile?Stage.Signal(t.Guard.Role):Gold;
+                if(t.Guard!=null && top>142 && q.X>106 && q.X<w-106 &&
+                    (game.Lock==t || t.Guard.Aiming || d<60))
+                {
+                    string name=t.Guard.Role==GuardRole.Hunter?"ПЕРЕХВАТЧИК":t.Guard.Role==GuardRole.Flanker?"ФЛАНКЕР":"СТРАЖ";
+                    string tag=t.Guard.Aiming?"ЗАРЯД":game.Lock==t?"ЗАХВАТ":t.Guard.State==Posture.Chase?"ПОГОНЯ":$"{Distance(p.Pos,t.Pos):F0} м";
+                    R(q.X-98,top-26,196,26,Ink,.9f);
+                    R(q.X-98,top-26,3,26,c);
+                    T(name,q.X-86,top-21,14,White,0,true);
+                    T(tag,q.X+88,top-21,13,t.Guard.Aiming?Gold:c,1,true);
+                    if(t.Guard.Aiming)R(q.X-98,top-29,196*t.Guard.Charge,3,Gold);
+                    R(q.X-98,top,196,4,0x384354);R(q.X-98,top,196*t.Hp/t.MaxHp,4,c);
+                    continue;
+                }
                 R(q.X-26,top,52,4,Ink);R(q.X-26,top,52*t.Hp/t.MaxHp,4,c);
                 if(game.Lock==t){R(q.X-36,top-25,72,20,Ink,.85f); T("ЗАХВАТ",q.X,top-22,13,Gold,.5f,true);}
+            }
+            if(warning!=null)
+            {
+                var bearing=Quaternion.Inverse(p.Rotation).Apply(warning.Pos-p.Pos);
+                string side=bearing.Z<0?"СЗАДИ":Abs(bearing.X)>Abs(bearing.Y)?(bearing.X>0?"СПРАВА":"СЛЕВА"):(bearing.Y>0?"СВЕРХУ":"СНИЗУ");
+                R(m-106,h-116,212,29,Ink,.9f);
+                T((warning.Guard.Aiming?"ЗАРЯД   /   ":"УГРОЗА   /   ")+side,m,h-111,16,Stage.Signal(warning.Guard.Role),.5f,true);
             }
             if(game.IsDuel && game.Down>0)return;
             var cross=s.Pixel(game.Aim,out float depth);

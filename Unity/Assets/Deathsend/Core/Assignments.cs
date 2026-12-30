@@ -47,13 +47,13 @@ namespace Deathsend
                 if(IsDuel)return $"До {DuelRound.Goal} уничтожений";
                 if(Kind==Activity.Deathmatch)return $"Уничтожьте охрану   {Kills} / {CombatTargets}";
                 if(Profile.Returning>0 || State==Phase.Won)return "Вернитесь в ангар";
-                if(Profile.Away)return Hold>0?"К порталу NEXUS":!Survey?"Извлеките кварц":Secured?"Сбейте стража призмы":"Заберите призму";
+                if(Profile.Away)return Hold>0?"К порталу NEXUS":!Survey?"Извлеките кварц":Secured?"Сбейте фланкера призмы":"Заберите призму";
                 if(Hold==0)return Job<2?"Заберите груз":"Войдите в HOLLOW";
                 return Job==0?"Доставьте привод":Job==1?"Запитайте портал":Survey?"Доставьте в литейную":"К платформе Genesis";
             }
         }
         public string Beacon=>Kind==Activity.Deathmatch?"ЦЕЛЬ":Kind==Activity.Racing?"ВОРОТА":
-            Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":Survey?"ПРИЗМА":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
+            Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":Secured?"ОХРАНА":Survey?"ПРИЗМА":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
             Job==0?"ПРИВОД":Job==1?"ПОРТАЛ":Survey?"ЛИТЕЙНАЯ":"GENESIS";
         Vector3 Destination
         {
@@ -68,6 +68,7 @@ namespace Deathsend
                     return chosen;
                 }
                 if(Profile.Returning!=0 || State==Phase.Won)return Level.Origin;
+                if(Secured && Distance(Targets[0].Pos,Deposit)>30)return Targets[0].Pos;
                 if(Profile.Away)return Hold>0?Level.Origin:Deposit;
                 if(Hold==0)return Job<2?Level.Freight:Level.Portal;
                 return Delivery;
@@ -84,10 +85,10 @@ namespace Deathsend
             {
                 State=Phase.Duel;
                 if(Paired)return;
-                Spawn(Actor.Drone,Level.Hub+X*8);
-                Spawn(Actor.Sentry,Level.RelayA);
-                Spawn(Actor.Drone,Level.Cave);
-                Spawn(Actor.Drone,Level.RelayB);
+                Spawn(GuardRole.Hunter,Level.Hub+X*8,Level.At(0,0,-2),Level.At(0,0,3),Level.Hub,Level.At(0,3,0));
+                Spawn(GuardRole.Warden,Level.RelayA);
+                Spawn(GuardRole.Flanker,Level.Cave,Level.At(3,0,0),Level.Cave,Level.At(7,3,0));
+                Spawn(GuardRole.Hunter,Level.RelayB,Level.At(1,3,4),Level.At(0,3,0),Level.At(0,3,4));
                 Supplies.Add(new Supply(Level.Hub-X*14));
             }
             else
@@ -112,23 +113,24 @@ namespace Deathsend
                 DetourMeters=closed.Trace(Level.Receiver,Level.Origin);
                 DirectMeters=(int)Distance(Level.Receiver,Level.Origin);
             }
+            wake=null;
             Targets.Clear();Shots.Clear();Supplies.Clear();Lock=null;
             Array.Clear(Sparks,0,Sparks.Length);
             if(cavern)
             {
-                Spawn(Actor.Drone,Deposit+X*12);
-                Spawn(Actor.Sentry,Level.At(0,0,-3)+Y*10);
+                Spawn(GuardRole.Flanker,Deposit+X*12,Deposit-X*19,Deposit+Y*15-Z*17,Deposit-Y*14);
+                Spawn(GuardRole.Warden,Level.At(0,0,-3)+Y*10);
                 Supplies.Add(new Supply(Level.At(0,0,-3)-Y*10){Used=Profile.CacheTaken});
             }
             else if(Job==0 && Profile.Returning==0)
             {
                 // A training sentry covers the last room, long after the first corner.
-                Spawn(Actor.Sentry,Level.Receiver+X*18+Y*9);
+                Spawn(GuardRole.Warden,Level.Receiver+X*18+Y*9);
             }
             else if(Job>=1 && Profile.Returning==0)
             {
-                Spawn(Actor.Drone,Level.Receiver+X*10);
-                if(Job>=2)Spawn(Actor.Sentry,Delivery+Y*13);
+                Spawn(Job==1?GuardRole.Hunter:GuardRole.Flanker,Level.Receiver+X*10,Level.At(-6,0,6),Level.Receiver,Level.At(5,0,6));
+                if(Job>=2)Spawn(GuardRole.Warden,Delivery+Y*13);
             }
             for(int i=0;i<Targets.Count;i++)if((Profile.Defeated&TargetFlag(i))!=0)Targets[i].Hp=0;
             P.Pos=cavern ? Level.Origin+Z*12 : !resume?Level.Portal+X*12:

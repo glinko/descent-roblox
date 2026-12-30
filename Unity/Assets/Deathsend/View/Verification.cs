@@ -69,6 +69,45 @@ namespace Deathsend
                 if(g.Carrying)Capture("recorder");
             }
         }
+        bool seenCover;
+        void Pursuit(int width,int height)
+        {
+            var s=session;
+            if(framesInStage==1)
+            {
+                s.Update(new Frame{Click=true,Cursor=new N.Vector2(s.Width*.5f-220,120)*s.Scale},width,height);
+                s.Update(new Frame{Action=true},width,height);
+                if(s.Game?.Kind!=Activity.Deathmatch)throw new InvalidOperationException("Guard trial unavailable");
+                return;
+            }
+            // Bait the nearest patrol into the west tunnel. Look back at its entrance.
+            var g=s.Game;
+            var foe=g.Targets[0];
+            if(!s.InFlight || g.Ticks>120*9)throw new InvalidOperationException("Guard failed to follow through the bend");
+            for(int n=0;n<6;n++)
+            {
+                var p=g.P;
+                var q=N.Quaternion.Inverse(p.Rotation);
+                var d=V.Apply(q,V.Unit(Level.Dock+V.Z*4-p.Pos));
+                var turn=new N.Vector2(MathF.Atan2(d.X,d.Z),-MathF.Asin(Math.Clamp(d.Y,-1,1)))*.056f;
+                var move=g.Ticks<210?N.Vector3.Zero:V.Limit((Level.Dock-V.X*94-p.Pos)/12,1);
+                s.Update(new Frame{Dt=Sortie.StepSeconds,Delta=turn/.0038f,Controls=new Command{Move=V.Apply(q,move)}},width,height);
+            }
+            if(g.Ticks>210 && !g.Map.Visible(foe.Pos,g.P.Pos) && foe.Guard.State==Posture.Chase)seenCover=true;
+            if(!seenCover || !foe.Guard.Engaged || foe.Pos.X>-51 || foe.Guard.Fired<1)return;
+            if(++reportFrames==1)
+            {
+                Log?.Invoke($"DEATHSEND AI corner reacquired at {g.Time:F2}s, west {-foe.Pos.X:F0}m");
+                Capture("ai-pursuit");
+            }
+            if(reportFrames==6)
+            {
+                s.Update(new Frame{Back=true},width,height);
+                s.Update(new Frame{Tab=true},width,height);
+                if(!s.Bay)throw new InvalidOperationException("Trial debrief");
+                Next();
+            }
+        }
         void Next()
         {
             Log?.Invoke("DEATHSEND STEP "+stage+" "+session.Mode+" "+session.Choice+" • deliveries "+session.Profile.Completed);
@@ -171,12 +210,23 @@ namespace Deathsend
                     var q=N.Quaternion.Inverse(p.Rotation);
                     var d=V.Apply(q,V.Unit((enemy==null?aim:enemy.Pos)-p.Pos));
                     var turn=new N.Vector2(MathF.Atan2(d.X,d.Z),MathF.Asin(Math.Clamp(d.Y,-1,1)))*.056f;
+                    bool wait=false;
+                    if(stage==2 && enemy!=null)
+                    {
+                        var guard=enemy.Guard;
+                        string shot=guard.Role==GuardRole.Hunter?"ai-hunter":guard.Role==GuardRole.Flanker?"ai-flanker":"ai-warden";
+                        wait=!captured.Contains(shot);
+                        if(wait && d.Z>.98f && n==5 && (guard.Role==GuardRole.Warden?guard.Charge>.52f:
+                            guard.Fired>=1 && V.Distance(enemy.Pos,p.Pos)<(guard.Role==GuardRole.Hunter?24:44)))
+                            Capture(shot);
+                    }
                     PressFrame(new Frame{Dt=Sortie.StepSeconds,Delta=new N.Vector2(turn.X,-turn.Y)/.0038f,
                         Controls=new Command{Move=V.Apply(q,V.Limit((aim-p.Pos)/13,1)),
-                        Fire=enemy!=null && d.Z>.993f,Brake=enemy!=null}});
+                        Fire=enemy!=null && !wait && d.Z>.993f,Brake=enemy!=null}});
                 }
                 return;
             }
+            if(stage==13){Pursuit(width,height);return;}
             if(stage==6)
             {
                 if(s.Profile.Child==0 || s.Profile.Completed!=3 || s.Profile.Qualification!=3)
@@ -244,7 +294,7 @@ namespace Deathsend
                     throw new InvalidOperationException("Incomplete return to hangar");
                 foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
-                    "relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
+                    "ai-hunter","ai-flanker","ai-warden","ai-pursuit","relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
                     if(!captured.Contains(name))throw new InvalidOperationException("Probe missed "+name);
                 Done=true;
             }

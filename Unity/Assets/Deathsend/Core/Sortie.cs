@@ -13,11 +13,12 @@ namespace Deathsend
     {
         public Actor Type;
         public Vector3 Pos,Home;
-        public float Radius,Hp,MaxHp,Timer,Flash;
+        public float Radius,Hp,MaxHp,Flash;
+        public Guard Guard;
         public bool Alive => Hp>0;
         public bool Hostile => Type==Actor.Drone || Type==Actor.Sentry;
         public Target(Actor type,Vector3 pos,float hp,float r)
-        {Type=type; Pos=Home=pos; MaxHp=Hp=hp; Radius=r; Timer=1.6f;}
+        {Type=type; Pos=Home=pos; MaxHp=Hp=hp; Radius=r;}
     }
     public struct Spark
     {
@@ -29,7 +30,8 @@ namespace Deathsend
     {
         public Vector3 Pos,Velocity;
         public Target Lock;
-        public float Age,Offset;
+        public float Age,Offset,Damage=14;
+        public GuardRole Source;
     }
     public sealed class Supply
     {
@@ -111,14 +113,14 @@ namespace Deathsend
             else
             {
                 Targets.Add(A); Targets.Add(B); Targets.Add(Reactor);
-                Spawn(Actor.Drone,Level.Hub+X*9);
-                Spawn(Actor.Drone,Level.RelayA+Z*11);
-                Spawn(Actor.Sentry,Level.RelayA-X*18+Y*9);
-                Spawn(Actor.Drone,Level.Cave+Z*7);
-                Spawn(Actor.Sentry,Level.RelayB+X*13+Y*9);
-                Spawn(Actor.Drone,Level.RelayB-Z*10);
-                Spawn(Actor.Sentry,Level.Core-X*23-Y*6);
-                Spawn(Actor.Drone,Level.Core+X*15-Z*10);
+                Spawn(GuardRole.Hunter,Level.Hub+X*9,Level.At(0,0,4),Level.Hub,Level.At(0,3,0));
+                Spawn(GuardRole.Flanker,Level.RelayA+Z*11,Level.At(-11,0,0),Level.Radiator,Level.At(-11,0,0));
+                Spawn(GuardRole.Warden,Level.RelayA-X*18+Y*9);
+                Spawn(GuardRole.Hunter,Level.Cave+Z*7,Level.At(4,0,0),Level.Cave,Level.At(7,3,0));
+                Spawn(GuardRole.Warden,Level.RelayB+X*13+Y*9);
+                Spawn(GuardRole.Flanker,Level.RelayB-X*12-Z*10,Level.At(1,3,4),Level.RelayB-X*9,Level.At(7,0,4));
+                Spawn(GuardRole.Warden,Level.Core-X*23-Y*6);
+                Spawn(GuardRole.Hunter,Level.Core+X*15-Z*10,Level.At(5,-4,6),Level.At(7,-4,11),Level.At(7,-4,6));
                 Supplies.Add(new Supply(Level.Hub-X*15));
                 Supplies.Add(new Supply(Level.RelayA+X*12,true));
                 Supplies.Add(new Supply(Level.Cave));
@@ -128,11 +130,11 @@ namespace Deathsend
             Hint=Map.Guide(P.Pos,Goal);
             Inspect();
         }
-        void Spawn(Actor kind,Vector3 at) => Targets.Add(new Target(kind,at,kind==Actor.Drone ? 70 : 105,kind==Actor.Drone ? 2.55f : 3.1f));
         void Say(string text) {Toast=text; ToastTime=2;}
         public void ResetFlight()
         {
             if(Ended) return;
+            wake?.Clear();
             P.Pos=Checkpoint; P.Rotation=Quaternion.Identity; P.Velocity=P.Angular=Vector3.Zero;
             Say("Возврат к точке маршрута");
         }
@@ -156,21 +158,7 @@ namespace Deathsend
             var before=P.Pos;
             P.Step(Map,cmd,dt,Thrust);
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
-            foreach(var t in Targets)
-            {
-                t.Flash-=dt;
-                if(!t.Alive || !t.Hostile) continue;
-                if(t.Type==Actor.Drone) t.Pos=t.Home+new Vector3(Sin(Time*1.18f+t.Home.Z)*5,Cos(Time*1.72f)*4,Sin(Time*1.37f)*4);
-                Vector3 delta=P.Pos-t.Pos;
-                if(delta.LengthSquared()>115*115 || !Map.Visible(t.Pos,P.Pos))
-                {t.Timer=Max(t.Timer,.8f);continue;}
-                t.Timer-=dt;
-                if(t.Timer<=0)
-                {
-                    Shots.Add(new Projectile {Pos=t.Pos,Velocity=Unit(delta+P.Velocity*.12f)*(t.Type==Actor.Sentry?49:40)});
-                    t.Timer=t.Type==Actor.Sentry?1.55f:2.2f;
-                }
-            }
+            StepSecurity();
             Target hit=Inspect();
             if(P.Gun.Step(cmd.Fire && Kind!=Activity.Racing))
             {
@@ -251,6 +239,7 @@ namespace Deathsend
         void Damage(Target t,float damage,Vector3 at)
         {
             if(t==Reactor && State!=Phase.Reactor) {Say("Защита активна. Отключите узлы");return;}
+            t.Guard?.Hit(this,t);
             t.Hp=Max(0,t.Hp-damage); t.Flash=.095f; Confirm=.13f;
             Audio?.Invoke(Cue.Hit);
             Burst(at,0xff853e,t.Alive?7:48,t.Alive?11:28);
@@ -261,8 +250,8 @@ namespace Deathsend
                 Audio?.Invoke(Cue.Hull);
                 Burst(Level.Core-Z*7,0xff922b,74,41);
                 deadline=Ticks+45*120; State=Phase.Escape; Score+=500;
-                Spawn(Actor.Sentry,new Cell(2,3,3).Center+Y*3);
-                Spawn(Actor.Drone,new Cell(0,3,1).Center);
+                Spawn(GuardRole.Warden,new Cell(2,3,3).Center+Y*3);
+                Spawn(GuardRole.Hunter,Level.At(0,3,1),Level.Hub,Level.At(0,0,5));
                 Checkpoint=Level.Core-Z*17;
                 Say("Реактор разрушен. К шлюзу!");
             }
@@ -294,8 +283,8 @@ namespace Deathsend
             { Damage(shot.Lock,15,next); return true; }
             if(!rocket && Distance(next,P.Pos)<Pilot.Radius+.38f)
             {
-                float shield=Min(14,P.Shield);
-                P.Shield-=shield; P.Armor=Max(0,P.Armor-(14-shield));
+                float shield=Min(shot.Damage,P.Shield);
+                P.Shield-=shield; P.Armor=Max(0,P.Armor-(shot.Damage-shield));
                 Hurt=.28f; Audio?.Invoke(shield>0?Cue.Shield:Cue.Hull);
                 Burst(next,shield>0?0x48ccffu:0xff5c38u,10,8);
                 return true;

@@ -4,13 +4,17 @@
 
 **[Дорожная карта D1–D12](docs/UNITY_ROADMAP.md)** · **[Управление и сборка Unity](docs/DEATHSEND.md)** · **[Проверки](docs/DEATHSEND_TESTS.md)** · **[Сетевая игра](docs/UNITY_NETWORK.md)**
 
-**Windows 0.5.0** · [Закрытые сборки](https://github.com/glinko/descent-roblox/releases) · [Памятка игроку](docs/PLAY_DEATHSEND_RU.txt) · [Астероид A-17 и план кампании](docs/ASTEROID_A17.md)
+**Windows 0.6.0** · [Закрытые сборки](https://github.com/glinko/descent-roblox/releases) · [Памятка игроку](docs/PLAY_DEATHSEND_RU.txt) · [Астероид A-17 и план кампании](docs/ASTEROID_A17.md)
 
-Распакуйте `DEATHSEND-0.5.0-win64.zip` целиком и запустите `DEATHSEND/DEATHSEND.exe`. Чтобы сразу полетать в астероиде, выберите «Свободный», нажмите **L** один раз и **Enter**. В полёте **Tab** меняет ориентир, **M** открывает объёмную карту. В Racing клавиша **L** переключает «Вертикаль» и «Разлом». F1 открывает помощь. Одиночная кампания станет доступна после гонки или победы над охраной. [Кадры и результаты Windows Player](docs/DEATHSEND_TESTS.md).
+Распакуйте `DEATHSEND-0.6.0-win64.zip` целиком и запустите `DEATHSEND/DEATHSEND.exe`. Для первой встречи с патрулём нажмите **Deathmatch → Enter**. Дайте красному дрону приблизиться, нырните в левый проход и посмотрите назад. Кампания и Meltdown тоже используют [новую охрану](docs/PATROL.md).
+
+Чтобы сразу полетать в астероиде, выберите «Свободный», нажмите **L** один раз и **Enter**. В полёте **Tab** меняет ориентир, **M** открывает объёмную карту. В Racing клавиша **L** переключает «Вертикаль» и «Разлом». F1 открывает помощь. Одиночная кампания станет доступна после гонки или победы над охраной. [Кадры и результаты Windows Player](docs/DEATHSEND_TESTS.md).
 
 Для дуэли или гонки вдвоём подключите компьютеры к одной локальной сети и нажмите **N** в ангаре. Ведущий выбирает режим и создаёт комнату, второй вводит адрес с экрана ведущего. Оба подтверждают готовность. [Правила и ограничения](docs/DEATHSEND.md#игра-вдвоём).
 
-![Вход в шахту A-17 в DEATHSEND для Windows](docs/evidence/asteroid-050/asteroid.png)
+![Первый перехватчик у шлюза 01 в DEATHSEND для Windows](docs/evidence/patrol-060/ai-hunter.png)
+
+[Погоня за поворотом](docs/evidence/patrol-060/ai-pursuit.png) · [Фланкер](docs/evidence/patrol-060/ai-flanker.png) · [Страж и луч наведения](docs/evidence/patrol-060/ai-warden.png) · [Вход в шахту A-17](docs/evidence/asteroid-050/asteroid.png)
 
 [Ангар](docs/evidence/asteroid-050/explore.png) · [Сектор 07](docs/evidence/asteroid-050/flight-2-Sector-0.png) · [Карта A-17](docs/evidence/asteroid-050/asteroid-map.png) · [Нижняя жила](docs/evidence/asteroid-050/mineral.png) · [Литейная](docs/evidence/asteroid-050/foundry.png)
 

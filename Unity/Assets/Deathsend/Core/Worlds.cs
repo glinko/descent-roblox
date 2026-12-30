@@ -97,7 +97,7 @@ namespace Deathsend
         {
             if(World!=Region.Nexus || !Cells.Add(Cell.At(Door)))return false;
             Tunnels.Add((Door-Z*Size,Door+Z*Size));
-            next.Clear();queue.Clear();return true;
+            next.Clear();return true;
         }
     }
 }

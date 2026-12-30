@@ -80,7 +80,8 @@ namespace Deathsend
             session.Play=PlayEffect;
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
-            Add("orb",Stage.Orb());Add("ring",Stage.Loop());Add("drone",Stage.Drone());
+            Add("orb",Stage.Orb());Add("ring",Stage.Loop());
+            foreach(GuardRole role in System.Enum.GetValues(typeof(GuardRole)))Add(Stage.Chassis(role),Stage.Drone(role));
             lastMouse=Input.mousePosition;
             Application.targetFrameRate=90;
             if(review)BeginVerification();

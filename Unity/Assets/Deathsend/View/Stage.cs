@@ -27,21 +27,6 @@ namespace Deathsend
         {
             var g=new Geometry{Glow=true}; g.Ring(Vector3.Zero,Z,1,.041f,0xffffff,24); return g;
         }
-        public static Geometry Drone()
-        {
-            var g=new Geometry();
-            for(int j=0;j<8;j++)
-            {
-                var a=Rot(Z,j*45).Apply(X); var b=Rot(Z,(j+1)*45).Apply(X);
-                g.Tri(a,b,Z*.78f,0x824b48);g.Tri(b,a,-Z*.78f,0x3b4459);
-                if(j%2==0)
-                {
-                    g.Rod(a*.62f,a*1.28f+Z*.45f,.24f,0xb64132,5,.12f);
-                    g.Rod(a*1.28f+Z*.45f,a*1.1f+Z*1.25f,.16f,0xe4ac81,4,0);
-                }
-            }
-            return g;
-        }
         // Venom Crest was exported with its central tail spike pointing forward.
         static Quaternion ArtRotation(Hull ship) => ship.Key=="Venom_Crest" ? Rot(Y,180) : Quaternion.Identity;
 
@@ -134,11 +119,22 @@ namespace Deathsend
                 var a=target.Pos;
                 if(target.Hostile)
                 {
-                    uint tone=target.Flash>0 ? 0xffffffu : target.Timer<.4f?0xffc23du:0xff4535u;
-                    view.Mesh("drone",a,q*Rot(Z,t*35),new Vector3(target.Radius*.83f),target.Flash>0?0xffdf8cu:0xffffffu);
-                    Orb(a+q.Apply(Z)*target.Radius*.65f,.71f,tone);
-                    Ring(a,q,target.Radius*.69f,tone);
-                    if(target.Type==Actor.Sentry) Ring(a,q*Rot(X,52)*Rot(Y,t*30),target.Radius,0xffad47);
+                    var guard=target.Guard;
+                    float radius=target.Radius;
+                    uint tone=target.Flash>0?0xffffffu:Signal(guard.Role);
+                    var facing=Face(guard.Heading);
+                    float roll=guard.Role==GuardRole.Flanker?Sin(t*3)*18:guard.Role==GuardRole.Warden?t*19:t*58;
+                    view.Mesh(Chassis(guard.Role),a,facing*Rot(Z,roll),new Vector3(radius*.9f),target.Flash>0?0xffdf8cu:0xffffffu);
+                    var eye=a+guard.Heading*(radius*.51f);
+                    Orb(eye,radius*(.26f+guard.Charge*.18f),tone);
+                    Orb(eye+guard.Heading*(radius*.21f),radius*.135f,0xfff8d7);
+                    Ring(a-guard.Heading*(radius*.62f),facing,radius*.32f,tone);
+                    if(guard.Aiming)
+                    {
+                        var endPoint=a+guard.Sight*game.Map.Ray(a,guard.Sight,126);
+                        Line(a,endPoint,.028f+.048f*guard.Charge,0xff7335);
+                        Ring(a,Face(guard.Sight),radius*(1.47f-guard.Charge*.98f),0xffcc56);
+                    }
                 }
                 else
                 {
@@ -176,8 +172,9 @@ namespace Deathsend
             foreach(var shot in game.Shots)
             {
                 bool foe=shot.Lock==null;
-                Orb(shot.Pos,foe?.45f:.32f,foe?0xff5833u:0xffea8cu);
-                Line(shot.Pos,shot.Pos-shot.Velocity*.058f,.18f,foe?0xff9139u:0x5ef7ffu);
+                uint trail=foe?Signal(shot.Source):0x5ef7ffu;
+                Orb(shot.Pos,foe?(shot.Source==GuardRole.Warden?.72f:.42f):.32f,foe?0xffefcdu:0xffea8cu);
+                Line(shot.Pos,shot.Pos-shot.Velocity*.058f,.18f,trail);
             }
             foreach(var spark in game.Sparks)
                 if(spark.Life>0) Line(spark.Point,spark.Point-spark.Velocity*.06f,spark.Radius*spark.Life/spark.Total,spark.Color);

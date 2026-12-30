@@ -134,27 +134,34 @@ namespace Deathsend
             return p+n*Min(d,Max(.1f,distance-.72f));
         }
 
-        readonly Dictionary<Cell,Cell> next=new Dictionary<Cell,Cell>();
-        readonly Queue<Cell> queue=new Queue<Cell>();
-        Cell cachedGoal;
-        public void Route(Vector3 goal)
+        // Independent route fields keep a moving guard from evicting the pilot's guidance.
+        internal sealed class Navigator
         {
-            // Moving targets rarely leave their cell. Exact aim is resolved in Guide.
-            var end=Cell.At(goal);
-            if(end.Equals(cachedGoal) && next.Count>0) return;
-            cachedGoal=end; next.Clear(); queue.Clear();
-            next.Add(end,end); queue.Enqueue(end);
-            while(queue.Count>0)
+            internal readonly Dictionary<Cell,Cell> Next=new Dictionary<Cell,Cell>();
+            readonly Queue<Cell> queue=new Queue<Cell>();
+            Cell destination;
+            int size;
+            public void Route(Level map,Vector3 goal)
             {
-                Cell here=queue.Dequeue();
-                foreach(var dir in Cell.Axes)
+                var end=Cell.At(goal);
+                if(end.Equals(destination) && size==map.Cells.Count && Next.Count>0)return;
+                destination=end; size=map.Cells.Count; Next.Clear(); queue.Clear();
+                Next.Add(end,end); queue.Enqueue(end);
+                while(queue.Count>0)
                 {
-                    Cell c=here+dir;
-                    if(!Cells.Contains(c) || next.ContainsKey(c) || !IsClear(c.Center,Pilot.Radius)) continue;
-                    next.Add(c,here); queue.Enqueue(c);
+                    Cell here=queue.Dequeue();
+                    foreach(var dir in Cell.Axes)
+                    {
+                        Cell c=here+dir;
+                        if(!map.Cells.Contains(c) || Next.ContainsKey(c) || !map.IsClear(c.Center,Pilot.Radius))continue;
+                        Next.Add(c,here); queue.Enqueue(c);
+                    }
                 }
             }
         }
+        readonly Navigator pilotRoute=new Navigator();
+        Dictionary<Cell,Cell> next=>pilotRoute.Next;
+        public void Route(Vector3 goal)=>pilotRoute.Route(this,goal);
         public int Reachable => next.Count;
         // Follow the same passable cells used for guidance. Distance is along the
         // cell centres, not the length of the player's actual flight.
@@ -187,9 +194,11 @@ namespace Deathsend
             }
             return (int)Round(length);
         }
-        public Vector3 Guide(Vector3 p,Vector3 goal)
+        public Vector3 Guide(Vector3 p,Vector3 goal)=>Guide(p,goal,pilotRoute);
+        internal Vector3 Guide(Vector3 p,Vector3 goal,Navigator field)
         {
-            Route(goal);
+            field.Route(this,goal);
+            var next=field.Next;
             Cell c=Cell.At(p);
             if(!next.ContainsKey(c))
             {
@@ -209,7 +218,7 @@ namespace Deathsend
             }
             return result;
         }
-        bool ClearLine(Vector3 a, Vector3 b)
+        internal bool ClearLine(Vector3 a, Vector3 b)
         {
             if(!Visible(a,b)) return false;
             var dir=Unit(b-a);

@@ -60,7 +60,13 @@ partial class Run
         var survey=new Sortie(Hull.All[0],Activity.Campaign,a);
         survey.P.Pos=Level.Lens;survey.Step(default);
         Require(survey.Secured && survey.Hold==0 && !survey.Map.Lift,"guarded lens");
-        survey.Targets[0].Hp=0;survey.Step(default);
+        var sentry=survey.Targets[0];
+        Require(sentry.Guard.Role==GuardRole.Flanker,"mobile prism guard");
+        sentry.Pos=Level.Lens+X*42;
+        Require(survey.Goal==sentry.Pos,"find a pursuing guard away from the prism");
+        sentry.Hp=0;
+        Require(survey.Goal==Level.Lens,"guide back to unlocked prism");
+        survey.Step(default);
         Require(survey.Hold>0 && a.Cross(4) && a.Deliver(4) && !a.Deliver(4),"lift payout once");
         var b=new Continuity(path);
         var resume=new Sortie(Hull.All[0],Activity.Campaign,b);

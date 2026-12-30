@@ -1,0 +1,78 @@
+DEATHSEND 0.6.0 | Windows x64 | Unity 6000.3.31f1 | 2026-12-30
+DEATHSEND-0.6.0-win64.zip
+bytes 125470602
+SHA-256 29898a572b917f9c8882991a47770efa9d3d9074896057bad16dbbc6e0b8479b
+191 extracted files checked against the packaging inventory
+
+Simulation
+AI two full patrol sets, including vertical links, 75s each, no blocked fire
+AI bend hidden=274 reacquired=549 advanced=70.1m blocked shots=0
+AI shaft hidden=115 reacquired=309 advanced=36.5m blocked shots=0
+AI search, return, double shot, triple burst (19.6m strafe), warden 95 tick lock, dodge, cover and out-of-range reset
+PASS • survey, independent race records, recovery, persistent lift and fifth trip
+PASS • 50 runtime files verified, missing and damaged models and invalid indexes rejected
+PASS • duel, 35 damage, heat, wall and core occlusion, salvos, protection, mutual kills, time limit and strafe rays
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
+PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
+PASS • v1 migration, v2 backup, no free shield, missile refill, repeated cache or guardian respawn
+PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+58)
+PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
+PASS • chart controls and 8 passable variants, receiver to dock 700–820 m to 300 m
+PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses
+PASS • 1280x720 input route through Genesis and Meltdown, 6019 frame updates, 62 view states
+PASS • 960x720 input route through Genesis and Meltdown, 6019 frame updates, 62 view states
+PASS • 1920x1080 input route through Genesis and Meltdown, 6019 frame updates, 62 view states
+DEATHSEND Striker race 29.4s • duel 13.1s • Genesis 1 • 132 bugs
+DEATHSEND Brood_Talon race 31.5s • duel 13.9s • Genesis 1 • 142 bugs
+DEATHSEND Tideborne_Hunter race 25.6s • duel 11.8s • Genesis 1 • 122 bugs
+DEATHSEND Venom_Crest race 27.9s • duel 12.5s • Genesis 1 • 122 bugs
+DEATHSEND Aether_Sphere race 32.7s • duel 14.5s • Genesis 1 • 132 bugs
+DEATHSEND Obsidian_Warden race 34.9s • duel 10.3s • Genesis 1 • 152 bugs
+PASS • graph, gate, replay, cargo, recovery, isolation and corrupt-save cases
+Sortie Striker: Won, t=22.8, armor=92 pos=<0.025143206, -6.8641963, -128.25797> goal=<0, 0, -132>
+Sortie Brood_Talon: Won, t=24.3, armor=130 pos=<0.029639421, -6.8651886, -128.25949> goal=<0, 0, -132>
+Sortie Tideborne_Hunter: Won, t=20.2, armor=80 pos=<0.020880852, -6.8286004, -128.33504> goal=<0, 0, -132>
+Sortie Venom_Crest: Won, t=21.8, armor=67 pos=<0.029017562, -6.8991933, -128.19797> goal=<0, 0, -132>
+Sortie Aether_Sphere: Won, t=25.1, armor=95 pos=<0.02663404, -6.815828, -128.25641> goal=<0, 0, -132>
+Sortie Obsidian_Warden: Won, t=26.7, armor=164 pos=<0.03095465, -6.9711366, -128.15933> goal=<0, 0, -132>
+Sortie Striker: Won, t=27.7, armor=30 pos=<-0.0004283704, 0.37455225, -124.26074> goal=<0, 0, -132>
+PASS: 477731 checks
+
+Play
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND FLIGHT 640x480 frames 5818 p50 11.11 ms p95 11.23 ms
+DEATHSEND CUES 4/4 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Player
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND FLIGHT 1280x720 frames 5818 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.44569
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 62
+DEATHSEND VERIFY EXIT 0
+
+Portable
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND FLIGHT 1280x720 frames 5818 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.29332
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 62
+DEATHSEND VERIFY EXIT 0
+
+Rift | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=5003 local=14 rival=16 corrections=0 frames=3386 shots=8 duel=False rift=True salvos=0 hits=0
+Guest DEATHSEND PAIR PASS winner=2 tick=5003 local=16 rival=14 corrections=0 frames=2685 shots=8 duel=False rift=True salvos=0 hits=0
+
+Duel | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=2847 local=0 rival=5 corrections=23 frames=2334 shots=10 duel=True rift=False salvos=0 hits=2
+Guest DEATHSEND PAIR PASS winner=2 tick=2847 local=5 rival=0 corrections=8 frames=1611 shots=10 duel=True rift=False salvos=2 hits=20
+
+Race | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=3082 local=7 rival=10 corrections=0 frames=2344 shots=8 duel=False rift=False salvos=0 hits=0
+Guest DEATHSEND PAIR PASS winner=2 tick=3082 local=10 rival=7 corrections=0 frames=1730 shots=8 duel=False rift=False salvos=0 hits=0
+
+Automated flight controls. Human difficulty, physical inputs and two separate PCs untested.
