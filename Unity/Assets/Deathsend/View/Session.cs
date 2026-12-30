@@ -11,7 +11,7 @@ namespace Deathsend
     {
         public float Dt, Wheel;
         public Vector2 Cursor, Delta;
-        public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
+        public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
         public bool Network, Erase, Location;
@@ -35,6 +35,7 @@ namespace Deathsend
             else if(Free)Landscape=Landscape==Region.Sector?Region.Hollow:Landscape==Region.Hollow?Region.Nexus:Region.Sector;
         }
         public bool Free=>Choice==Activity.Explore;
+        public bool Inspect {get;private set;}
         public bool Cockpit, Quiet, Invert, Quit;
         public float Sensitivity=1,Fov=78;
         public Sortie Game;
@@ -92,6 +93,12 @@ namespace Deathsend
                     Quiet?"1":"0",Invert?"1":"0",Record.ToString()});
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException) { }
+        }
+        public void ToggleInspect()
+        {
+            if(Mode!=ScreenMode.Bay)return;
+            Inspect=!Inspect;
+            drag=false;Zoom=1;
         }
         public void Cycle(int d)
         {
@@ -180,6 +187,26 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
+            if(mode==ScreenMode.Bay && Inspect)
+            {
+                if(f.Back || f.Inspect)ToggleInspect();
+                else
+                {
+                    if(f.Left || f.Right)Cycle(f.Left?-1:1);
+                    if(f.Click && f.Cursor.Y>86 && f.Cursor.Y<Height-80 && f.Cursor.X>99 && f.Cursor.X<Width-99)drag=true;
+                    if(!f.Held || f.FocusLost)drag=false;
+                    if(drag){Angle-=f.Delta.X*.32f;Pitch+=f.Delta.Y*.32f;}
+                    Zoom=Min(1.56f,Max(.56f,Zoom+f.Wheel*.06f));
+                    if(f.Reset){Angle=-151;Pitch=-23;Zoom=1;}
+                    if(f.Click)Interface.Draw(this,null);
+                }
+                Camera();
+                return;
+            }
+            if(mode==ScreenMode.Bay && f.Inspect)
+            {
+                ToggleInspect();Camera();return;
+            }
             if(mode==ScreenMode.Workshop)
             {
                 if(f.Workshop||f.Back||f.Action)Mode=ScreenMode.Bay;

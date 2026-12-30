@@ -167,11 +167,56 @@ namespace Deathsend
             void Click(float x,float y)=>PressFrame(new Frame{Click=true, Cursor=new N.Vector2(x,y)*s.Scale});
             if(stage==0)
             {
-                PressFrame(new Frame{Dt=.025f,Right=framesInStage>1 && framesInStage%6==1});
-                if(framesInStage%6==4) Capture("bay-"+s.Index);
-                if(framesInStage>37)
+                // Fixed-time yard inspection via the same keyboard, drag, wheel and flight commands.
+                int f=framesInStage;
+                if(f<=37)
                 {
-                    if(s.Index!=0 || s.Choice!=Activity.Racing)throw new InvalidOperationException("Carrier selection");
+                    PressFrame(new Frame{Dt=.025f,Right=f>1 && f%6==1});
+                    if(f%6==4)Capture("bay-"+s.Index);
+                }
+                else if(f<=56)
+                {
+                    PressFrame(new Frame{Dt=.055f,Inspect=f==38});
+                    if(f==40)Capture("striker-scan");
+                    if(f==55)Capture("striker-turn");
+                }
+                else if(f<=80)
+                {
+                    int slot=(f-57)%4;
+                    PressFrame(new Frame{Dt=.04f,Right=slot==0});
+                    if(slot==2)Capture("inspect-"+s.Index);
+                }
+                else if(f<=108)
+                {
+                    PressFrame(new Frame{Dt=.04f,Left=f<=83,Click=f==84,Held=f==84,
+                        Cursor=new N.Vector2(s.Width*.5f,s.Height*.5f)*s.Scale,
+                        Delta=f==84?new N.Vector2(-170,51):N.Vector2.Zero,Wheel=f==84?1:0});
+                    if(f==85)Capture("venom-rise");
+                    if(f==93)Capture("venom-dive");
+                    if(f==108 && (!s.Inspect || s.Index!=3 || s.Zoom<=1 || s.Angle<=-120))
+                        throw new InvalidOperationException("Venom inspection failed");
+                }
+                else if(f==109)PressFrame(new Frame{Reset=true});
+                else if(f==110)PressFrame(new Frame{Back=true});
+                else if(f==111)Click(99,s.Height-60);
+                else if(f==112)PressFrame(new Frame{Action=true});
+                else if(f<153)
+                {
+                    if(!s.InFlight || !s.Game.Free || s.Game.P.Ship.Key!="Venom_Crest")
+                        throw new InvalidOperationException("Expected Venom in free flight");
+                    PressFrame(new Frame{Dt=.02f,Controls=new Command{Move=V.Z,Boost=f>=141}});
+                    if(f==130)Capture("venom-flight");
+                    if(f==147)Capture("venom-boost");
+                }
+                else if(f==153)PressFrame(new Frame{Back=true});
+                else if(f==154)PressFrame(new Frame{Tab=true});
+                else if(f<=157)PressFrame(new Frame{Left=true});
+                else
+                {
+                    Click(s.Width*.5f,120);
+                    if(!s.Bay || s.Index!=0 || s.Choice!=Activity.Racing || s.Inspect)
+                        throw new InvalidOperationException("Carrier selection");
+                    Log?.Invoke("DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost");
                     Next();
                 }
                 return;

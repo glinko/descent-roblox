@@ -8,6 +8,22 @@ namespace Deathsend
     {
         bool pairProbe,pairHost,duelProbe,riftProbe;
         int pairFrame,pairStage,finishedFrames;
+        // This route pairs the procedural Striker with one imported Tideborne.
+        // Require both ships and the two moving radar parts in the same flight frame.
+        int pairDraws;
+        bool formationDrawn;
+        void TrackPairDraw(string key)
+        {
+            if(formationDrawn || session.Room?.State!=RoomState.Playing)return;
+            switch(key)
+            {
+                case "armour": pairDraws|=1; break;
+                case "array": pairDraws|=2; break;
+                case "receiver": pairDraws|=4; break;
+                case "Tideborne_Hunter": pairDraws|=8; break;
+            }
+            formationDrawn=pairDraws==15;
+        }
         void VerifyRace()
         {
             var s=session;
@@ -15,6 +31,7 @@ namespace Deathsend
             if(Time.realtimeSinceStartup>145)throw new TimeoutException("Race step "+pairStage);
             void UpdateSession(Frame f)=>s.Update(f,Screen.width,Screen.height);
             void Click(float x,float y)=>UpdateSession(new Frame{Click=true,Cursor=new System.Numerics.Vector2(x,y)*s.Scale});
+            pairDraws=0;
             pairFrame++;
             if(pairFrame==1)
             {
@@ -76,8 +93,10 @@ namespace Deathsend
                     int rival=duelProbe?room.Enemy.Kills:room.TheirGate;
                     if(room.Duel!=duelProbe || room.Rift!=riftProbe || room.Result!=2 || (pairHost?rival:local)!=(duelProbe?DuelRound.Goal:riftProbe?16:10) ||
                         s.Profile.Unlocked || frames.Count!=expected || Directory.GetFiles(reportPath,"*.png").Length!=expected ||
-                        airframes.Count!=2 || s.Profile.BestRace!=0)throw new InvalidDataException("Pair validation failed at "+pairStage);
-                    string result=$"DEATHSEND PAIR PASS winner={room.Result} tick={room.Tick} local={local} rival={rival} corrections={room.Corrections} frames={pairFrame} shots={frames.Count} duel={duelProbe} rift={riftProbe} salvos={room.Launches} hits={room.DamageEvents}";
+                        s.Profile.BestRace!=0)throw new InvalidDataException("Pair validation failed at "+pairStage);
+                    if(!formationDrawn || airframes.Count!=1 || airframes[0]!="Tideborne_Hunter")
+                        throw new InvalidDataException($"Pair rendering failed. Formation {formationDrawn}, imports {string.Join(",",airframes)}");
+                    string result=$"DEATHSEND PAIR PASS winner={room.Result} tick={room.Tick} local={local} rival={rival} corrections={room.Corrections} frames={pairFrame} shots={frames.Count} duel={duelProbe} rift={riftProbe} salvos={room.Launches} hits={room.DamageEvents} formation={formationDrawn} imports={airframes.Count}";
                     Debug.Log(result);File.WriteAllText(Path.Combine(reportPath,"result.txt"),result);
                     EndVerification(0);
                     return;

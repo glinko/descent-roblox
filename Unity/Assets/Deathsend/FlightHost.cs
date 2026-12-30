@@ -21,7 +21,7 @@ namespace Deathsend
         Camera lens;
         MaterialPropertyBlock props;
         GUIStyle label;
-        Shader shader;
+        Shader shader,fleetShader;
         string root;
         Vector3 lastMouse;
         bool ignoreMouse;
@@ -66,6 +66,8 @@ namespace Deathsend
             session.Guest=!review && !ownsProfile;
             shader=Resources.Load<Shader>("FlightSurface");
             if(shader==null || !shader.isSupported)throw new InvalidOperationException("Missing or unsupported FlightSurface shader");
+            fleetShader=Resources.Load<Shader>("FleetSurface");
+            if(fleetShader==null || !fleetShader.isSupported)throw new InvalidOperationException("Missing or unsupported FleetSurface shader");
             lens=gameObject.AddComponent<Camera>();
             lens.clearFlags=CameraClearFlags.SolidColor;
             lens.backgroundColor=C(0x081320);
@@ -82,6 +84,10 @@ namespace Deathsend
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());
+            foreach(var fit in Stage.Fittings())Add(fit.Key,fit.Value,fit.Key=="visor"?3:fit.Value.Glow?4:2);
+            var plume=new Geometry();
+            plume.Rod(N.Vector3.Zero,-V.Z,1,0xffffff,10,.005f);
+            Add("plume",plume,4);
             foreach(GuardRole role in System.Enum.GetValues(typeof(GuardRole)))Add(Stage.Chassis(role),Stage.Drone(role));
             lastMouse=Input.mousePosition;
             Application.targetFrameRate=90;
@@ -139,9 +145,15 @@ namespace Deathsend
             var tex=new Texture2D(2,2,TextureFormat.RGBA32,true,linear){name=key,filterMode=FilterMode.Trilinear};
             if(!ImageConversion.LoadImage(tex,File.ReadAllBytes(path+(File.Exists(path+".png")?".png":".jpg")),true))
                 throw new InvalidDataException(path);
+            if(!key.StartsWith("Reactor_",StringComparison.Ordinal) &&
+                (key.EndsWith("_base",StringComparison.Ordinal) || key.EndsWith("_orm",StringComparison.Ordinal) || key.EndsWith("_normal",StringComparison.Ordinal)))
+            {
+                tex.anisoLevel=4;
+                tex.mipMapBias=key.EndsWith("_base")?-.67f:-.25f;
+            }
             textures.Add(key,tex);return tex;
         }
-        void Add(string key,Geometry g)
+        void Add(string key,Geometry g,int skin=0,int hull=0)
         {
             var mesh=new Mesh{name=key};
             mesh.SetVertices(g.Vertices.ConvertAll(U));
@@ -149,9 +161,27 @@ namespace Deathsend
             mesh.SetUVs(0,g.UV.ConvertAll(v=>new Vector2(v.X,1-v.Y)));
             mesh.SetColors(g.Tint.ConvertAll(c=>C(c)));
             mesh.SetTriangles(g.Indices.ConvertAll(i=>(int)i),0,true);
+            if(skin==1)mesh.RecalculateTangents();
+            if(key=="Venom_Crest" || key=="caudal" || key=="venom-veins")
+            {
+                var bounds=mesh.bounds;
+                bounds.Expand(new Vector3(0,2,1));
+                mesh.bounds=bounds;
+            }
             mesh.UploadMeshData(true);
-            var mat=new Material(shader){name=key};
-            if(g.Glow)mat.SetFloat("_Mode",3);
+            var mat=new Material(skin>0?fleetShader:shader){name=key};
+            if(skin>0)
+            {
+                mat.SetFloat("_Skin",skin);
+                mat.SetFloat("_Hull",hull);
+                if(skin==1)
+                {
+                    mat.SetTexture("_MainTex",Surface(g.Texture+"_base"));
+                    mat.SetTexture("_Orm",Surface(g.Texture+"_orm",true));
+                    mat.SetTexture("_Detail",Surface(g.Texture+"_normal",true));
+                }
+            }
+            else if(g.Glow)mat.SetFloat("_Mode",3);
             else if(g.Texture=="basalt")
             {
                 mat.SetFloat("_Mode",5);
@@ -181,8 +211,7 @@ namespace Deathsend
         }
         void LoadAsset(string key)
         {
-            // Each airframe owns its base/normal/ORM textures. Reserve room for the
-            // current ship alongside the Genesis carrier, without pinning all six.
+            // Keep only the two most recent imported sets for local and remote pilots.
             if(key!="Reactor")
             {
                 if(airframes.Count==2)
@@ -199,9 +228,19 @@ namespace Deathsend
                 }
                 airframes.Add(key);
             }
-            foreach(var g in Geometry.Read(root,key))Add(key,g);
+            int index=Array.FindIndex(Hull.All,h=>h.Key==key);
+            foreach(var g in Geometry.Read(root,key))
+            {
+                if(index<0)Add(key,g);
+                else
+                {
+                    g.RefineNormals(key=="Striker" || key=="Obsidian_Warden");
+                    Add(key,g,1,index+1);
+                }
+            }
         }
-        public void Mesh(string key,N.Vector3 pos,N.Quaternion rotation,N.Vector3 scale,uint tint)
+        static Vector4 Pack(N.Vector4 row)=>new Vector4(row.X,row.Y,row.Z,row.W);
+        public void Mesh(string key,N.Vector3 pos,N.Quaternion rotation,N.Vector3 scale,uint tint,TailPose tail=default)
         {
             if(!models.TryGetValue(key,out var parts))
             {
@@ -210,9 +249,16 @@ namespace Deathsend
             }
             else if(airframes.Count==2 && airframes[0]==key)airframes.Reverse();
             var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
+            props.Clear();
             props.SetColor("_Tint",C(tint));
+            if(tail.A!=N.Vector4.Zero)
+            {
+                props.SetVector("_Joint0",Pack(tail.A));props.SetVector("_Joint1",Pack(tail.B));
+                props.SetVector("_Joint2",Pack(tail.C));props.SetVector("_Joint3",Pack(tail.D));
+            }
             foreach(var item in parts)
                 Graphics.DrawMesh(item.Data,matrix,item.Surface,0,lens,0,props,ShadowCastingMode.Off,false,null,LightProbeUsage.Off,null);
+            if(pairProbe)TrackPairDraw(key);
         }
         void Update()
         {
@@ -223,7 +269,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,

@@ -8,7 +8,8 @@ namespace Deathsend
     // Opt-in unattended Play + native Player test. Isolated profile, normal input and simulation.
     public sealed partial class FlightHost
     {
-        bool review;
+        bool review, yardOnly, showcase;
+        int reelFrame;
         int failures;
         Verification route;
         string reportPath;
@@ -20,10 +21,12 @@ namespace Deathsend
         int observedCues;
         void BeginVerification()
         {
-            reportPath=Path.Combine(Application.persistentDataPath,"Validation",
+            showcase=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsShowcase")>=0;
+            reportPath=Path.Combine(showcase?Path.GetTempPath():Application.persistentDataPath,"Validation",
                 Application.isEditor?"Editor":pairProbe?(duelProbe?"Duel":"Race")+(pairHost?"Host":"Guest"):"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
+            yardOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsFleet")>=0;
             var play=session.Play;
             session.Play=cue=>{observedCues|=1<<(int)cue;play(cue);};
             if(!pairProbe)route=new Verification(session,Capture,msg=>Debug.Log(msg));
@@ -82,10 +85,49 @@ namespace Deathsend
             }
             finally {Destroy(tex);}
         }
+        // Opt-in, fixed 24 fps footage from the actual renderer. Use the temporary
+        // volume so that a sequence of lossless frames never fills the save folder.
+        void Showcase()
+        {
+            const int total=336;
+            int index=reelFrame++;
+            if(index==total)
+            {
+                if(Directory.GetFiles(reportPath,"*.png").Length!=total)throw new InvalidDataException("Short reel");
+                Debug.Log("DEATHSEND SHOWCASE "+total);
+                EndVerification(0);return;
+            }
+            var s=session;
+            const float dt=1f/24;
+            void Step(Frame f)=>s.Update(f,Screen.width,Screen.height);
+            if(index==0)Step(new Frame{Inspect=true});
+            if(index==112)for(int j=0;j<3;j++)Step(new Frame{Right=true});
+            if(index==208)Step(new Frame{Right=true});
+            if(index<264)
+            {
+                Step(new Frame{Dt=dt});
+                float t=index*dt;
+                s.Angle=index<112?-151+38*t:index<208?-117+13*(index-112)*dt:-159+10*(index-208)*dt;
+                s.Pitch=index<112?-19-8*Mathf.Sin(t*.77f):index<208?-17+11*Mathf.Cos(t*2): -7;
+                s.Zoom=index<112?.92f:index<208?1.1f:.94f;
+            }
+            else
+            {
+                if(index==264)
+                {
+                    Step(new Frame{Back=true});Step(new Frame{Left=true});
+                    s.Choose(Activity.Explore);
+                    Step(new Frame{Action=true});
+                }
+                Step(new Frame{Dt=dt,Controls=new Command{Move=V.Z,Boost=index>301 && index<315}});
+            }
+            Capture("fleet-"+index.ToString("D4"));
+        }
         void VerifyStep()
         {
             if(failures>0)throw new InvalidOperationException("Engine errors in verification");
             if(pairProbe){VerifyRace();return;}
+            if(showcase){Showcase();return;}
             if(lastInFlight)flightMs.Add(Time.unscaledDeltaTime*1000);
             // Inspect only Unity's own mixer, never microphone or desktop input.
             if(!Application.isEditor && session.InFlight)
@@ -94,6 +136,11 @@ namespace Deathsend
                 foreach(float sample in mixed)peak=Mathf.Max(peak,Mathf.Abs(sample));
             }
             route.Tick(Screen.width,Screen.height);
+            if(!Application.isEditor && frames.Contains("venom-boost") && flightMs.Count>=39 && yardOnly)
+            {
+                Debug.Log("DEATHSEND FLEET PREVIEW "+reportPath);
+                EndVerification(0);return;
+            }
             lastInFlight=session.InFlight;
             if(route.Done)
             {

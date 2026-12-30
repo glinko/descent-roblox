@@ -87,22 +87,30 @@ namespace Deathsend
         }
         static void Hangar(Session s,IStage view)
         {
-            view.Mesh("bay",Vector3.Zero,I,Vector3.One);
+            // In the close-up, move the lift clear of the large engine bells during a roll.
+            view.Mesh("bay",s.Inspect?-Y*3.6f:Vector3.Zero,I,Vector3.One,s.Inspect?0x233653u:0x7887a4u);
             float t=s.Clock;
             // Re-use the selected material on the cold mirrors to bound memory on integrated GPUs.
-            for(int i=-1;i<=1;i+=2)
+            if(!s.Inspect)for(int i=-1;i<=1;i+=2)
             {
                 for(int j=0;j<2;j++)
                 {
                     var dock=Z*(15+j*7)+X*(i*(5+j*3))+Y*(j*3-1.2f);
-                    view.Mesh(s.Hull.Key,dock,Rot(Y,152*i)*ArtRotation(s.Hull),new Vector3(.48f),0x51657a);
+                    if(s.Hull.Key=="Striker")
+                    {
+                        var mirror=Rot(Y,152*i);
+                        view.Mesh("armour",dock,mirror,new Vector3(.48f),0x51657a);
+                        view.Mesh("visor",dock,mirror,new Vector3(.48f),0x51657a);
+                    }
+                    else view.Mesh(s.Hull.Key,dock,Rot(Y,152*i)*ArtRotation(s.Hull),new Vector3(.48f),0x51657a);
                 }
             }
             // Keep the carrier above its cradle, in front of the column, even on a tall display.
-            float scale=s.Zoom*720f/s.Height;
-            var rotation=Rot(X,s.Pitch)*Rot(Y,s.Angle)*Rot(Z,-3)*ArtRotation(s.Hull);
-            var center=Z*11.7f+Y*(.08f+.055f*Sin(t*1.5f));
-            view.Mesh(s.Hull.Key,center,rotation,new Vector3(scale));
+            float scale=s.Inspect?s.Zoom*(s.Index==4?1.42f:1.47f):s.Zoom*720f/s.Height;
+            var rotation=Rot(X,s.Pitch)*Rot(Y,s.Angle)*Rot(Z,-3);
+            var center=Z*11.7f+Y*((s.Inspect?-.035f:.08f)+.047f*Sin(t*1.5f));
+            Airframe(view,s.Hull,center,rotation,scale,t,s.Inspect?.72f:.32f);
+            if(s.Inspect)return;
             for(int j=0;j<4;j++)
             {
                 var dir=Rot(Y,t*21+90*j).Apply(X);
@@ -174,7 +182,7 @@ namespace Deathsend
                         Ring(here,rot,7.1f+i*.46f,state.Child!=0?0x58f5b8u:0x5d93c2u);
                     }
                     if(state.Child!=0)
-                        v.Mesh("Striker",here,Rot(Y,t*24),new Vector3(1.3f),0xd3fdff);
+                        Airframe(v,Hull.All[0],here,Rot(Y,t*24),1.3f,t,0,0xd3fdff);
                     else Orb(here,1.45f+.18f*Sin(t*2),0xc3f5ff);
                 }
             }

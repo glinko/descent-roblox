@@ -130,9 +130,9 @@ partial class Run
     sealed class DrawCheck : IStage,IOverlay
     {
         public int Meshes,Labels;
-        public void Mesh(string key,Vector3 p, Quaternion q, Vector3 scale,uint tint)
+        public void Mesh(string key,Vector3 p, Quaternion q, Vector3 scale,uint tint,TailPose tail=default)
         {
-            if(!float.IsFinite(p.LengthSquared()+q.LengthSquared()+scale.LengthSquared()) ||
+            if(!float.IsFinite(p.LengthSquared()+q.LengthSquared()+scale.LengthSquared()+tail.D.LengthSquared()) ||
                 MathF.Abs(q.LengthSquared()-1)>.002f)throw new Exception("Transform "+key);
             Meshes++;
         }

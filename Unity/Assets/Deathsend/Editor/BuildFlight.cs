@@ -30,8 +30,15 @@ namespace Deathsend.EditorTools
             string root=Path.GetFullPath(Path.Combine(Application.dataPath,"..",".."));
             var content=Path.Combine(Application.streamingAssetsPath,"Deathsend");
             VerifyContent(content);
-            var surface=Shader.Find("Deathsend/FlightSurface");
-            if(surface==null || ShaderUtil.ShaderHasError(surface))throw new InvalidOperationException("FlightSurface import error");
+            foreach(string name in new[]{"Deathsend/FlightSurface","Deathsend/FleetSurface"})
+            {
+                var surface=Shader.Find(name);
+                if(surface==null)throw new InvalidOperationException("Missing "+name);
+                if(!ShaderUtil.ShaderHasError(surface))continue;
+                foreach(var msg in ShaderUtil.GetShaderMessages(surface))
+                    Debug.LogError($"{name} line {msg.line}: {msg.message}");
+                throw new InvalidOperationException(name+" import error");
+            }
             string target=Path.Combine(root,"Builds","Windows","DEATHSEND.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(target));
             var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions {

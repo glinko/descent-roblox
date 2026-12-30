@@ -7,7 +7,7 @@ namespace Deathsend
 {
     public interface IStage
     {
-        void Mesh(string id,Vector3 position,Quaternion rotation,Vector3 scale,uint tint=0xffffff);
+        void Mesh(string id,Vector3 position,Quaternion rotation,Vector3 scale,uint tint=0xffffff,TailPose tail=default);
     }
     public static partial class Stage
     {
@@ -70,17 +70,22 @@ namespace Deathsend
             }
             void DrawShip(Pilot p)
             {
-                view.Mesh(p.Ship.Key,p.Pos,p.Rotation*ArtRotation(p.Ship),Vector3.One);
                 float zoom=Sat(p.Velocity.Length()/p.Ship.Speed);
+                Airframe(view,p.Ship,p.Pos,p.Rotation,1,t,Sat(p.Velocity.Length()/(p.Ship.Speed*1.48f)));
                 float length=.32f+zoom*1.63f+(p.Boosting?1.53f:0);
                 for(int j=-1;j<=1;j++)
                 {
                     if(j!=0 && p.Ship.JetWidth==0)continue;
                     if(j==0 && p.Ship.JetWidth!=0 && p.Ship.Key!="Striker")continue;
-                    var nozzle=p.Pos+p.Rotation.Apply(new Vector3(j*p.Ship.JetWidth,-.14f,p.Ship.Tail));
-                    Orb(nozzle,.26f,p.Ship.Tint);
-                    Line(nozzle+p.Forward*.42f,nozzle-p.Forward*length,.18f,p.Ship.Tint);
-                    Line(nozzle+p.Up*.105f,nozzle+p.Up*.105f-p.Forward*(length*.68f),.12f,0xffffff);
+                    bool striker=p.Ship.Key=="Striker";
+                    bool venom=p.Ship.Key=="Venom_Crest";
+                    float width=venom?1.16f:p.Ship.JetWidth;
+                    float tail=venom?.142f:striker?-2.635f:p.Ship.Tail;
+                    var nozzle=p.Pos+p.Rotation.Apply(new Vector3(j*width,venom?-.09f:-.14f,tail));
+                    float radius=(venom?.105f:striker && j!=0?.17f:.209f);
+                    Orb(nozzle,radius,p.Ship.Tint);
+                    view.Mesh("plume",nozzle,p.Rotation,new Vector3(radius,radius,length),p.Ship.Tint);
+                    Line(nozzle,nozzle-p.Forward*(length*.7f),radius*.66f,0xe2fffb);
                 }
             }
             if(game.Down==0 && !s.Cockpit && Distance(s.Eye,p.Pos)>4)DrawShip(p);

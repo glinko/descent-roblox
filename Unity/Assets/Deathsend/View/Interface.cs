@@ -45,6 +45,26 @@ namespace Deathsend
             {
                 var mind=s.Profile;
                 var ship=s.Hull;
+                if(s.Inspect)
+                {
+                    R(0,0,w,86,Ink,.94f);R(0,85,w,1,0x304960);
+                    R(34,20,4,46,ship.Tint);
+                    T(ship.Name,55,14,27,White,0,true);
+                    T($"КОРПУС  0{s.Index+1}   /   06     •     {ship.Class}",55,52,14,ship.Tint);
+                    Button("ESC    В АНГАР",w-212,20,178,46,s.ToggleInspect,false,16);
+                    bool canChange=s.Choice!=Activity.Campaign || !mind.Active;
+                    if(canChange)
+                    {
+                        Button("<",34,mid-28,54,56,()=>s.Cycle(-1),false,24);
+                        Button(">",w-88,mid-28,54,56,()=>s.Cycle(1),false,24);
+                    }
+                    R(0,h-73,w,73,Ink,.93f);R(0,h-73,w,1,0x304960);
+                    T("ЛКМ    Вращение      /      Колесо    Масштаб      /      R    Сбросить вид",m,h-48,17,Ice,.5f);
+                    T(canChange?"A / D     СМЕНИТЬ":"КОРПУС В РЕЙСЕ",34,h-47,15,Muted,0,true);
+                    T($"{Round(s.Zoom*100)} %",w-36,h-48,18,ship.Tint,1,true);
+                    return;
+                }
+
                 float x=w-330,y=mid-188;
                 bool campaign=s.Choice==Activity.Campaign,race=s.Choice==Activity.Racing, duel=s.Choice==Activity.Deathmatch;
                 R(0,0,w,80,Ink,.94f);R(0,80,w,1,0x34516b);
@@ -103,7 +123,12 @@ namespace Deathsend
                 Button("<",m-285,mid+16,47,54,()=>s.Cycle(-1),false,24);
                 Button(">",m+238,mid+16,47,54,()=>s.Cycle(1),false,24);
                 R(0,h-144,w,144,Ink,.955f);R(0,h-145,w,1,0x305069);
-                T(s.MessageTime>0?s.Message:"Тяните мышью для осмотра     /     Колесо — масштаб     /     Tab — режим",m,h-126,16,s.MessageTime>0?Gold:Muted,.5f);
+                if(s.MessageTime>0)T(s.Message,m,h-126,16,Gold,.5f);
+                else
+                {
+                    T("ЛКМ   Вращение    /    Колесо   Масштаб    /    Tab   Режим",m-100,h-125,15,Muted,.5f);
+                    Button("I    ОСМОТР",m+164,h-134,144,36,s.ToggleInspect,false,15);
+                }
                 Button("СВОБОДНЫЙ",30,h-86,155,54,()=>s.Choose(Activity.Explore),s.Free,15);
                 Button("MELTDOWN",197,h-86,156,54,()=>s.Choose(Activity.Meltdown),s.Choice==Activity.Meltdown,15);
                 Button(campaign&&!mind.Unlocked?"К ИСПЫТАНИЮ":campaign?(mind.Active?"ПРОДОЛЖИТЬ":"УСТАНОВИТЬ СКРИМ"):"ВЫЛЕТ    /    ENTER",
