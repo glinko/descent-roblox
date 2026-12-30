@@ -88,7 +88,7 @@ namespace Deathsend
                     mind.Drive?"Перемычка открыта":"Доставка откроет перемычку",
                     mind.Child>0?"Genesis    DS-"+mind.Child:mind.Gateway?"Портал HOLLOW открыт":"Портал обесточен"};
                 else if(race)info=new[]{s.Rift?"A-17   /   16 ворот в скале":"Орбита   /   10 ворот", $"Норматив   {(s.Rift?Continuity.RiftLimit:Continuity.RaceLimit)} с","Без оружия. Shift — форсаж.",s.TrackBest>0?$"Рекорд    {s.TrackBest/120f:F2} с":"Уложитесь и получите допуск."};
-                else if(duel)info=new[]{"Уничтожьте четыре машины.","Сбросьте хвост за углом.","Луч стража — уйдите вбок.","ЛКМ — лазер, ПКМ — ракеты"};
+                else if(duel)info=new[]{"Уничтожьте четыре машины.","Тревога — смените курс.","Луч стража — уйдите вбок.","ЛКМ — лазер, ПКМ — ракеты"};
                 else if(s.Free)info=new[]{s.Landscape==Region.Hollow?"HOLLOW   /   жилы и провалы":s.Landscape==Region.Nexus?"Литейная и обсерватория":"Сухой док и радиаторная","Без врагов и таймера","Tab — сменить ориентир","M — карта    /    R — к старту"};
                 else info=new[]{"Уничтожьте узлы и реактор.","До выхода   45 секунд","Tab — забрать самописец","Рекорд    "+s.Record};
                 for(int i=0;i<info.Length;i++)T(info[i],x+20,y+99+i*33,16,i==0?White:Muted);
@@ -449,11 +449,11 @@ namespace Deathsend
                 }
                 float top=q.Y-Min(110, h*t.Radius/(d*Tan(s.Lens*.5f*Deg)*2)+13);
                 uint c=t.Hostile?Stage.Signal(t.Guard.Role):Gold;
-                if(t.Guard!=null && top>142 && q.X>106 && q.X<w-106 &&
-                    (game.Lock==t || t.Guard.Aiming || d<60))
+                if(t.Guard!=null && top>142 && !(q.X<480 && top<198 && (game.RadioFlash || game.Crossfire)) && q.X>106 && q.X<w-106 &&
+                    (game.Lock==t || t.Guard.Aiming || t.Guard.Breaking || d<60))
                 {
                     string name=t.Guard.Role==GuardRole.Hunter?"ПЕРЕХВАТЧИК":t.Guard.Role==GuardRole.Flanker?"ФЛАНКЕР":"СТРАЖ";
-                    string tag=t.Guard.Aiming?"ЗАРЯД":game.Lock==t?"ЗАХВАТ":t.Guard.State==Posture.Chase?"ПОГОНЯ":$"{Distance(p.Pos,t.Pos):F0} м";
+                    string tag=t.Guard.Aiming?"ЗАРЯД":t.Guard.Breaking && game.Lock!=t?"ЗАСАДА":game.Lock==t?"ЗАХВАТ":t.Guard.State==Posture.Chase?"ПОГОНЯ":$"{Distance(p.Pos,t.Pos):F0} м";
                     R(q.X-98,top-26,196,26,Ink,.9f);
                     R(q.X-98,top-26,3,26,c);
                     T(name,q.X-86,top-21,14,White,0,true);
@@ -509,6 +509,22 @@ namespace Deathsend
             R(m-93,h-77,186,49,Ink,.84f);
             T($"{p.Velocity.Length():F0} м/с",m,h-67,19,p.Boosting?Cyan:White,.5f,true);
             R(m-78,h-40,156,3,0x305469); R(m-78,h-40,156*p.Battery,3,Cyan);
+            if(game.RadioFlash || game.Crossfire)
+            {
+                bool sprung=game.Crossfire;
+                bool cut=game.Wing?.Guard.Cutting==true;
+                uint signal=sprung?Red:Gold;
+                float alertY=game.ToastTime>0?144:105;
+                R(25,alertY,357,37,Ink,.93f);
+                R(25,alertY,3,37,signal);
+                for(int i=0;i<5;i++)
+                {
+                    float len=3+(2-Abs(i-2))*(4+2*Sin(game.Time*17+i));
+                    R(42+i*5,alertY+18-len*.5f,3,len,signal);
+                }
+                T(sprung?"ЗАСАДА": "ТРЕВОГА",77,alertY+9,15,signal,0,true);
+                T(sprung?"Уходите с линии огня":cut?"Возможен перехват":"Охрана на связи",365,alertY+9,15,White,1);
+            }
             if(game.ToastTime>0)
             {
                 R(25,104,357,34,Ink,.91f);

@@ -129,6 +129,11 @@ namespace Deathsend
                     Orb(eye,radius*(.26f+guard.Charge*.18f),tone);
                     Orb(eye+guard.Heading*(radius*.21f),radius*.135f,0xfff8d7);
                     Ring(a-guard.Heading*(radius*.62f),facing,radius*.32f,tone);
+                    if(target==game.Scout)
+                    {
+                        float pulse=(game.Time*2)%1;
+                        Ring(a,facing,radius*(1.04f+.39f*pulse),0xffbe5e);
+                    }
                     if(guard.Aiming)
                     {
                         var endPoint=a+guard.Sight*game.Map.Ray(a,guard.Sight,126);

@@ -15,7 +15,7 @@ namespace Deathsend
         readonly Dictionary<string,List<Part>> models=new Dictionary<string,List<Part>>();
         readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
         readonly List<string> airframes=new List<string>(2);
-        readonly AudioClip[] sounds=new AudioClip[4];
+        readonly AudioClip[] sounds=new AudioClip[5];
         Session session;
         AudioSource source;
         Camera lens;
@@ -77,6 +77,7 @@ namespace Deathsend
             source.volume=.45f;
             string[] ids={"laser-shot","hit-confirm","shield-hit","hull-hit"};
             for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
+            sounds[(int)Cue.Radio]=RadioClick();
             session.Play=PlayEffect;
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
@@ -87,7 +88,7 @@ namespace Deathsend
             if(review)BeginVerification();
         }
 
-        readonly int[] lastCueFrame={-1,-1,-1,-1};
+        readonly int[] lastCueFrame={-1,-1,-1,-1,-1};
         void PlayEffect(Cue cue)
         {
             // Concurrent impacts can hit a single target within one rendered frame.
@@ -95,6 +96,27 @@ namespace Deathsend
             if(lastCueFrame[index]==Time.frameCount)return;
             lastCueFrame[index]=Time.frameCount;
             source.PlayOneShot(sounds[index],cue==Cue.Laser?.34f:.55f);
+        }
+
+        // Brief double squelch for an intercepted transmission, shared by all guards.
+        static AudioClip RadioClick()
+        {
+            const int rate=22050;
+            var data=new float[rate/3];
+            var noise=new System.Random(271);
+            float hiss=0;
+            for(int i=0;i<data.Length;i++)
+            {
+                float time=(float)i/rate;
+                float local=time<.135f?time:time-.135f;
+                float envelope=Mathf.Clamp01(local*180)*Mathf.Clamp01((.095f-local)*35);
+                hiss=.58f*hiss+.42f*((float)noise.NextDouble()*2-1);
+                float ping=Mathf.Sin(2*Mathf.PI*(1140*local-2300*local*local));
+                data[i]=envelope*(.28f*ping+.32f*hiss);
+            }
+            var clip=AudioClip.Create("guard-radio",data.Length,1,rate,false);
+            clip.SetData(data,0);
+            return clip;
         }
 
         AudioClip LoadCue(string id)

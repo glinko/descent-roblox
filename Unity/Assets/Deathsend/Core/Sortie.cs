@@ -7,7 +7,7 @@ using static Deathsend.V;
 namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
-    public enum Cue { Laser, Hit, Shield, Hull }
+    public enum Cue { Laser, Hit, Shield, Hull, Radio }
     public enum Actor { Relay, Drone, Sentry, Core }
     public sealed class Target
     {
@@ -134,6 +134,7 @@ namespace Deathsend
         public void ResetFlight()
         {
             if(Ended) return;
+            ResetRadio();
             wake?.Clear();
             P.Pos=Checkpoint; P.Rotation=Quaternion.Identity; P.Velocity=P.Angular=Vector3.Zero;
             Say("Возврат к точке маршрута");

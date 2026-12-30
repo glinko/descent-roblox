@@ -108,6 +108,51 @@ namespace Deathsend
                 Next();
             }
         }
+        // Repeat with a straight run into the central room. The pilot gives neither
+        // guard a hint. The second one must actually get there and wait out of sight.
+        int warned,concealed,pounce;
+        void Crossfire(int width,int height)
+        {
+            var s=session;
+            if(framesInStage==1)
+            {
+                s.Update(new Frame{Click=true,Cursor=new N.Vector2(s.Width*.5f-220,120)*s.Scale},width,height);
+                s.Update(new Frame{Action=true},width,height);
+                if(s.Game?.Kind!=Activity.Deathmatch)throw new InvalidOperationException("Patrol trial unavailable");
+                s.Update(new Frame{Camera=true},width,height);
+                return;
+            }
+            var g=s.Game;
+            var lead=g.Targets[0];var wing=g.Targets[2];
+            if(!s.InFlight || g.Ticks>5*120)throw new InvalidOperationException("Squad did not converge");
+            for(int n=0;n<6;n++)
+            {
+                var p=g.P;
+                var q=N.Quaternion.Inverse(p.Rotation);
+                // Look toward the right branch as we emerge. World course stays straight.
+                var look=V.Unit(V.Z+V.X*V.Sat((g.Ticks-162)/110f)*.98f);
+                var local=V.Apply(q,look);
+                var turn=new N.Vector2(MathF.Atan2(local.X,local.Z),-MathF.Asin(Math.Clamp(local.Y,-1,1)))*.056f;
+                s.Update(new Frame{Dt=Sortie.StepSeconds,Delta=turn/.0038f,Controls=new Command
+                    {Move=V.Apply(q,V.Limit((Level.Hub-p.Pos)/17,1))}},width,height);
+                if(g.RadioFlash && warned==0 && g.Wing==wing && wing.Guard.Cutting)warned=g.Ticks;
+                if(wing.Guard.State==Posture.Ambush && !g.Map.Visible(p.Pos,wing.Pos) && concealed==0)concealed=g.Ticks;
+                if(g.Crossfire && pounce==0 && lead.Guard.Engaged)pounce=g.Ticks;
+            }
+            if(g.Ticks==120 && warned>0)Capture("squad-alert");
+            if(pounce==0)return;
+            if(g.Ticks-pounce>=27 && g.Ticks-pounce<33)Capture("squad-ambush");
+            if(g.Ticks-pounce<80)return;
+            if(!(warned>0 && concealed>warned && pounce>concealed && wing.Guard.Fired>0 && lead.Guard.Fired>0 &&
+                g.Calls==1 && g.Ambushes==1))throw new InvalidOperationException("Unverified crossfire");
+            Capture("squad-crossfire");
+            if(g.Ticks-pounce<102)return;
+            Log?.Invoke($"DEATHSEND SQUAD radio={warned} concealed={concealed} ambush={pounce} shots={lead.Guard.Fired}+{wing.Guard.Fired}");
+            s.Update(new Frame{Camera=true},width,height);
+            s.Update(new Frame{Back=true},width,height);
+            s.Update(new Frame{Tab=true},width,height);
+            Next();
+        }
         void Next()
         {
             Log?.Invoke("DEATHSEND STEP "+stage+" "+session.Mode+" "+session.Choice+" • deliveries "+session.Profile.Completed);
@@ -227,6 +272,7 @@ namespace Deathsend
                 return;
             }
             if(stage==13){Pursuit(width,height);return;}
+            if(stage==14){Crossfire(width,height);return;}
             if(stage==6)
             {
                 if(s.Profile.Child==0 || s.Profile.Completed!=3 || s.Profile.Qualification!=3)
@@ -294,7 +340,7 @@ namespace Deathsend
                     throw new InvalidOperationException("Incomplete return to hangar");
                 foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
-                    "ai-hunter","ai-flanker","ai-warden","ai-pursuit","relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
+                    "squad-alert","squad-ambush","squad-crossfire","ai-hunter","ai-flanker","ai-warden","ai-pursuit","relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
                     if(!captured.Contains(name))throw new InvalidOperationException("Probe missed "+name);
                 Done=true;
             }

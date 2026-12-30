@@ -13,6 +13,7 @@ partial class Run
     }
     static void Main()
     {
+        CheckSquad();
         CheckGuards();
         CheckLocations();
         CheckResources();

@@ -6,9 +6,9 @@ using static Deathsend.V;
 namespace Deathsend
 {
     public enum GuardRole { Hunter, Flanker, Warden }
-    public enum Posture { Patrol, Alert, Chase, Attack, Search, Return, Watch }
+    public enum Posture { Patrol, Alert, Chase, Attack, Search, Return, Watch, Intercept, Ambush, Assist, Cover }
 
-    public sealed class Guard
+    public sealed partial class Guard
     {
         const float Dt=Sortie.StepSeconds;
         const int ScanInterval=10, Memory=720, Sweep=205, Windup=95;
@@ -56,7 +56,12 @@ namespace Deathsend
         {
             if(!contact)
             {
-                ready=s.Ticks+(State==Posture.Chase || State==Posture.Search ? 42 : 78+offset%21);
+                bool pounce=State==Posture.Ambush;
+                bool support=OnDuty;
+                if(pounce)Reveal(s,t);
+                ready=s.Ticks+(support?62:State==Posture.Chase || State==Posture.Search ? 42 : 78+offset%21);
+                if(!support)reportAt=s.Ticks+30;
+                dutyUntil=0;
                 fireAt=Math.Max(fireAt,ready);
                 changeAt=0;
             }
@@ -66,6 +71,13 @@ namespace Deathsend
             float range=Distance(t.Pos,last);
             State=s.Ticks<ready?Posture.Alert:Mobile && range>(Hunter?37:55)?Posture.Chase:Posture.Attack;
             if(!Mobile)return;
+            if(s.Ticks<breakUntil)
+            {
+                // Break cover towards the mouth while crossing the pilot's aim.
+                Navigate(s,t,post.Exit+(post.Hide-post.Exit)*.24f,24);
+                look=Unit(last-t.Pos);
+                return;
+            }
 
             // A visible gap at a corner may still be too narrow for the hull.
             if(range>5 && !s.Map.ClearLine(t.Pos,last))
@@ -115,9 +127,10 @@ namespace Deathsend
         {
             if(contact)
             {
-                contact=false; charging=false; burst=0;
+                contact=false; charging=false; burst=0; reportAt=0; breakUntil=0;
                 lostAt=clock; State=Mobile?Posture.Chase:Posture.Watch;
             }
+            if(OnDuty && FollowOrder(s,t))return;
             if(!Mobile)
             {
                 look=Rot(Y,clock*.24f+offset).Apply(Z);
@@ -196,7 +209,15 @@ namespace Deathsend
                 !s.Map.Visible(t.Pos,s.P.Pos)))
             {
                 float range=contact?126:Mobile?104:116;
-                if(Distance(s.P.Pos,t.Pos)<range && s.Map.Visible(t.Pos,s.P.Pos))Acquire(s,t);
+                if(Distance(s.P.Pos,t.Pos)<range && s.Map.Visible(t.Pos,s.P.Pos))
+                {
+                    Acquire(s,t);
+                    if(reportAt>0 && clock>=reportAt)
+                    {
+                        s.Report(t,new Sighting(last,s.P.Velocity,t.Pos,clock));
+                        reportAt=0;
+                    }
+                }
                 else Investigate(s,t,wake);
             }
             if(Mobile)

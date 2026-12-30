@@ -63,12 +63,21 @@ namespace Deathsend
                 if(Kind==Activity.Deathmatch)
                 {
                     float best=float.MaxValue;var chosen=Level.Hub;
-                    foreach(var t in Targets)if(t.Alive && Distance(t.Pos,P.Pos)<best)
-                    {best=Distance(t.Pos,P.Pos);chosen=t.Pos;}
+                    // A marker on an unseen ambusher would expose the pocket through the map.
+                    foreach(var t in Targets)if(t.Alive)
+                    {
+                        if(t.Guard.Cutting && !Map.Visible(P.Pos,t.Pos))
+                        {
+                            if(best==float.MaxValue)chosen=t.Guard.Assigned.Exit;
+                            continue;
+                        }
+                        float range=Distance(t.Pos,P.Pos);
+                        if(range<best){best=range;chosen=t.Pos;}
+                    }
                     return chosen;
                 }
                 if(Profile.Returning!=0 || State==Phase.Won)return Level.Origin;
-                if(Secured && Distance(Targets[0].Pos,Deposit)>30)return Targets[0].Pos;
+                if(Secured && !Targets[0].Guard.Cutting && Distance(Targets[0].Pos,Deposit)>30)return Targets[0].Pos;
                 if(Profile.Away)return Hold>0?Level.Origin:Deposit;
                 if(Hold==0)return Job<2?Level.Freight:Level.Portal;
                 return Delivery;
@@ -87,7 +96,7 @@ namespace Deathsend
                 if(Paired)return;
                 Spawn(GuardRole.Hunter,Level.Hub+X*8,Level.At(0,0,-2),Level.At(0,0,3),Level.Hub,Level.At(0,3,0));
                 Spawn(GuardRole.Warden,Level.RelayA);
-                Spawn(GuardRole.Flanker,Level.Cave,Level.At(3,0,0),Level.Cave,Level.At(7,3,0));
+                Spawn(GuardRole.Flanker,Level.Hub+X*22,Level.At(3,0,0),Level.Cave,Level.At(7,3,0));
                 Spawn(GuardRole.Hunter,Level.RelayB,Level.At(1,3,4),Level.At(0,3,0),Level.At(0,3,4));
                 Supplies.Add(new Supply(Level.Hub-X*14));
             }
@@ -113,13 +122,15 @@ namespace Deathsend
                 DetourMeters=closed.Trace(Level.Receiver,Level.Origin);
                 DirectMeters=(int)Distance(Level.Receiver,Level.Origin);
             }
+            ResetRadio();
             wake=null;
             Targets.Clear();Shots.Clear();Supplies.Clear();Lock=null;
             Array.Clear(Sparks,0,Sparks.Length);
             if(cavern)
             {
                 Spawn(GuardRole.Flanker,Deposit+X*12,Deposit-X*19,Deposit+Y*15-Z*17,Deposit-Y*14);
-                Spawn(GuardRole.Warden,Level.At(0,0,-3)+Y*10);
+                // The prism's two defenders can cover the same approaches on a survey.
+                Spawn(GuardRole.Warden,Survey?Deposit-X*9+Y*8:Level.At(0,0,-3)+Y*10);
                 Supplies.Add(new Supply(Level.At(0,0,-3)-Y*10){Used=Profile.CacheTaken});
             }
             else if(Job==0 && Profile.Returning==0)
@@ -127,10 +138,16 @@ namespace Deathsend
                 // A training sentry covers the last room, long after the first corner.
                 Spawn(GuardRole.Warden,Level.Receiver+X*18+Y*9);
             }
-            else if(Job>=1 && Profile.Returning==0)
+            else if(Job==1 && Profile.Returning==0)
             {
-                Spawn(Job==1?GuardRole.Hunter:GuardRole.Flanker,Level.Receiver+X*10,Level.At(-6,0,6),Level.Receiver,Level.At(5,0,6));
-                if(Job>=2)Spawn(GuardRole.Warden,Delivery+Y*13);
+                // Keep the existing mobile unit in save slot 0. Slot 1 guards the cargo.
+                Spawn(GuardRole.Hunter,Level.Freight+X*24,Level.At(3,0,-3),Level.Freight+X*20);
+                Spawn(GuardRole.Warden,Level.Freight-X*8+Y*9);
+            }
+            else if(Job>=2 && Profile.Returning==0)
+            {
+                Spawn(GuardRole.Flanker,Level.Receiver+X*10,Level.At(-6,0,6),Level.Receiver,Level.At(5,0,6));
+                Spawn(GuardRole.Warden,Delivery+Y*13);
             }
             for(int i=0;i<Targets.Count;i++)if((Profile.Defeated&TargetFlag(i))!=0)Targets[i].Hp=0;
             P.Pos=cavern ? Level.Origin+Z*12 : !resume?Level.Portal+X*12:
@@ -207,7 +224,7 @@ namespace Deathsend
             if(Distance(P.Pos,Goal)>=7)return;
             if(Secured)
             {
-                if(ToastTime<=0)Say("Защитный контур активен. Сбейте стража");
+                if(ToastTime<=0)Say("Сбейте фланкера у призмы");
                 return;
             }
             if(!Suspend()){Say(Profile.Status);return;}

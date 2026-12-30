@@ -92,6 +92,7 @@ partial class Run
         }
         Require(searched && returned && hunter.Guard.State==Posture.Patrol && hunter.Guard.Fired==2,$"lost contact and sweep {searched}/{returned}/{hunter.Guard.State} shots {hunter.Guard.Fired}");
         game=GuardRoom(2,out var flank);
+        flank.Pos=Level.Cave; // Isolate the open-room strafe from the portal approach.
         game.P.Pos=Level.Cave-X*36;
         float lateral=0;
         for(int i=0;i<200;i++)
