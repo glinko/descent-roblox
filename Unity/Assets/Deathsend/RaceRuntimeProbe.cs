@@ -6,7 +6,7 @@ namespace Deathsend
 {
     public sealed partial class FlightHost
     {
-        bool pairProbe,pairHost,duelProbe;
+        bool pairProbe,pairHost,duelProbe,riftProbe;
         int pairFrame,pairStage,finishedFrames;
         void VerifyRace()
         {
@@ -26,6 +26,8 @@ namespace Deathsend
             if(pairFrame==2)
             {
                 Click(s.Width-150,117);
+                riftProbe=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsRift")>=0;
+                if(riftProbe && pairHost)Click(s.Width*.5f+150,s.Height*.5f-170);
                 if(duelProbe && pairHost)Click(s.Width*.5f+310,s.Height*.5f-170);
                 s.InterfaceIndex=s.Addresses.IndexOf("127.0.0.1");
                 if(!pairHost)UpdateSession(new Frame{Text="127.0.0.1"});
@@ -72,10 +74,10 @@ namespace Deathsend
                     int expected=duelProbe?10:8;
                     int local=duelProbe?s.Game.Kills:s.Game.Gate;
                     int rival=duelProbe?room.Enemy.Kills:room.TheirGate;
-                    if(room.Duel!=duelProbe || room.Result!=2 || (pairHost?rival:local)!=(duelProbe?DuelRound.Goal:10) ||
+                    if(room.Duel!=duelProbe || room.Rift!=riftProbe || room.Result!=2 || (pairHost?rival:local)!=(duelProbe?DuelRound.Goal:riftProbe?16:10) ||
                         s.Profile.Unlocked || frames.Count!=expected || Directory.GetFiles(reportPath,"*.png").Length!=expected ||
                         airframes.Count!=2 || s.Profile.BestRace!=0)throw new InvalidDataException("Pair validation failed at "+pairStage);
-                    string result=$"DEATHSEND PAIR PASS winner={room.Result} tick={room.Tick} local={local} rival={rival} corrections={room.Corrections} frames={pairFrame} shots={frames.Count} duel={duelProbe} salvos={room.Launches} hits={room.DamageEvents}";
+                    string result=$"DEATHSEND PAIR PASS winner={room.Result} tick={room.Tick} local={local} rival={rival} corrections={room.Corrections} frames={pairFrame} shots={frames.Count} duel={duelProbe} rift={riftProbe} salvos={room.Launches} hits={room.DamageEvents}";
                     Debug.Log(result);File.WriteAllText(Path.Combine(reportPath,"result.txt"),result);
                     EndVerification(0);
                     return;

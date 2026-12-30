@@ -12,7 +12,7 @@ namespace Deathsend
     // One file per local universe. Nothing here authorizes a multiplayer admission.
     public sealed class Continuity
     {
-        public const int RaceLimit=95, DriveFee=24, PortalFee=32;
+        public const int RiftLimit=130, RaceLimit=95, DriveFee=24, PortalFee=32;
         public const int Combat=1, Race=2;
         public static readonly string[] Jobs={"Привод перемычки","Стабилизатор портала","Ядро для Genesis","Резонансный кварц"};
         public int Identity {get; private set;}
@@ -44,7 +44,11 @@ namespace Deathsend
         public bool Drive=>Completed>=1;
         public bool Gateway=>Completed>=2;
         public int Contract=>Min(3,Completed);
-        public string Title=>Jobs[Returning>0?Min(3,Completed-1):Contract];
+        public int LiftTicket {get;private set;}
+        public int BestRift {get;private set;}
+        public bool Lift=>LiftTicket>0;
+        public bool Survey=>Returning>0?LiftTicket>0 && MissionNumber==LiftTicket:!Lift && Completed>=3;
+        public string Title=>Survey?"Глубинная призма":Jobs[Returning>0?Min(3,Completed-1):Contract];
         public int Pay=>Contract==0?DriveFee:Contract==1?PortalFee:Contract==2?48:18;
         public int Quote(int units)=>Pay+Math.Max(0,units-1)*5;
         public int Booked=>!Active?0:booked>0?booked:Contract>=2?Capacity:1;
@@ -97,7 +101,7 @@ namespace Deathsend
         }
         public bool Fault {get; private set;}
         int[] Values()=>new[]{Identity,Qualification,Bugs,BestRace,Completed,Losses,Generation,Child,Busy,Selected,Home,Cargo,booked,Paid,MissionNumber,Upgrades,Returning,Away?1:0}
-            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated}).ToArray();
+            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated,BestRift,LiftTicket}).ToArray();
         void Arm(int ship)
         {
             var module=Installed(ship);
@@ -112,6 +116,8 @@ namespace Deathsend
             booked=a[12];Paid=a[13];MissionNumber=a[14];Upgrades=a[15];Returning=a[16];Away=a[17]==1;
             Array.Copy(a,18,health,0,health.Length);
             int tail=18+health.Length;
+            BestRift=a.Length>tail+4?a[tail+4]:0;
+            LiftTicket=a.Length>tail+5?a[tail+5]:0;
             if(a.Length==tail){if(Active)Arm(Busy);return;}
             Shield=a[tail];Missiles=a[tail+1];CacheTaken=a[tail+2]==1;Defeated=a[tail+3];
         }
@@ -128,12 +134,13 @@ namespace Deathsend
                 if(!File.Exists(path) || new FileInfo(path).Length>4096)return false;
                 var lines=File.ReadAllLines(path);
                 if(lines.Length!=3)return false;
-                bool previous=lines[0]=="DEATHSEND/1/"+Level.Generator;
-                if((!previous && lines[0]!="DEATHSEND/2/"+Level.Generator) ||
+                bool previous=lines[0]=="DEATHSEND/1/1";
+                bool legacy=lines[0]=="DEATHSEND/2/1";
+                if((!previous && !legacy && lines[0]!="DEATHSEND/2/"+Level.Generator) ||
                     lines[2]!=Check(Encoding.UTF8.GetBytes(lines[1])).ToString("X8"))return false;
                 var a=lines[1].Split(',').Select(x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray();
                 int tail=18+health.Length;
-                if(a.Length!=tail+(previous?0:4) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
+                if(a.Length!=tail+(previous?0:legacy?4:6) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
                     || a[9]>=health.Length || a[10]>=health.Length || a[11]>4 || a[12]>4 || a[13]>a[14] || a[17]>1
                     || a.Where((x,i)=>i!=8 && x<0).Any())return false;
                 if((a[15]>>(health.Length*3))!=0)return false;
@@ -149,6 +156,7 @@ namespace Deathsend
                 if(a[16]>0 && (a[4]==0 || a[13]!=a[14] || a[11]>0 || a[17]!=0))return false;
                 if(a[17]!=0 && a[4]<2)return false;
                 if(!previous && (a[tail]>100 || a[tail+1]>12 || a[tail+1]%3!=0 || a[tail+2]>1 || a[tail+3]>15))return false;
+                if(!legacy && !previous && (a[tail+5]>a[14] || (a[tail+5]>0 && a[4]<4)))return false;
                 Assign(a);return true;
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is FormatException || e is OverflowException){return false;}
@@ -181,14 +189,15 @@ namespace Deathsend
             if(Save())return true;
             Assign(old);return false;
         }
-        public bool Qualify(Activity kind,int ticks)
+        public bool Qualify(Activity kind,int ticks,bool rift=false)
         {
             if(kind!=Activity.Racing && kind!=Activity.Deathmatch || ticks<=0)return false;
             return Commit(()=>{
                 if(kind==Activity.Racing)
                 {
-                    if(BestRace==0 || ticks<BestRace)BestRace=ticks;
-                    if(ticks<=RaceLimit*120) Qualification|=Race;
+                    if(rift){if(BestRift==0 || ticks<BestRift)BestRift=ticks;}
+                    else if(BestRace==0 || ticks<BestRace)BestRace=ticks;
+                    if(ticks<=(rift?RiftLimit:RaceLimit)*120) Qualification|=Race;
                 }
                 else Qualification|=Combat;
             });
@@ -221,6 +230,7 @@ namespace Deathsend
         {
             if(!Active || ticket!=MissionNumber || ticket==Paid || Cargo<1 || Away || Returning>0)return false;
             return Commit(()=>{
+                if(Survey)LiftTicket=ticket;
                 int payment=Quote(Cargo);
                 Bugs+=payment;booked=Cargo;Cargo=0;Paid=ticket;Returning=payment;
                 if(Completed==2)

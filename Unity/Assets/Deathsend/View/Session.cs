@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Network, Erase;
+        public bool Network, Erase, Location;
     }
     public sealed partial class Session
     {
@@ -24,6 +24,16 @@ namespace Deathsend
         public readonly Continuity Profile;
         public string Message="";
         public float MessageTime;
+        public Region Landscape {get;private set;}
+        public bool Rift {get;private set;}
+        public int TrackBest=>Rift?Profile.BestRift:Profile.BestRace;
+        public string TrackName=>Rift?"Разлом":"Вертикаль";
+        public string PlaceName=>Landscape==Region.Hollow?"Астероид A-17":Landscape==Region.Nexus?"Станция NEXUS":"Станция 07";
+        public void ChangeLocation()
+        {
+            if(Choice==Activity.Racing)Rift=!Rift;
+            else if(Free)Landscape=Landscape==Region.Sector?Region.Hollow:Landscape==Region.Hollow?Region.Nexus:Region.Sector;
+        }
         public bool Free=>Choice==Activity.Explore;
         public bool Cockpit, Quiet, Invert, Quit;
         public float Sensitivity=1,Fov=78;
@@ -131,7 +141,7 @@ namespace Deathsend
                     Notice(Profile.Status.Length>0?Profile.Status:"Восстановите корпус или смените его");return;
                 }
             }
-            Save(); Game=new Sortie(Hull,Choice,Profile); boostFov=0;
+            Save(); Game=new Sortie(Hull,Choice,Profile,false,Free?Landscape:Rift?Region.Rift:Region.Circuit); boostFov=0;
             Game.Audio=cue=>{if(!Quiet)Play?.Invoke(cue);};
             Resume(); Camera();
         }
@@ -210,6 +220,7 @@ namespace Deathsend
             {
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
                 if(f.Cargo)CycleLoad();
+                if(f.Location)ChangeLocation();
                 if(f.Tab) Choose((Activity)(((int)Choice+1)%5));
                 if(f.Action)
                 {

@@ -111,9 +111,22 @@ partial class Run
                 !guest.Profile.Unlocked && guest.Profile.BestRace==0,"campaign isolation");
             Step(guest,keys);
             host.InterfaceIndex=host.Addresses.IndexOf("127.0.0.1");
+            Step(host,new Frame{Location=true});
             host.Connect(true);
             guest.NetworkPort=host.Room.Port;guest.Connect(false);
             Pump(()=>host.Room?.State==RoomState.Lobby && guest.Room?.State==RoomState.Lobby);
+            Require(guest.Rift && guest.Room.Rift && host.Rift,"guest copies host course");
+            Step(host,new Frame{Action=true});Step(guest,new Frame{Action=true});
+            Pump(()=>host.InFlight && guest.InFlight);
+            Require(host.Game.Map.Gates.Count==16 && guest.Game.Map.Gates.Count==16,"rift start");
+            for(int i=0;i<9000 && (host.Mode!=ScreenMode.Report || guest.Mode!=ScreenMode.Report);i++)
+            {
+                if(i%2==0)Step(host,RaceProbe.Fly(host,1/30f));
+                Step(guest,RaceProbe.Fly(guest,1/60f));if(i%10==0)Thread.Sleep(1);
+            }
+            Require(host.Room.Result==guest.Room.Result && host.Room.Tick==guest.Room.Tick &&
+                host.Room.Result==2 && guest.Game.Gate==16 && guest.Profile.BestRift==0,"rift finish");
+            Console.WriteLine($"RIFT paired • {host.Game.Gate}/{guest.Game.Gate} gates, winner {guest.Room.Result} at {guest.Room.Tick}");
             Console.WriteLine("PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign");
         }
         finally{host.Leave();guest.Leave();}

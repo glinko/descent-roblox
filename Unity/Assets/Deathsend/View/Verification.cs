@@ -76,7 +76,7 @@ namespace Deathsend
         }
         public void Tick(int width,int height)
         {
-            if(++probeFrame>7600)throw new InvalidOperationException("Probe timeout in stage "+stage);
+            if(++probeFrame>14500)throw new InvalidOperationException("Probe timeout in stage "+stage);
             framesInStage++;
             var s=session;
             void PressFrame(Frame data)=>s.Update(data,width,height);
@@ -92,10 +92,12 @@ namespace Deathsend
                 }
                 return;
             }
-            if(stage==1 || stage==2 || stage==3 || stage==4 || stage==5)
+            if(stage==1 || stage==2 || stage==3 || stage==4 || stage==5 || stage==11 || stage==12)
             {
                 if(s.Mode==ScreenMode.Bay)
                 {
+                    if(framesInStage==1 && stage==11)Click(s.Width*.5f+160,120);
+                    if(framesInStage==1 && stage==12){Click(s.Width*.5f,120);PressFrame(new Frame{Location=true});}
                     if(framesInStage==2) Capture("mode-"+stage);
                     if(stage==4 && framesInStage==3)
                     {
@@ -120,6 +122,7 @@ namespace Deathsend
                 }
                 if(s.Mode==ScreenMode.Report)
                 {
+                    if(stage==11 && !s.Profile.Lift || stage==12 && (s.Game.Map.World!=Region.Rift || s.Game.Gate!=16))throw new InvalidOperationException("Expansion missing");
                     if(s.Game.State!=Phase.Won)throw new InvalidOperationException("Lost stage "+stage);
                     if(++reportFrames==2)Capture("result-"+stage);
                     if(reportFrames>=7)
@@ -154,6 +157,10 @@ namespace Deathsend
                         return;
                     }
                 }
+                if(stage==11 && g.Secured && V.Distance(g.P.Pos,Level.Lens)<67)Capture("lens-guard");
+                if(stage==11 && g.Hold>0 && g.Map.World==Region.Nexus && V.Distance(g.P.Pos,Level.Foundry)<48)Capture("foundry");
+                if(stage==11 && g.Map.World==Region.Hollow && g.P.Pos.Y<-83 && g.P.Pos.X<-85)Capture("mineral");
+                if(stage==12 && g.Gate==2)Capture("rift-bend");
                 if(g.Ticks>=120)Capture("flight-"+stage+"-"+g.Map.World+"-"+g.Profile.Completed);
                 for(int n=0;n<6 && s.InFlight;n++)
                 {
@@ -204,6 +211,25 @@ namespace Deathsend
                 if(framesInStage>8){PressFrame(new Frame{Tab=true});Next();}
                 return;
             }
+            if(stage==10)
+            {
+                if(framesInStage==1){Click(100,s.Height-60);PressFrame(new Frame{Location=true,Camera=true});}
+                if(framesInStage==3)Capture("explore");
+                if(framesInStage==6)PressFrame(new Frame{Action=true});
+                if(framesInStage==7)PressFrame(new Frame{Camera=true});
+                if(framesInStage>=8 && framesInStage<88)PressFrame(new Frame{Dt=.025f,Controls=new Command{Move=V.Z}});
+                if(framesInStage==45)Capture("asteroid");
+                if(framesInStage==88)PressFrame(new Frame{Tab=true,Camera=true});
+                if(framesInStage==90)PressFrame(new Frame{Chart=true});
+                if(framesInStage==92)
+                {
+                    if(s.Mode!=ScreenMode.Map || s.Game.Map.World!=Region.Hollow)throw new InvalidOperationException("Missing asteroid map");
+                    Capture("asteroid-map");
+                }
+                if(framesInStage==94)PressFrame(new Frame{Back=true});
+                if(framesInStage==95){PressFrame(new Frame{Tab=true});Next();}
+                return;
+            }
             if(framesInStage==2)PressFrame(new Frame{Log=true});
             if(framesInStage==4)
             {
@@ -217,7 +243,7 @@ namespace Deathsend
                 if(!s.Bay || !s.Cockpit || s.Profile.Generation!=1)
                     throw new InvalidOperationException("Incomplete return to hangar");
                 foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
-                    "chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
+                    "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
                     "relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
                     if(!captured.Contains(name))throw new InvalidOperationException("Probe missed "+name);
                 Done=true;

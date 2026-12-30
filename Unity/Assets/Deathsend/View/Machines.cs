@@ -133,6 +133,11 @@ namespace Deathsend
                 }
                 return;
             }
+            if(s.Free && Distance(p.Pos,s.Goal)<120)
+            {
+                Ring(s.Goal,Rot(Y,t*22),5,0x7cfef5);
+                Ring(s.Goal,Rot(X,55)*Rot(Y,-t*17),4.2f,0x65bfee);
+            }
             if(s.Kind!=Activity.Campaign)return;
             var state=s.Profile;
             bool hollow=s.Map.World==Region.Hollow;
@@ -154,6 +159,11 @@ namespace Deathsend
                 Ring(Level.Origin,I,8.45f,0x35f2cb);
                 Ring(Level.Origin-Z*1.5f,I,7.94f,0x58f5cc);
                 Ring(Level.Receiver,Rot(Y,t*36),5.95f,state.Drive?0x53f2cdu:0xffb15bu);
+                if(Distance(p.Pos,Level.Foundry)<140)
+                {
+                    for(int k=0;k<3;k++)
+                        Ring(Level.Foundry+Y*(k-1)*3,Rot(X,90),8+Sin(t+k),state.Lift?0x65ffdau:0xffac47u);
+                }
                 if(Distance(p.Pos,Level.Genesis)<150)
                 {
                     var here=Level.Genesis;
@@ -170,8 +180,9 @@ namespace Deathsend
             }
             if(s.Profile.Returning==0 && s.Hold==0 && (hollow || s.Job<2))
             {
-                var crate=hollow?Level.Mine:Level.Freight;
-                uint tint=hollow?0xe082ffu:0xffb54eu;
+                var crate=hollow?s.Deposit:Level.Freight;
+                uint tint=s.Secured?0xff7043u:hollow?0xe082ffu:0xffb54eu;
+                if(s.Secured)for(int i=0;i<3;i++)Ring(crate,Rot(Y,t*38+i*60),6,0xff694a);
                 Ring(crate,Rot(Y,45*t),4.6f,tint);
                 v.Mesh("orb",crate,Rot(Y,t*34),new Vector3(1.9f,2.6f,1.9f),tint);
                 Ring(crate,Rot(Z,t*64),4,0xffefa8);

@@ -8,7 +8,8 @@ namespace Deathsend
     internal enum RoomState { Waiting, Lobby, Loading, Countdown, Playing, Result }
     internal sealed partial class PairRoom : IDisposable
     {
-        const int Version=0x44530401;
+        const int Version=0x44530501;
+        public bool Rift {get;private set;}
         const byte Hello=1, Ready=2, Load=3, Loaded=4, Start=5, Input=6, Snapshot=7, Ping=8;
         readonly PairLink link;
         readonly int hull;
@@ -39,9 +40,9 @@ namespace Deathsend
         public bool Closed {get;private set;}
         public string Failure {get;private set;}="";
         public Action<Cue> Sound;
-        public PairRoom(bool host,string address,int hull,int port=PairLink.Port,bool duel=false)
+        public PairRoom(bool host,string address,int hull,int port=PairLink.Port,bool duel=false,bool rift=false)
         {
-            Duel=duel;
+            Duel=duel;Rift=!duel && rift;
             this.host=host;this.hull=hull;
             link=new PairLink(host,address,port);
         }
@@ -55,11 +56,11 @@ namespace Deathsend
         {
             MeReady=ThemReady=loaded=false;
             Result=0;pendingSeconds=0;pendingMouse=default;stalled=0;
-            runner=new Prediction(hull,host?0:1,Duel);
+            runner=new Prediction(hull,host?0:1,Duel,Rift);
             runner.Local.Audio=Sound;
-            var other=Sortie.Lane(Other,host?1:0,Duel);
+            var other=Sortie.Lane(Other,host?1:0,Duel,Rift);
             Rival=other.P;rival=new FlightPose(other);
-            if(host)referee=new PairMatch(hull,Other,Duel);
+            if(host)referee=new PairMatch(hull,Other,Duel,Rift);
             pendingSalvo=pendingFire=false;
             if(Duel)BeginCombat();
             State=RoomState.Loading;
@@ -76,7 +77,8 @@ namespace Deathsend
                     if(r.ReadInt32()!=Version)throw new InvalidDataException("Version");
                     Other=r.ReadByte();
                     bool requested=r.ReadBoolean();
-                    if(!host)Duel=requested;
+                    bool rift=r.ReadBoolean();
+                    if(!host){Duel=requested;Rift=!requested && rift;}
                     if(Other>=Hull.All.Length)throw new InvalidDataException("Invalid hull");
                     State=RoomState.Lobby;
                     break;
@@ -207,7 +209,7 @@ namespace Deathsend
                 if(!announced)
                 {
                     idle=0;announced=true;
-                    var w=link.Begin(Hello);w.Write(Version);w.Write((byte)hull);w.Write(Duel);link.End();
+                    var w=link.Begin(Hello);w.Write(Version);w.Write((byte)hull);w.Write(Duel);w.Write(Rift);link.End();
                 }
                 var before=State;
                 if(link.Receive(Read)>0)idle=0;

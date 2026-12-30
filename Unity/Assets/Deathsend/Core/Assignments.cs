@@ -13,6 +13,11 @@ namespace Deathsend
         public int Gate {get;private set;}
         public int Payout {get;private set;}
         public int Job {get;private set;}
+        public bool Survey {get;private set;}
+        public bool Secured=>Survey && Map.World==Region.Hollow && Hold==0 && Targets.Count>0 && Targets[0].Alive;
+        public int Par=>Map.World==Region.Rift?Continuity.RiftLimit:Continuity.RaceLimit;
+        public Vector3 Deposit=>Survey?Level.Lens:Level.Mine;
+        Vector3 Delivery=>Job==0?Level.Receiver:Job==1?Level.Portal:Survey?Level.Foundry:Level.Genesis;
         public int DirectMeters {get;private set;}
         public int DetourMeters {get;private set;}
         public int SavedMeters=>DetourMeters-DirectMeters;
@@ -42,14 +47,14 @@ namespace Deathsend
                 if(IsDuel)return $"До {DuelRound.Goal} уничтожений";
                 if(Kind==Activity.Deathmatch)return $"Уничтожьте охрану   {Kills} / {CombatTargets}";
                 if(Profile.Returning>0 || State==Phase.Won)return "Вернитесь в ангар";
-                if(Profile.Away)return Hold>0?"К порталу NEXUS":"Извлеките кварц";
+                if(Profile.Away)return Hold>0?"К порталу NEXUS":!Survey?"Извлеките кварц":Secured?"Сбейте стража призмы":"Заберите призму";
                 if(Hold==0)return Job<2?"Заберите груз":"Войдите в HOLLOW";
-                return Job==0?"Доставьте привод":Job==1?"Запитайте портал":"К платформе Genesis";
+                return Job==0?"Доставьте привод":Job==1?"Запитайте портал":Survey?"Доставьте в литейную":"К платформе Genesis";
             }
         }
         public string Beacon=>Kind==Activity.Deathmatch?"ЦЕЛЬ":Kind==Activity.Racing?"ВОРОТА":
-            Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
-            Job==0?"ПРИВОД":Job==1?"ПОРТАЛ":"GENESIS";
+            Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":Survey?"ПРИЗМА":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
+            Job==0?"ПРИВОД":Job==1?"ПОРТАЛ":Survey?"ЛИТЕЙНАЯ":"GENESIS";
         Vector3 Destination
         {
             get
@@ -63,16 +68,16 @@ namespace Deathsend
                     return chosen;
                 }
                 if(Profile.Returning!=0 || State==Phase.Won)return Level.Origin;
-                if(Profile.Away)return Hold>0?Level.Origin:Level.Mine;
+                if(Profile.Away)return Hold>0?Level.Origin:Deposit;
                 if(Hold==0)return Job<2?Level.Freight:Level.Portal;
-                return Job==0?Level.Receiver:Job==1?Level.Portal:Level.Genesis;
+                return Delivery;
             }
         }
-        void StartMode()
+        void StartMode(Region location)
         {
             if(Kind==Activity.Racing)
             {
-                State=Phase.Race; Map=new Level(Region.Circuit,17);
+                State=Phase.Race; Map=new Level(location==Region.Rift?Region.Rift:Region.Circuit,17);
                 P.Pos=Level.Origin; Checkpoint=P.Pos;
             }
             else if(Kind==Activity.Deathmatch)
@@ -90,6 +95,7 @@ namespace Deathsend
                 if(Profile==null || !Profile.Active || Hull.All[Profile.Busy]!=P.Ship)throw new InvalidOperationException("Missing installed contract");
                 State=Phase.Contract;Ticket=Profile.MissionNumber;
                 Job=Profile.Returning>0?Math.Min(Profile.Completed-1,3):Profile.Contract;
+                Survey=Profile.Survey;
                 Payout=Profile.Returning;
                 P.Armor=Profile.Integrity(Profile.Busy);
                 P.Shield=Profile.Shield;P.Missiles=Profile.Missiles;
@@ -99,7 +105,7 @@ namespace Deathsend
         void EnterRegion(bool resume)
         {
             bool cavern=Profile.Away;
-            Map=new Level(cavern?Region.Hollow:Region.Nexus,Profile.Seed,Profile.Drive);
+            Map=new Level(cavern?Region.Hollow:Region.Nexus,Profile.Seed,cavern?Profile.Lift:Profile.Drive);
             if(!cavern && Job==0)
             {
                 var closed=Map.Open?new Level(Region.Nexus,Profile.Seed):Map;
@@ -110,7 +116,7 @@ namespace Deathsend
             Array.Clear(Sparks,0,Sparks.Length);
             if(cavern)
             {
-                Spawn(Actor.Drone,Level.Mine+X*12);
+                Spawn(Actor.Drone,Deposit+X*12);
                 Spawn(Actor.Sentry,Level.At(0,0,-3)+Y*10);
                 Supplies.Add(new Supply(Level.At(0,0,-3)-Y*10){Used=Profile.CacheTaken});
             }
@@ -122,18 +128,18 @@ namespace Deathsend
             else if(Job>=1 && Profile.Returning==0)
             {
                 Spawn(Actor.Drone,Level.Receiver+X*10);
-                if(Job>=2)Spawn(Actor.Sentry,Level.Genesis+Y*13);
+                if(Job>=2)Spawn(Actor.Sentry,Delivery+Y*13);
             }
             for(int i=0;i<Targets.Count;i++)if((Profile.Defeated&TargetFlag(i))!=0)Targets[i].Hp=0;
             P.Pos=cavern ? Level.Origin+Z*12 : !resume?Level.Portal+X*12:
-                Profile.Returning>0?(Job==0?Level.Receiver:Job==1?Level.Portal:Level.Genesis):
+                Profile.Returning>0?Delivery:
                 Profile.Cargo>0?(Job<2?Level.Freight:Level.Portal):Level.Origin;
             P.Rotation=Quaternion.Identity;
             P.Velocity=Vector3.Zero;P.Angular=Vector3.Zero;Checkpoint=P.Pos;
             Hint=Map.Guide(P.Pos,Goal);
             if(Distance(Hint,P.Pos)>.1f)P.Rotation=Face(Hint-P.Pos);
             Pulse=1;Beam=0;
-            Say(cavern?"HOLLOW   /   Тяга 76%":Profile.Returning>0?"Груз принят. К шлюзу!":"NEXUS   /   "+Continuity.Jobs[Job]);
+            Say(cavern?"HOLLOW   /   Тяга 76%":Profile.Returning>0?"Груз принят. К шлюзу!":"NEXUS   /   "+Profile.Title);
         }
         int TargetFlag(int index)=>1<<(index+(Map.World==Region.Hollow?2:0));
         public bool Suspend()
@@ -166,8 +172,8 @@ namespace Deathsend
                     Gate++; Pulse=.48f;Audio?.Invoke(Cue.Hit);Score+=100;
                     if(Gate==Map.Gates.Count)
                     {
-                        State=Paired || Ticks<=Continuity.RaceLimit*120 ? Phase.Won : Phase.Lost;
-                        Profile?.Qualify(Kind,Ticks);
+                        State=Paired || Ticks<=Par*120 ? Phase.Won : Phase.Lost;
+                        Profile?.Qualify(Kind,Ticks,Map.World==Region.Rift);
                     }
                     else Hint=Map.Guide(P.Pos,Goal);
                 }
@@ -197,6 +203,11 @@ namespace Deathsend
             if(Job==0 && Hold>0 && Distance(P.Pos,Level.Door)<51 && P.Pos.Z<Level.Door.Z && ToastTime<0)
                 Say("Нет питания. Следуйте за ромбом");
             if(Distance(P.Pos,Goal)>=7)return;
+            if(Secured)
+            {
+                if(ToastTime<=0)Say("Защитный контур активен. Сбейте стража");
+                return;
+            }
             if(!Suspend()){Say(Profile.Status);return;}
             bool delivered=Profile.Returning>0;
             if(delivered)
@@ -213,7 +224,7 @@ namespace Deathsend
             if(Hold==0)
             {
                 if(!Profile.Collect(Ticket)){Say(Profile.Status);return;}
-                Say(Job==0?"Ворота закрыты. M — схема обхода":$"Трюм   {Hold} / {P.Ship.Hold}   •   "+(Profile.Away?"Кварц":"Модуль"));
+                Say(Job==0?"Ворота закрыты. M — схема обхода":$"Трюм   {Hold} / {P.Ship.Hold}   •   "+(Survey?"Призма":Profile.Away?"Кварц":"Модуль"));
             }
             else
             {
@@ -227,7 +238,7 @@ namespace Deathsend
                     Shots.Clear(); Lock=null;
                 }
                 Say(Job==0?$"До дока на {SavedMeters} м короче":Job==1?"Портал HOLLOW активен":
-                    Job==2?"Genesis   /   Новый разум":"Кварц передан");
+                    Job==2?"Genesis   /   Новый разум":Survey?"Подъёмник A-17 запущен":"Кварц передан");
             }
             Pulse=1; Hint=Map.Guide(P.Pos,Goal); Audio?.Invoke(Cue.Hit);
             Burst(P.Pos,0x63ffcb,36,12);

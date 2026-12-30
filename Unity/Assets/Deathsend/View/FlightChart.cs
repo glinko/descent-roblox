@@ -36,8 +36,8 @@ namespace Deathsend
         {
             float x=m-512,y=mid-280,r=m+201;
             var map=game.Map;
-            bool race=map.World==Region.Circuit;
-            string world=race?"ВЕРТИКАЛЬ":map.World==Region.Nexus?"NEXUS":"HOLLOW";
+            bool race=map.Course;
+            string world=race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
             ui.Rect(0,0,2*m,2*mid,Ink,.86f);
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
@@ -88,9 +88,15 @@ namespace Deathsend
                     Stroke(a-d,a+d,4,0xff6843);Stroke(a-e,a+e,4,0xff6843);
                 }
                 Node(Project(Level.Origin),5,Muted);Node(Project(Level.Portal),5,0xb088ff);
-                Node(Project(Level.Genesis),5,game.Profile.Child>0?Green:Muted);
+                Node(Project(Level.Genesis),5,game.Profile?.Child>0?Green:Muted);
+                Node(Project(Level.Foundry),4,0xff955b);
             }
-            else if(!race)Node(Project(Level.Origin),5,0xb088ff);
+            else if(map.World==Region.Hollow)
+            {
+                Node(Project(Level.Origin),5,0xb088ff);
+                Node(Project(Level.Sill),4,map.Lift?Green:0xff6843);
+            }
+            else if(!race)Node(Project(Level.Dock),5,0xb088ff);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
             var target=Project(goal);
             for(int i=0;i<4;i++)
@@ -111,7 +117,7 @@ namespace Deathsend
             ui.Text("ТЕКУЩАЯ ЦЕЛЬ",r,y+7,15,Green,0,true);
             ui.Text(game.Objective,r,y+51,20,White,0,true);
             ui.Text(Meters<0?"Маршрут недоступен":$"По коридорам   ≈ {Meters} м",r,y+90,17,Muted);
-            string[] labels={"Ваш корабль","Следующий участок","Цель",race?"Оставшиеся ворота":"Портал"};
+            string[] labels={"Ваш корабль","Следующий участок","Цель",race?"Оставшиеся ворота":map.World==Region.Sector?"Шлюз":"Портал"};
             uint[] colors={White,Green,Gold,race?Gold:0xb088ff};
             for(int i=0;i<labels.Length;i++)
             {
@@ -137,10 +143,16 @@ namespace Deathsend
                 one="Войдите со стороны стрелок.";
                 two="На обратном ходу нет зачёта.";
             }
+            else if(game.Free || map.World==Region.Sector)
+            {
+                title=game.Free?"СВОБОДНЫЙ ПОЛЁТ":"СЕКТОР 07";
+                one=game.Free?"Tab в полёте меняет ориентир.":"Боковые пути ведут к кольцу.";
+                two=game.Free?"R вернёт к месту старта.":"Реактор на нижнем ярусе.";
+            }
             else if(map.World==Region.Hollow)
             {
-                title="ПОЛЕ HOLLOW";one="Тяга снижена до 76%.";
-                two="Снизьте скорость перед шахтой.";
+                title=map.Lift?"ПОДЪЁМНИК ВКЛЮЧЁН":"ПОЛЕ HOLLOW";one="Базовая тяга снижена до 76%.";
+                two=game.Survey?"Призма в нижней жиле.":map.Lift?"Прямой путь в верхней шахте.":"Сбросьте скорость у шахты.";
             }
             else if(!map.Open)
             {

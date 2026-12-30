@@ -129,9 +129,15 @@ namespace Deathsend
             mesh.UploadMeshData(true);
             var mat=new Material(shader){name=key};
             if(g.Glow)mat.SetFloat("_Mode",3);
+            else if(g.Texture=="basalt")
+            {
+                mat.SetFloat("_Mode",5);
+                mat.SetTexture("_MainTex",Mineral());
+            }
             else if(g.Texture.StartsWith("steel"))
             {
                 mat.SetFloat("_Mode",1);
+                mat.SetTexture("_Detail",Mineral());
                 mat.SetTexture("_MainTex",Surface(g.Texture));
             }
             else if(g.Texture.Length>0)
@@ -197,7 +203,7 @@ namespace Deathsend
                 Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
-                Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
+                Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
                 Controls=new Command{Move=new N.Vector3(Axis(K.D,K.A),Axis(K.Space,K.LeftControl),Axis(K.W,K.S)),
                     Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
                     Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}

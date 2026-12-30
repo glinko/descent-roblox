@@ -48,13 +48,51 @@ Shader "Deathsend/FlightSurface"
             float4 frag(vertexOut i):SV_Target
             {
                 float3 col=i.color.rgb;
-                if(_Mode>3.5) return float4(tex2D(_MainTex,i.uv).rgb*col,1);
+                if(_Mode==4) return float4(tex2D(_MainTex,i.uv).rgb*col,1);
                 float3 d=_WorldSpaceCameraPos.xyz-i.world;
                 float len=length(d);
                 float3 v=d/max(len,.0001);
                 float3 n=normalize(i.normal);
                 float spec=.04,rough=.75;
-                if(_Mode>.5 && _Mode<2.5) col*=tex2D(_MainTex,i.uv).rgb;
+                float3 emissive=0;
+                if(_Mode==1 || _Mode==2) col*=tex2D(_MainTex,i.uv).rgb;
+                if(_Mode==5)
+                {
+                    // World-space projection across face and cell boundaries. The bedding
+                    // plane is tilted so that rolling in a shaft never erases the strata.
+                    float3 p=i.world*.034;
+                    float3 w=n*n;w*=w;w/=max(.0001,w.x+w.y+w.z);
+                    float4 x=tex2D(_MainTex,p.zy),y=tex2D(_MainTex,p.xz),z=tex2D(_MainTex,p.xy);
+                    float4 bed=x*w.x+y*w.y+z*w.z;
+                    float3 slope=float3((y.r-.5)*w.y+(z.r-.5)*w.z,(x.g-.5)*w.x+(z.g-.5)*w.z,
+                        (x.r-.5)*w.x+(y.g-.5)*w.y);
+                    n=normalize(n+1.7*slope);
+                    float4 grit=tex2D(_MainTex,float2(p.x+p.z*.73,p.y-.43*p.z+.24*p.x)*4.9);
+                    float phase=dot(p,float3(1.8,5.7,-1.22))+bed.b*2.1+.13*grit.b;
+                    float seam=abs(frac(phase)-.5);
+                    float detailFade=1-smoothstep(20,95,len);
+                    float groove=(1-smoothstep(.01,.11,seam))*detailFade;
+                    float crystal=smoothstep(.50,.78,grit.b)*bed.a;
+                    col*=.40+bed.b*.99+grit.b*.40-.38*groove;
+                    col=lerp(col,col.bgr*float3(1.1,.95,.91),smoothstep(.49,.64,bed.b)*.48);
+                    emissive=lerp(float3(.03,.63,.67),float3(.95,.33,.08),step(col.b,col.r))*crystal*.90;
+                    spec=.05+crystal*.5;rough=.65;
+                }
+                if(_Mode==1)
+                {
+                    float4 grain=tex2D(_Detail,i.uv*float2(3.2,5.3));
+                    float2 plate=abs(frac(i.uv*float2(3,2))-.5);
+                    float edge=max(plate.x,plate.y);
+                    float seal=smoothstep(.477,.497,edge);
+                    float bevel=smoothstep(.456,.479,edge)-seal;
+                    float stud=1-smoothstep(.012,.020,length((plate-.427)*float2(1,1.5)));
+                    float detailFade=1-smoothstep(24,95,len);
+                    float3 graphite=tex2D(_MainTex,i.uv.yx*2).rgb;
+                    col*=.74+graphite*.45+grain.b*.23;
+                    col*=1+detailFade*(bevel*.31-seal*.63-stud*.71);
+                    n=normalize(n+float3(grain.rg-.5,grain.b-.5)*.42);
+                    spec=.105+detailFade*bevel*.15;rough=.35+.38*grain.b;
+                }
                 if(_Mode==2)
                 {
                     float3 orm=tex2D(_Orm,i.uv).rgb;
@@ -78,7 +116,8 @@ Shader "Deathsend/FlightSurface"
                 if(_Mode==2)result=result/(1+max(result-.68,0)*.93);
                 if(_Mode==3)result=col*1.22;
                 if(_Mode==1)result+=float3(.06,.18,.27)*exp(-14*abs(i.uv.y-.119));
-                return float4(lerp(result,float3(.047,.09,.15),smoothstep(24,175,len)*.92),1);
+                float3 fog=_Mode==5?float3(.043,.108,.145):float3(.047,.09,.15);
+                return float4(lerp(result+emissive,fog,smoothstep(27,176,len)*.94),1);
             }
             ENDCG
         }

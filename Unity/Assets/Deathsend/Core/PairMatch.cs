@@ -7,7 +7,7 @@ namespace Deathsend
     public sealed partial class Sortie
     {
         internal bool Paired { get; private set; }
-        internal static Sortie Lane(int hull,int seat,bool duel=false)
+        internal static Sortie Lane(int hull,int seat,bool duel=false,bool rift=false)
         {
             if(duel)
             {
@@ -15,7 +15,7 @@ namespace Deathsend
                 game.SpawnDuel(seat==0?-V.Z*23:V.Z*23,Level.Hub);
                 return game;
             }
-            var race=new Sortie(Hull.All[hull],Activity.Racing,null,true);
+            var race=new Sortie(Hull.All[hull],Activity.Racing,null,true,rift?Region.Rift:Region.Circuit);
             race.P.Pos+=V.X*(seat==0?-4:4);
             race.Hint=race.Map.Guide(race.P.Pos,race.Goal);
             return race;
@@ -65,7 +65,7 @@ namespace Deathsend
             Vector3.DistanceSquared(Position,a.Position)<.0001f && Vector3.DistanceSquared(Velocity,a.Velocity)<.0001f &&
             Vector3.DistanceSquared(Angular,a.Angular)<1e-7f && Vector3.DistanceSquared(Filter,a.Filter)<1e-7f &&
             MathF.Abs(Battery-a.Battery)<.00001f && MathF.Abs(Quaternion.Dot(Facing,a.Facing))>.999999f;
-        public void Write(BinaryWriter w,bool duel=false)
+        public void Write(BinaryWriter w,bool duel=false,bool rift=false)
         {
             void Vec(Vector3 v){ w.Write(v.X); w.Write(v.Y); w.Write(v.Z); }
             Vec(Position);Vec(Velocity);Vec(Angular);Vec(Filter);
@@ -79,7 +79,7 @@ namespace Deathsend
             if(!(n>=-limit && n<=limit))throw new InvalidDataException("Invalid flight data");
             return n;
         }
-        public static FlightPose Read(BinaryReader r,int gates,bool duel=false)
+        public static FlightPose Read(BinaryReader r,int gates,bool duel=false,bool rift=false)
         {
             Vector3 Vec(float limit)=>new Vector3(Number(r,limit),Number(r,limit),Number(r,limit));
             var a=new FlightPose{Position=Vec(600),Velocity=Vec(110),Angular=Vec(4),Filter=Vec(4),
@@ -128,9 +128,9 @@ namespace Deathsend
         public int Tick {get;private set;}
         public int Result {get;private set;} // 0 running, 1/2 seat winner, 3 dead heat, 4 timeout
         public readonly DuelRound Fight;
-        public PairMatch(int host,int guest,bool duel=false)
+        public PairMatch(int host,int guest,bool duel=false,bool rift=false)
         {
-            lanes=new[]{Sortie.Lane(host,0,duel),Sortie.Lane(guest,1,duel)};
+            lanes=new[]{Sortie.Lane(host,0,duel,rift),Sortie.Lane(guest,1,duel,rift)};
             if(duel)Fight=new DuelRound(lanes);
         }
         public FlightPose State(int seat)=>new FlightPose(lanes[seat]);
@@ -165,7 +165,7 @@ namespace Deathsend
         public int Tick {get;private set;}
         public int Confirmed {get;private set;}
         public int Corrections {get;private set;}
-        public Prediction(int hull,int seat,bool duel=false){Local=Sortie.Lane(hull,seat,duel);}
+        public Prediction(int hull,int seat,bool duel=false,bool rift=false){Local=Sortie.Lane(hull,seat,duel,rift);}
         public void Step(Command c)
         {
             if(Tick-Confirmed>=Size-1)throw new InvalidDataException("Lost synchronisation");

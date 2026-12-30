@@ -56,6 +56,12 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Free)
+            {
+                waypoint=(waypoint+1)%sights.Length;
+                Hint=Map.Guide(P.Pos,Goal);
+                return;
+            }
             if(State!=Phase.Escape || Carrying) return;
             Salvage=!Salvage;
             Hint=Map.Guide(P.Pos,Goal);
@@ -71,26 +77,38 @@ namespace Deathsend
         public Action<Cue> Audio;
         public readonly bool Free;
         readonly Random random=new Random(451);
-        public Vector3 Goal => Custom ? Destination : State==Phase.Won ? Level.Exit : State==Phase.Escape ? (Salvage ? Recorder : Level.Exit) : State==Phase.Reactor ? Level.Core-Z*15 :
+        int waypoint;
+        readonly (Vector3 Point,string Label)[] sights;
+        public Vector3 Goal => Free?sights[waypoint].Point:Custom ? Destination : State==Phase.Won ? Level.Exit : State==Phase.Escape ? (Salvage ? Recorder : Level.Exit) : State==Phase.Reactor ? Level.Core-Z*15 :
             !A.Alive ? Level.RelayB : !B.Alive ? Level.RelayA :
             Distance(P.Pos,Level.RelayA)<=Distance(P.Pos,Level.RelayB) ? Level.RelayA : Level.RelayB;
-        public string Objective => Custom ? Instruction : State==Phase.Explore ? "Свободный полёт" :
+        public string Objective => Custom ? Instruction : Free ? sights[waypoint].Label :
             State==Phase.Escape ? (Salvage?"Заберите самописец":"Вернитесь к шлюзу 01") : State==Phase.Reactor ? "Разрушьте ядро реактора" :
             "Отключите узлы огнём   "+((A.Alive?0:1)+(B.Alive?0:1))+" / 2";
 
         public Sortie(Hull ship,bool free) : this(ship,free?Activity.Explore:Activity.Meltdown,null) { }
-        public Sortie(Hull ship,Activity activity,Continuity profile,bool paired=false)
+        public Sortie(Hull ship,Activity activity,Continuity profile,bool paired=false,Region location=Region.Sector)
         {
             Paired=paired;
             Kind=activity; Profile=profile; Free=activity==Activity.Explore;
             State=Free ? Phase.Explore : Phase.Relays;
-            Map=new Level();
+            if(Free && location!=Region.Hollow && location!=Region.Nexus)location=Region.Sector;
+            if(!Custom || Kind==Activity.Deathmatch)Map=new Level(Free?location:Region.Sector,Free?profile?.Seed??17:17,Free);
             P=new Pilot(ship,Level.Dock); Checkpoint=Level.Dock;
             A=new Target(Actor.Relay,Level.RelayA,140,3.8f);
             B=new Target(Actor.Relay,Level.RelayB,140,3.8f);
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
-            if(Custom) StartMode();
-            else if(!Free)
+            if(Custom) StartMode(location);
+            else if(Free)
+            {
+                if(location!=Region.Sector)P.Pos=Checkpoint=Level.Origin;
+                sights=location==Region.Hollow
+                    ?new[]{(Level.Lens,"Глубинная призма"),(Level.Basin,"Кальдера"),(Level.Mine,"Кварцевая жила"),(Level.Origin,"Устье шахты")}
+                    :location==Region.Nexus
+                    ?new[]{(Level.Foundry,"Литейная"),(Level.Genesis,"Площадка Genesis"),(Level.Portal,"Портал"),(Level.Origin,"Док NEXUS")}
+                    :new[]{(Level.Radiator,"Радиаторная"),(Level.At(0,-4,11),"Кольцо охлаждения"),(Level.At(-11,0,-11),"Сухой док"),(Level.Dock,"Шлюз 01")};
+            }
+            else
             {
                 Targets.Add(A); Targets.Add(B); Targets.Add(Reactor);
                 Spawn(Actor.Drone,Level.Hub+X*9);
@@ -198,7 +216,7 @@ namespace Deathsend
                 if(Ticks>=deadline) State=Phase.Lost;
                 else if(Distance(P.Pos,Level.Exit)<8) { State=Phase.Won; Score+=300+(int)Remaining*10+(Carrying?750:0); }
             }
-            if(!Free && !Ended && Ticks%8==0)
+            if(!Ended && Ticks%8==0)
             {
                 var point=Goal;
                 if(Kind==Activity.Racing && Vector3.Dot(P.Pos-point,Map.Directions[Gate])>=0)point-=Map.Directions[Gate]*12;

@@ -28,7 +28,7 @@ namespace Deathsend
             if(!PairLink.Private(ip,out _)){Notice("Введите локальный IPv4 ведущего");return;}
             try
             {
-                Room=new PairRoom(host,ip,Index,NetworkPort,Duel){Sound=cue=>{if(!Quiet)Play?.Invoke(cue);}};
+                Room=new PairRoom(host,ip,Index,NetworkPort,Duel,Rift){Sound=cue=>{if(!Quiet)Play?.Invoke(cue);}};
                 MessageTime=0;
             }
             catch(Exception e) when(e is SocketException || e is NotSupportedException || e is UnauthorizedAccessException)
@@ -46,6 +46,7 @@ namespace Deathsend
             if(mode==ScreenMode.Network && Room==null)
             {
                 if(f.Back){Leave();return;}
+                if(f.Location && !Duel)ChangeLocation();
                 if(f.Tab)Choose(Duel?Activity.Racing:Activity.Deathmatch);
                 if(f.Erase && Destination.Length>0)Destination=Destination.Substring(0,Destination.Length-1);
                 foreach(char c in f.Text??"")
@@ -81,7 +82,7 @@ namespace Deathsend
                 string failure=Room.Failure;
                 Leave();Network();Notice(failure);return;
             }
-            if(Room.State==RoomState.Lobby)Choice=Room.Duel?Activity.Deathmatch:Activity.Racing;
+            if(Room.State==RoomState.Lobby){Choice=Room.Duel?Activity.Deathmatch:Activity.Racing;if(!Room.Duel)Rift=Room.Rift;}
             if(Room.Game==null)return;
             if(Game!=Room.Game)
             {

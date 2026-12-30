@@ -2,6 +2,7 @@
 [CmdletBinding()]
 param(
     [switch] $Duel,
+    [switch] $Rift,
     [string] $Player = (Join-Path $PSScriptRoot '..\Builds\Windows\DEATHSEND.exe'),
     [string] $Logs = (Join-Path $PSScriptRoot ('..\Builds\Checks\Pair-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')))
 )
@@ -15,6 +16,7 @@ function Start-RacePilot([string] $role) {
     $options = @("-dsRace$role",'-force-d3d11','-screen-width','960','-screen-height','540',
         '-screen-fullscreen','0','-logFile',$log)
     if ($Duel) { $options += '-dsDuel' }
+    if ($Rift) { $options += '-dsRift' }
     $arguments = ($options | ForEach-Object { '"' + $_ + '"' }) -join ' '
     # Like the normal Player checks, use live surfaces for end-of-frame capture.
     Start-Process -FilePath $Player -WorkingDirectory (Split-Path -Parent $Player) -ArgumentList $arguments -PassThru
@@ -40,6 +42,7 @@ try {
         }
         Write-Host $marker.Line
         if ($Duel -and $marker.Line -notmatch 'duel=True') { throw 'Duel check did not run' }
+        if ($Rift -and $marker.Line -notmatch 'rift=True') { throw 'Rift check did not run' }
         $marker.Matches[0].Groups[1].Value
     }
     if ($ticks.Count -ne 2 -or $ticks[0] -ne $ticks[1]) { throw "Finish mismatch $ticks" }

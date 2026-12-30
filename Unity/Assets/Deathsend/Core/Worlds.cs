@@ -5,13 +5,13 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public enum Region { Sector, Nexus, Hollow, Circuit }
+    public enum Region { Sector, Nexus, Hollow, Circuit, Rift }
     public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch }
     public sealed partial class Level
     {
         public readonly Region World;
         public readonly int Seed;
-        public const int Generator=1;
+        public const int Generator=2;
         public bool Open => World==Region.Nexus && Cells.Contains(new Cell(0,0,1));
         public static readonly Vector3 Origin=At(0,0,-9), Freight=At(0,0,-3),
             Receiver=At(0,0,6), Portal=At(-8,0,6), Genesis=At(8,0,6),
@@ -20,11 +20,18 @@ namespace Deathsend
         public readonly List<Vector3> Gates=new List<Vector3>();
         public readonly List<Vector3> Directions=new List<Vector3>();
         public readonly List<(Vector3 A,Vector3 B)> Tunnels=new List<(Vector3,Vector3)>();
-        public bool Stone(Cell cell)=>World==Region.Hollow || (World==Region.Sector && Rock(cell));
+        public bool Stone(Cell cell)=>World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
         public string Area(Vector3 p)
         {
-            if(World==Region.Circuit)return "ТРАССА    /    ВЕРТИКАЛЬ";
-            if(World==Region.Hollow)return "HOLLOW    /    ГРОТ";
+            if(Course)return "ТРАССА    /    "+CourseName;
+            if(World==Region.Hollow)
+            {
+                if(p.Y<-58)return p.X<-95?"A-17    /    ПРИЗМА":p.X>95?"A-17    /    КАЛЬДЕРА":"A-17    /    НИЖНЯЯ ЖИЛА";
+                if(p.Y>62)return p.Z>125?"A-17    /    КВАРЦ":p.X<-72?"A-17    /    ГЕОДА":"A-17    /    ПОДЪЁМНИК";
+                return p.Z<-118?"HOLLOW    /    УСТЬЕ":"A-17    /    ВОРОНКА";
+            }
+            if(World==Region.Nexus && p.X>65 && p.Y<-45)return "NEXUS    /    ЛИТЕЙНАЯ";
+            if(World==Region.Nexus && p.X<-68 && p.Y>45)return "NEXUS    /    ОБСЕРВАТОРИЯ";
             if(World==Region.Sector)return Zone(p);
             if(Distance(p,Genesis)<42)return "NEXUS    /    GENESIS";
             if(Distance(p,Portal)<42)return "NEXUS    /    ПОРТАЛ";
@@ -58,6 +65,7 @@ namespace Deathsend
                 Path(C(-8,0,6),C(8,0,6));
                 Path(C(-8,0,6),C(-8,-up,6),C(-8,-up,-3),C(0,-up,-3),C(0,0,-3));
                 Room(dx,up,1);Room(-8,-up,1);
+                Industry(dx,up);
                 if(open)OpenDrive();
             }
             else if(World==Region.Hollow)
@@ -67,13 +75,15 @@ namespace Deathsend
                 Path(C(0,0,-3),C(0,5,-3),C(-dx,5,-3),C(-dx,5,9),C(0,5,9));
                 Room(-dx,5,3,2);Room(dx,0,1);Room(dx,5,5);
                 Path(C(-dx,5,3),C(-dx,0,3),C(dx,0,3));
+                Abyss(dx,open);
             }
             else
             {
                 Cell[] corners={C(0,0,-9),C(0,0,3),C(0,up,3),C(0,up,10),C(dx,up,10),
                     C(dx,-3,10),C(dx,-3,1),C(-dx,-3,1),C(-dx,-3,-8),C(-dx,0,-8),C(-dx,0,-13)};
+                if(World==Region.Rift)corners=RiftCourse(dx);
                 Path(corners);
-                Room(0,0,-9);Room(-dx,0,-13);
+                Room(0,0,-9);Room(-dx,World==Region.Rift?8:0,-13);
                 for(int i=1;i<corners.Length;i++)
                 {
                     Vector3 b=corners[i].Center, dir=Unit(b-corners[i-1].Center);

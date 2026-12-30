@@ -7,7 +7,7 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public sealed class Geometry
+    public sealed partial class Geometry
     {
         public readonly List<Vector3> Vertices=new List<Vector3>(),Normals=new List<Vector3>();
         public readonly List<Vector2> UV=new List<Vector2>();
@@ -87,15 +87,15 @@ namespace Deathsend
             var light=new Geometry{Texture="steel-panels-light"};
             var metal=new Geometry();
             var lit=new Geometry{Glow=true};
-            var rock=new Geometry();
+            var rock=new Geometry{Texture="basalt"};
             var list=new List<Geometry>{wall,light,metal,lit,rock};
             var rand=new Random(122);
             float Rand()=>(float)rand.NextDouble();
             foreach(var cell in l.Cells)
             {
-                if(metal.Vertices.Count>56000) { metal=new Geometry(); list.Add(metal); }
+                if(metal.Vertices.Count>51500) { metal=new Geometry(); list.Add(metal); }
                 if(lit.Vertices.Count>55000) {lit=new Geometry{Glow=true}; list.Add(lit);}
-                if(rock.Vertices.Count>57000) {rock=new Geometry(); list.Add(rock);}
+                if(rock.Vertices.Count>54500) {rock=new Geometry{Texture="basalt"}; list.Add(rock);}
                 foreach(var face in Cell.Axes)
                 {
                     if(l.Cells.Contains(cell+face)) continue;
@@ -106,24 +106,15 @@ namespace Deathsend
                         Vector3 Corner(int a,int b)=>p+10*(u*a+v*b);
                         Vector3 ridge=p+n*(.2f+Rand()*.85f)+u*(Rand()*9-4)+v*(Rand()*9-4);
                         var q=new[]{Corner(-1,-1),Corner(1,-1),Corner(1,1),Corner(-1,1)};
-                        uint[] tones={0x283146,0x3a4055,0x504569,0x424866,0x303557,0x475371};
+                        var tones=cell.B<=-3?Oxide:cell.B>=2?Slate:Basalt;
+                        Fillet(l,cell,face,p,n,rock,tones[0]);
                         for(int j=0;j<4;j++)
                         {
                             var a=q[j];var b=q[(j+1)%4];
                             Vector3 mid=Vector3.Lerp(ridge,(a+b)*.5f,.51f)-n*(Rand()*.7f);
-                            rock.Tri(a,b,mid,tones[rand.Next(6)]);rock.Tri(b,ridge,mid,tones[rand.Next(6)]);rock.Tri(ridge,a,mid,tones[rand.Next(6)]);
+                            rock.Tri(a,b,mid,tones[rand.Next(tones.Length)]);rock.Tri(b,ridge,mid,tones[rand.Next(tones.Length)]);rock.Tri(ridge,a,mid,tones[rand.Next(tones.Length)]);
                         }
-                        if(Rand()<.52f)
-                        {
-                            for(int k=0;k<4;k++)
-                            {
-                                var a=p+u*(Rand()*7-3.5f)+v*(Rand()*4-2);
-                                var b=a+n*(1.1f+Rand()*1.35f)+u*(Rand()*3-1.5f);
-                                var t=new uint[]{0xa285ff,0x59daff,0x5c64ec,0x47ffd6}[k];
-                                rock.Rod(a,b,.45f+Rand()*.8f,t,5,.23f);
-                                lit.Rod(b,b+(b-a)*.23f,.24f,t,5,0);
-                            }
-                        }
+                        if(Rand()<.24f)Outcrop(metal,lit,p,u,v,n,rand,cell.B<=-3);
                         continue;
                     }
                     bool ceiling=n.Y<-.8f, floor=n.Y>.8f;
@@ -147,12 +138,16 @@ namespace Deathsend
                     }
                     else
                     {
+                        Machinery(metal,lit,p,n,u,v,rand.Next(22),tone);
                         metal.Panel(p+n*.12f-v*5.95f,u*10,v*.34f,0x283647);
                         for(int j=0;j<4;j++)
                             lit.Panel(led-v*5.95f+u*(6-j*.82f),u*.17f,v*.22f,tone);
                     }
                 }
             }
+            Landmarks(l,list);
+            if(metal.Vertices.Count>53500 && (l.World==Region.Nexus || l.World==Region.Sector))
+            { metal=new Geometry();list.Add(metal); }
             // Colored airlocks frame the different exits, visible from either side.
             if(l.World!=Region.Sector)
             {

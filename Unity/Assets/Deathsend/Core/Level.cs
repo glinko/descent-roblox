@@ -33,6 +33,9 @@ namespace Deathsend
         public static string Zone(Vector3 p)
         {
             var c=Cell.At(p);
+            if(c.A<=-9 && c.B>=2)return "РАДИАТОРНАЯ";
+            if(c.C<=-9)return "СУХОЙ ДОК";
+            if(c.C>=10)return "КОЛЬЦО ОХЛАЖДЕНИЯ";
             if(Rock(c)) return "КРИСТАЛЬНЫЙ РАЗЛОМ";
             if(c.B<=-2) return "РЕАКТОРНАЯ";
             if(c.B>=2) return "ВЕРХНЯЯ ГАЛЕРЕЯ";
@@ -57,6 +60,7 @@ namespace Deathsend
             Box(-6,-4,0,-6,-2,0); Box(-6,-4,1,-6,-4,6); Box(-5,-4,6,-3,-4,6);
             Box(7,-4,4,7,1,4); Box(7,-4,5,7,-4,6); Box(3,-4,6,6,-4,6);
             Box(7,0,2,7,0,3); Box(0,-4,-4,0,-4,4); Box(0,-4,-6,0,-2,-5);
+            ExtendSector();
         }
 
         public bool IsClear(Vector3 p,float r)
@@ -126,7 +130,7 @@ namespace Deathsend
             float d=offset.Length(); Vector3 n=offset/d;
             float distance=Ray(p,n,d+1);
             for(float t=1;t<=Min(d,distance);t+=.5f)
-                if(!IsClear(p+n*t,.68f)) return p+n*Max(.1f,t-.6f);
+                if(!IsClear(p+n*t,2.58f)) return p+n*Max(.1f,t-.6f);
             return p+n*Min(d,Max(.1f,distance-.72f));
         }
 

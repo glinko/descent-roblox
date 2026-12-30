@@ -1,0 +1,133 @@
+DEATHSEND 0.5.0 | Windows x64 | Unity 6000.3.31f1 | 2026-12-30
+DEATHSEND-0.5.0-win64.zip
+bytes 125465088
+SHA-256 8c3c37872e2248fe662145594d6c91c20efedb968c46b8b6e887f2ebe0d26ec8
+191 extracted files checked against the packaging inventory
+
+Simulation
+WORLD Sector • 682–682 cells
+WORLD Nexus • 538–546 cells
+WORLD Hollow • 990–1004 cells
+WORLD Rift • 339–354 cells
+RIFT Striker 16 gates 47.6s
+RIFT Brood_Talon 16 gates 51.2s
+RIFT Tideborne_Hunter 16 gates 41.6s
+RIFT Venom_Crest 16 gates 45.4s
+RIFT Aether_Sphere 16 gates 53.2s
+RIFT Obsidian_Warden 16 gates 56.7s
+PASS • survey, independent race records, recovery, persistent lift and fifth trip
+PASS • 50 runtime files verified, missing and damaged models and invalid indexes rejected
+PASS • duel, 35 damage, heat, wall and core occlusion, salvos, protection, mutual kills, time limit and strafe rays
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+DUEL 1 • result 1/1, tick 2824/2824, score 5/0, launches 2/0, damage 18/2
+DUEL 2 • result 2/2, tick 2844/2844, score 0/5, launches 0/2, damage 2/20
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+HEAT 1 • result 2/2, ticks 3074/3074, gates 7/10, corrections 0/0
+HEAT 2 • result 1/1, ticks 3533/3533, gates 10/3, corrections 0/0
+RIFT paired • 13/16 gates, winner 2 at 4994
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
+PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
+PASS • v1 migration, v2 backup, no free shield, missile refill, repeated cache or guardian respawn
+PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+58)
+PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
+PASS • chart controls and 8 passable variants, receiver to dock 700–820 m to 300 m
+PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses
+PASS • 1280x720 input route through Genesis and Meltdown, 5916 frame updates, 59 view states
+PASS • 960x720 input route through Genesis and Meltdown, 5916 frame updates, 59 view states
+PASS • 1920x1080 input route through Genesis and Meltdown, 5916 frame updates, 59 view states
+DEATHSEND Striker race 29.4s • duel 10.4s • Genesis 1 • 132 bugs
+DEATHSEND Brood_Talon race 31.5s • duel 11.1s • Genesis 1 • 142 bugs
+DEATHSEND Tideborne_Hunter race 25.6s • duel 9.5s • Genesis 1 • 122 bugs
+DEATHSEND Venom_Crest race 27.9s • duel 10.0s • Genesis 1 • 122 bugs
+DEATHSEND Aether_Sphere race 32.7s • duel 11.3s • Genesis 1 • 132 bugs
+DEATHSEND Obsidian_Warden race 34.9s • duel 12.1s • Genesis 1 • 152 bugs
+PASS • graph, gate, replay, cargo, recovery, isolation and corrupt-save cases
+PASS: 257724 checks
+
+Routes
+SEED 0 | HOLLOW 990 | lens 660 | mine 700 -> 460
+SEED 1 | HOLLOW 995 | lens 660 | mine 740 -> 460
+SEED 2 | HOLLOW 998 | lens 660 | mine 780 -> 460
+SEED 3 | HOLLOW 1004 | lens 660 | mine 820 -> 460
+SEED 4 | HOLLOW 990 | lens 660 | mine 700 -> 460
+SEED 5 | HOLLOW 995 | lens 660 | mine 740 -> 460
+SEED 6 | HOLLOW 998 | lens 660 | mine 780 -> 460
+SEED 7 | HOLLOW 1004 | lens 660 | mine 820 -> 460
+
+Play
+DEATHSEND STEP 0 Bay Racing • deliveries 0
+DEATHSEND STEP 1 Bay Deathmatch • deliveries 0
+DEATHSEND STEP 2 Bay Campaign • deliveries 0
+DEATHSEND STEP 3 Bay Campaign • deliveries 1
+DEATHSEND STEP 4 Bay Campaign • deliveries 2
+DEATHSEND STEP 5 Bay Campaign • deliveries 3
+DEATHSEND STEP 6 Bay Meltdown • deliveries 3
+DEATHSEND STEP 7 Flight Explore • deliveries 3
+DEATHSEND STEP 8 Pause Explore • deliveries 3
+DEATHSEND STEP 9 Bay Explore • deliveries 3
+DEATHSEND STEP 10 Bay Explore • deliveries 3
+DEATHSEND STEP 11 Bay Campaign • deliveries 4
+DEATHSEND STEP 12 Bay Campaign • deliveries 4
+DEATHSEND FLIGHT 640x480 frames 5716 p50 11.11 ms p95 11.29 ms
+DEATHSEND CUES 4/4 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Build
+Build Finished, Result: Success.
+
+Player
+DEATHSEND ASSETS 50
+DEATHSEND STEP 0 Bay Racing • deliveries 0
+DEATHSEND STEP 1 Bay Deathmatch • deliveries 0
+DEATHSEND STEP 2 Bay Campaign • deliveries 0
+DEATHSEND STEP 3 Bay Campaign • deliveries 1
+DEATHSEND STEP 4 Bay Campaign • deliveries 2
+DEATHSEND STEP 5 Bay Campaign • deliveries 3
+DEATHSEND STEP 6 Bay Meltdown • deliveries 3
+DEATHSEND STEP 7 Flight Explore • deliveries 3
+DEATHSEND STEP 8 Pause Explore • deliveries 3
+DEATHSEND STEP 9 Bay Explore • deliveries 3
+DEATHSEND STEP 10 Bay Explore • deliveries 3
+DEATHSEND STEP 11 Bay Campaign • deliveries 4
+DEATHSEND STEP 12 Bay Campaign • deliveries 4
+DEATHSEND FLIGHT 1280x720 frames 5716 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.44884
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 59
+DEATHSEND VERIFY EXIT 0
+
+Portable
+DEATHSEND ASSETS 50
+DEATHSEND STEP 0 Bay Racing • deliveries 0
+DEATHSEND STEP 1 Bay Deathmatch • deliveries 0
+DEATHSEND STEP 2 Bay Campaign • deliveries 0
+DEATHSEND STEP 3 Bay Campaign • deliveries 1
+DEATHSEND STEP 4 Bay Campaign • deliveries 2
+DEATHSEND STEP 5 Bay Campaign • deliveries 3
+DEATHSEND STEP 6 Bay Meltdown • deliveries 3
+DEATHSEND STEP 7 Flight Explore • deliveries 3
+DEATHSEND STEP 8 Pause Explore • deliveries 3
+DEATHSEND STEP 9 Bay Explore • deliveries 3
+DEATHSEND STEP 10 Bay Explore • deliveries 3
+DEATHSEND STEP 11 Bay Campaign • deliveries 4
+DEATHSEND STEP 12 Bay Campaign • deliveries 4
+DEATHSEND FLIGHT 1280x720 frames 5716 p50 16.69 ms p95 16.76 ms
+DEATHSEND CUES 4/4 mixer peak 0.36405
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 59
+DEATHSEND VERIFY EXIT 0
+
+Rift | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=5003 local=14 rival=16 corrections=0 frames=3871 shots=8 duel=False rift=True salvos=0 hits=0
+Guest DEATHSEND PAIR PASS winner=2 tick=5003 local=16 rival=14 corrections=0 frames=2675 shots=8 duel=False rift=True salvos=0 hits=0
+
+Duel | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=2835 local=0 rival=5 corrections=23 frames=2633 shots=10 duel=True rift=False salvos=0 hits=2
+Guest DEATHSEND PAIR PASS winner=2 tick=2835 local=5 rival=0 corrections=8 frames=1607 shots=10 duel=True rift=False salvos=2 hits=20
+
+Race | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=3082 local=7 rival=10 corrections=0 frames=2384 shots=8 duel=False rift=False salvos=0 hits=0
+Guest DEATHSEND PAIR PASS winner=2 tick=3082 local=10 rival=7 corrections=0 frames=1733 shots=8 duel=False rift=False salvos=0 hits=0
+
+All QA flights used automated input. Real LAN paths and human balance are untested.
