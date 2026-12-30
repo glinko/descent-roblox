@@ -21,12 +21,12 @@ namespace Deathsend
         void BeginVerification()
         {
             reportPath=Path.Combine(Application.persistentDataPath,"Validation",
-                Application.isEditor?"Editor":"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
+                Application.isEditor?"Editor":pairProbe?pairHost?"RaceHost":"RaceGuest":"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
             var play=session.Play;
             session.Play=cue=>{observedCues|=1<<(int)cue;play(cue);};
-            route=new Verification(session,Capture,msg=>Debug.Log(msg));
+            if(!pairProbe)route=new Verification(session,Capture,msg=>Debug.Log(msg));
             Application.logMessageReceived+=WatchLog;
             Debug.Log("DEATHSEND VERIFY START "+reportPath);
         }
@@ -85,6 +85,7 @@ namespace Deathsend
         void VerifyStep()
         {
             if(failures>0)throw new InvalidOperationException("Engine errors in verification");
+            if(pairProbe){VerifyRace();return;}
             if(lastInFlight)flightMs.Add(Time.unscaledDeltaTime*1000);
             // Inspect only Unity's own mixer, never microphone or desktop input.
             if(!Application.isEditor && session.InFlight)

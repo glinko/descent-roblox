@@ -14,6 +14,7 @@ partial class Run
     static void Main()
     {
         CheckResources();
+        CheckPair();
         var laser=new Laser();
         int count=0;
         for(int i=0;i<360;i++) if(laser.Step(true)) count++;

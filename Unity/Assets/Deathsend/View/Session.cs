@@ -6,15 +6,17 @@ using static System.MathF;
 
 namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect }
     public struct Frame
     {
         public float Dt, Wheel;
         public Vector2 Cursor, Delta;
         public bool Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
+        public string Text;
+        public bool Network, Erase;
     }
-    public sealed class Session
+    public sealed partial class Session
     {
         public ScreenMode Mode=ScreenMode.Bay, Behind;
         public int Index, Record;
@@ -27,7 +29,7 @@ namespace Deathsend
         public float Sensitivity=1,Fov=78;
         public Sortie Game;
         public FlightChart Chart {get;private set;}
-        public bool HasMap=>Game!=null && Game.Map.Tunnels.Count>0;
+        public bool HasMap=>Room==null && Game!=null && Game.Map.Tunnels.Count>0;
         public Action<Cue> Play;
         public Hull Hull => Hull.All[Index];
         int reserved;
@@ -38,7 +40,7 @@ namespace Deathsend
             if(CanPlan)reserved=Planned%Hull.Hold+1;
         }
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => Mode==ScreenMode.Bay || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -161,6 +163,10 @@ namespace Deathsend
         {
             Resize(w,h);
             f.Cursor/=Scale; Input=f;
+            if(Mode==ScreenMode.Network || Room!=null)
+            {
+                UpdateRoom(f);Camera();return;
+            }
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
@@ -197,6 +203,7 @@ namespace Deathsend
                 Behind=mode==ScreenMode.Flight ? ScreenMode.Pause : mode;
                 Mode=ScreenMode.Help;
             }
+            else if(mode==ScreenMode.Bay && f.Network)Network();
             else if(mode==ScreenMode.Bay && f.Log) Mode=ScreenMode.Archive;
             else if(mode==ScreenMode.Bay && f.Workshop)Workshop();
             else if(mode==ScreenMode.Bay)

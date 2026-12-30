@@ -72,7 +72,8 @@ namespace Deathsend
         public readonly Laser Gun=new Laser();
         public int Missiles=6;
         public Pilot(Hull ship,Vector3 pos) { Ship=ship; Pos=pos; Armor=ship.Armor; }
-        Vector3 filtered;
+        // Part of the integrator state, including when replaying unacknowledged input.
+        internal Vector3 filtered;
         public void Step(Level level,Command input,float dt,float thrust=1)
         {
             float turn=Ship.Agility*V.Deg;

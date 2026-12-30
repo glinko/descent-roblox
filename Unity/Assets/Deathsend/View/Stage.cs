@@ -83,7 +83,7 @@ namespace Deathsend
                 }
                 Ring(Level.Core-Z*7,Rot(Z,-t*54),2.55f,0xfffbed);
             }
-            if(!s.Cockpit && Distance(s.Eye,p.Pos)>4)
+            void DrawShip(Pilot p)
             {
                 view.Mesh(p.Ship.Key,p.Pos,p.Rotation*ArtRotation(p.Ship),Vector3.One);
                 float zoom=Sat(p.Velocity.Length()/p.Ship.Speed);
@@ -98,6 +98,9 @@ namespace Deathsend
                     Line(nozzle+p.Up*.105f,nozzle+p.Up*.105f-p.Forward*(length*.68f),.12f,0xffffff);
                 }
             }
+            if(!s.Cockpit && Distance(s.Eye,p.Pos)>4)DrawShip(p);
+            var rival=s.Room?.Rival;
+            if(rival!=null && Distance(rival.Pos,p.Pos)>4 && Distance(rival.Pos,s.Eye)>4)DrawShip(rival);
             foreach(var target in game.Targets)
             {
                 if(!target.Alive || target.Type==Actor.Core || Distance(p.Pos,target.Pos)>160) continue;

@@ -25,6 +25,8 @@ namespace Deathsend
         string root;
         Vector3 lastMouse;
         bool ignoreMouse;
+        System.Threading.Mutex pilotLock;
+        bool ownsProfile;
         Level drawn;
         bool gateOpen;
         static Vector3 U(N.Vector3 v)=>new Vector3(v.X,v.Y,v.Z);
@@ -34,7 +36,10 @@ namespace Deathsend
 
         void Awake()
         {
-            review=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsVerify")>=0;
+            var args=Environment.GetCommandLineArgs();
+            pairHost=Array.IndexOf(args,"-dsRaceHost")>=0;
+            pairProbe=pairHost || Array.IndexOf(args,"-dsRaceGuest")>=0;
+            review=pairProbe || Array.IndexOf(args,"-dsVerify")>=0;
             try { StartFlight(); }
             catch(Exception ex)
             {
@@ -50,7 +55,14 @@ namespace Deathsend
                 throw new FileNotFoundException("From repository root run python tools/StageFlight.py before opening Unity.");
             if(review && !Application.isEditor)
                 Debug.Log("DEATHSEND ASSETS "+FlightFiles.Verify(root,Resources.Load<TextAsset>("DeathsendFiles").text));
-            session=review?new Session(null,416013):new Session(Path.Combine(Application.persistentDataPath,"pilot.ini"));
+            if(!review)
+            {
+                pilotLock=new System.Threading.Mutex(false,@"Local\Sector07.DEATHSEND.Pilot");
+                try{ownsProfile=pilotLock.WaitOne(0);}
+                catch(System.Threading.AbandonedMutexException){ownsProfile=true;}
+            }
+            session=review?new Session(null,416013):new Session(ownsProfile?Path.Combine(Application.persistentDataPath,"pilot.ini"):null);
+            session.Guest=!review && !ownsProfile;
             shader=Resources.Load<Shader>("FlightSurface");
             if(shader==null || !shader.isSupported)throw new InvalidOperationException("Missing or unsupported FlightSurface shader");
             lens=gameObject.AddComponent<Camera>();
@@ -183,6 +195,7 @@ namespace Deathsend
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
                 Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
+                Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
                 Controls=new Command{Move=new N.Vector3(Axis(K.D,K.A),Axis(K.Space,K.LeftControl),Axis(K.W,K.S)),
                     Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
@@ -195,6 +208,7 @@ namespace Deathsend
                 catch(Exception ex){ Debug.LogException(ex);EndVerification(2);return; }
             }
             else s.Update(f,Screen.width,Screen.height);
+            if(!review)Application.runInBackground=s.Room!=null;
             ignoreMouse=was!=s.InFlight;
             if(ignoreMouse && !review) SetLock(s.InFlight);
             if(s.Quit) { Application.Quit();
@@ -226,15 +240,20 @@ namespace Deathsend
         }
         void OnApplicationFocus(bool focus)
         {
-            if(review || focus || session==null || !session.InFlight)return;
+            if(review || session==null || !session.InFlight)return;
+            if(session.Room!=null){SetLock(focus);ignoreMouse=true;return;}
+            if(focus)return;
             session.Game?.Suspend();
             session.Mode=ScreenMode.Pause; SetLock(false);
         }
         void OnDestroy()
         {
             SetLock(false);
+            session?.Room?.Dispose();
             session?.Game?.Suspend();
             session?.Save();
+            if(ownsProfile)pilotLock.ReleaseMutex();
+            pilotLock?.Dispose();
             foreach(var group in models.Values) foreach(var part in group){ Destroy(part.Data);Destroy(part.Surface); }
             foreach(var texture in textures.Values) Destroy(texture);
             foreach(var clip in sounds) if(clip) Destroy(clip);

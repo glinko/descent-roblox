@@ -1,0 +1,45 @@
+[Simulation]
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+HEAT 1 • result 2/2, ticks 3074/3074, gates 7/10, corrections 0/0
+HEAT 2 • result 1/1, ticks 3533/3533, gates 10/3, corrections 0/0
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS: 209786 checks
+
+[Play]
+DEATHSEND ASSETS 50
+DEATHSEND FLIGHT 640x480 frames 3466 p50 11.11 ms p95 11.28 ms
+DEATHSEND CUES 4/4 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+[Build]
+DEATHSEND ASSETS 50
+Build Finished, Result: Success.
+DEATHSEND ASSETS 50
+
+[Player]
+DEATHSEND ASSETS 50
+DEATHSEND FLIGHT 1280x720 frames 3466 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.38386
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 42
+DEATHSEND VERIFY EXIT 0
+
+[Portable]
+DEATHSEND ASSETS 50
+DEATHSEND FLIGHT 1280x720 frames 3466 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.28446
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 42
+DEATHSEND VERIFY EXIT 0
+
+[Pair\Host]
+DEATHSEND ASSETS 50
+DEATHSEND PAIR PASS winner=2 tick=3082 local=7 rival=10 corrections=0 frames=2485 shots=8
+DEATHSEND VERIFY EXIT 0
+
+[Pair\Guest]
+DEATHSEND ASSETS 50
+DEATHSEND PAIR PASS winner=2 tick=3082 local=10 rival=7 corrections=0 frames=1727 shots=8
+DEATHSEND VERIFY EXIT 0
+
+DEATHSEND-0.3.0-win64.zip
+SHA256 2c5a0d74dd96bca59133452bd88b51da54c9176ddbf65d7a7072f685d42a7893

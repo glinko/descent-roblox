@@ -15,9 +15,9 @@ PlayerSettings:
   runInBackground: 0
   m_ActiveColorSpace: 0
   activeInputHandler: 0
-  forceSingleInstance: 1
+  forceSingleInstance: 0
   applicationIdentifier:
     Standalone: com.sector07.deathsend
   scriptingBackend:
     Standalone: 0
-  bundleVersion: 0.2.0
+  bundleVersion: 0.3.0

@@ -164,7 +164,7 @@ namespace Deathsend
                     Gate++; Pulse=.48f;Audio?.Invoke(Cue.Hit);Score+=100;
                     if(Gate==Map.Gates.Count)
                     {
-                        State=Ticks<=Continuity.RaceLimit*120 ? Phase.Won : Phase.Lost;
+                        State=Paired || Ticks<=Continuity.RaceLimit*120 ? Phase.Won : Phase.Lost;
                         Profile?.Qualify(Kind,Ticks);
                     }
                     else Hint=Map.Guide(P.Pos,Goal);
