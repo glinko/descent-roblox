@@ -98,9 +98,35 @@ namespace Deathsend
                     Line(nozzle+p.Up*.105f,nozzle+p.Up*.105f-p.Forward*(length*.68f),.12f,0xffffff);
                 }
             }
-            if(!s.Cockpit && Distance(s.Eye,p.Pos)>4)DrawShip(p);
+            if(game.Down==0 && !s.Cockpit && Distance(s.Eye,p.Pos)>4)DrawShip(p);
             var rival=s.Room?.Rival;
-            if(rival!=null && Distance(rival.Pos,p.Pos)>4 && Distance(rival.Pos,s.Eye)>4)DrawShip(rival);
+            if(rival!=null && s.Room.Enemy.Down==0 && Distance(rival.Pos,p.Pos)>(game.IsDuel?1:4) && Distance(rival.Pos,s.Eye)>3)DrawShip(rival);
+            if(game.IsDuel)
+            {
+                var room=s.Room;
+                if(room.Enemy.Down==0 && (room.Impact>0 || room.Enemy.Guard>0))
+                {
+                    uint hue=room.Impact>0?0xff994bu:0x76ecffu;
+                    Ring(rival.Pos,Face(s.Eye-rival.Pos),3.3f+room.Impact*6,hue);
+                }
+                if(room.Flash>0)
+                {
+                    float phase=1-room.Flash/.62f;
+                    Ring(room.Wreck,Face(s.Eye-room.Wreck),1+phase*8,0xff7633);
+                    Orb(room.Wreck,3.5f*(1-phase),phase<.28f?0xfff6c3u:0xff8c3au);
+                }
+                for(int i=0;i<room.RocketCount;i++)
+                {
+                    var shot=room.Rockets[i];
+                    uint c=shot.Owner==room.LocalSeat?0x80f9ffu:0xff5837u;
+                    Orb(shot.Position,.38f,0xffefb2);
+                    Line(shot.Position,shot.Position-shot.Direction*4.2f,.21f,c);
+                }
+                if(room.Enemy.Beam>0 && room.Enemy.Down==0)
+                {
+                    Beam(rival,room.Enemy.End,0xff663b);
+                }
+            }
             foreach(var target in game.Targets)
             {
                 if(!target.Alive || target.Type==Actor.Core || Distance(p.Pos,target.Pos)>160) continue;
@@ -155,16 +181,17 @@ namespace Deathsend
             }
             foreach(var spark in game.Sparks)
                 if(spark.Life>0) Line(spark.Point,spark.Point-spark.Velocity*.06f,spark.Radius*spark.Life/spark.Total,spark.Color);
-            if(game.Beam>0)
+            void Beam(Pilot ship,Vector3 end,uint hue)
             {
                 for(int j=-1;j<=1;j+=2)
                 {
-                    var muzzle=p.Pos+p.Right*(j*1.27f)+p.Forward*1.4f;
-                    Line(muzzle,game.LaserEnd,.093f,0x69faff);
+                    var muzzle=ship.Pos+ship.Right*(j*1.27f)+ship.Forward*1.4f;
+                    Line(muzzle,end,.093f,hue);
                     Orb(muzzle,.27f,0xffffff);
                 }
-                Orb(game.LaserEnd,.46f,0xe9ffff);
+                Orb(end,.46f,0xe9ffff);
             }
+            if(game.Beam>0 && game.Down==0)Beam(p,game.LaserEnd,0x69faff);
         }
     }
 }

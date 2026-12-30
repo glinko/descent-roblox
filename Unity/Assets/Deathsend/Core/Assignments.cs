@@ -39,6 +39,7 @@ namespace Deathsend
             get
             {
                 if(Kind==Activity.Racing)return $"Ворота   {Gate} / {Map.Gates.Count}";
+                if(IsDuel)return $"До {DuelRound.Goal} уничтожений";
                 if(Kind==Activity.Deathmatch)return $"Уничтожьте охрану   {Kills} / {CombatTargets}";
                 if(Profile.Returning>0 || State==Phase.Won)return "Вернитесь в ангар";
                 if(Profile.Away)return Hold>0?"К порталу NEXUS":"Извлеките кварц";
@@ -77,6 +78,7 @@ namespace Deathsend
             else if(Kind==Activity.Deathmatch)
             {
                 State=Phase.Duel;
+                if(Paired)return;
                 Spawn(Actor.Drone,Level.Hub+X*8);
                 Spawn(Actor.Sentry,Level.RelayA);
                 Spawn(Actor.Drone,Level.Cave);

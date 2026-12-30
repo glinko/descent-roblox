@@ -37,6 +37,7 @@ namespace Deathsend
         void Awake()
         {
             var args=Environment.GetCommandLineArgs();
+            duelProbe=Array.IndexOf(args,"-dsDuel")>=0;
             pairHost=Array.IndexOf(args,"-dsRaceHost")>=0;
             pairProbe=pairHost || Array.IndexOf(args,"-dsRaceGuest")>=0;
             review=pairProbe || Array.IndexOf(args,"-dsVerify")>=0;

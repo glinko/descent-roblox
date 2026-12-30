@@ -1,0 +1,57 @@
+[Simulation]
+PASS • duel, 35 damage, heat, wall and core occlusion, salvos, protection, mutual kills, time limit and strafe rays
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+DUEL 1 • result 1/1, tick 2824/2824, score 5/0, launches 2/0, damage 18/2
+DUEL 2 • result 2/2, tick 2844/2844, score 0/5, launches 0/2, damage 2/20
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+HEAT 1 • result 2/2, ticks 3074/3074, gates 7/10, corrections 0/0
+HEAT 2 • result 1/1, ticks 3533/3533, gates 10/3, corrections 0/0
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS: 209843 checks
+
+[Play]
+DEATHSEND FLIGHT 640x480 frames 3466 p50 11.11 ms p95 11.25 ms
+DEATHSEND CUES 4/4 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+[Build]
+Build Finished, Result: Success.
+
+[Player]
+DEATHSEND ASSETS 50
+DEATHSEND FLIGHT 1280x720 frames 3466 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.38022
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 42
+DEATHSEND VERIFY EXIT 0
+
+[Portable]
+DEATHSEND ASSETS 50
+DEATHSEND FLIGHT 1280x720 frames 3466 p50 16.71 ms p95 16.76 ms
+DEATHSEND CUES 4/4 mixer peak 0.29064
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 42
+DEATHSEND VERIFY EXIT 0
+
+[Duel\Host]
+DEATHSEND ASSETS 50
+DEATHSEND PAIR PASS winner=2 tick=2847 local=0 rival=5 corrections=23 frames=2327 shots=10 duel=True salvos=0 hits=2
+DEATHSEND VERIFY EXIT 0
+
+[Duel\Guest]
+DEATHSEND ASSETS 50
+DEATHSEND PAIR PASS winner=2 tick=2847 local=5 rival=0 corrections=8 frames=1611 shots=10 duel=True salvos=2 hits=20
+DEATHSEND VERIFY EXIT 0
+
+[Race\Host]
+DEATHSEND ASSETS 50
+DEATHSEND PAIR PASS winner=2 tick=3082 local=7 rival=10 corrections=0 frames=2415 shots=8 duel=False salvos=0 hits=0
+DEATHSEND VERIFY EXIT 0
+
+[Race\Guest]
+DEATHSEND ASSETS 50
+DEATHSEND PAIR PASS winner=2 tick=3082 local=10 rival=7 corrections=0 frames=1721 shots=8 duel=False salvos=0 hits=0
+DEATHSEND VERIFY EXIT 0
+
+DEATHSEND-0.4.0-win64.zip
+SHA256 1b132b286b529391692967edea5ab6af1e3af37cb22793ec59bc806123d8d937

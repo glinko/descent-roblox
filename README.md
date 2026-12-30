@@ -2,15 +2,15 @@
 
 Игра о фрагментах машинного разума для Windows x64. Один интеллект меняет корпуса, проходит боевое или гоночное испытание и доставляет компоненты между NEXUS и HOLLOW. От результата рейса зависит, какие пути откроются и появится ли на станции новый разум.
 
-**[Дорожная карта D1–D12](docs/UNITY_ROADMAP.md)** · **[Управление и сборка Unity](docs/DEATHSEND.md)** · **[Проверки](docs/DEATHSEND_TESTS.md)**
+**[Дорожная карта D1–D12](docs/UNITY_ROADMAP.md)** · **[Управление и сборка Unity](docs/DEATHSEND.md)** · **[Проверки](docs/DEATHSEND_TESTS.md)** · **[Сетевая игра](docs/UNITY_NETWORK.md)**
 
-**Windows 0.3.0** · [Закрытые сборки](https://github.com/glinko/descent-roblox/releases) · [Памятка игроку](docs/PLAY_DEATHSEND_RU.txt)
+**Windows 0.4.0** · [Закрытые сборки](https://github.com/glinko/descent-roblox/releases) · [Памятка игроку](docs/PLAY_DEATHSEND_RU.txt)
 
-Распакуйте `DEATHSEND-0.3.0-win64.zip` целиком и запустите `DEATHSEND/DEATHSEND.exe`. Для первого вылета выберите «Свободный» и нажмите Enter. F1 открывает помощь. Одиночная кампания станет доступна после гонки или победы над охраной. [Кадры и результаты Windows Player](docs/DEATHSEND_TESTS.md).
+Распакуйте `DEATHSEND-0.4.0-win64.zip` целиком и запустите `DEATHSEND/DEATHSEND.exe`. Для первого вылета выберите «Свободный» и нажмите Enter. F1 открывает помощь. Одиночная кампания станет доступна после гонки или победы над охраной. [Кадры и результаты Windows Player](docs/DEATHSEND_TESTS.md).
 
-Для гонки вдвоём подключите компьютеры к одной локальной сети и нажмите **N** в ангаре. Ведущий создаёт комнату, второй вводит адрес с экрана ведущего. Оба подтверждают готовность. [Правила и ограничения](docs/DEATHSEND.md#гонка-на-двоих).
+Для дуэли или гонки вдвоём подключите компьютеры к одной локальной сети и нажмите **N** в ангаре. Ведущий выбирает режим и создаёт комнату, второй вводит адрес с экрана ведущего. Оба подтверждают готовность. [Правила и ограничения](docs/DEATHSEND.md#игра-вдвоём).
 
-![Ангар DEATHSEND в Windows Player](docs/evidence/race-030/hangar.png)
+![Ангар DEATHSEND в Windows Player](docs/evidence/duel-040/hangar.png)
 
 Основной проект ветки `unity/deathsend` — [Unity](Unity), сцена [Deathsend.unity](Unity/Assets/Deathsend/Deathsend.unity). После клонирования выполните `git lfs pull` и `python -B tools/StageFlight.py` из корня репозитория. Для проверки симуляции выполните `dotnet run --project Checks -c Release`.
 

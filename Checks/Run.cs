@@ -14,6 +14,8 @@ partial class Run
     static void Main()
     {
         CheckResources();
+        CheckDuel();
+        CheckDuelRoom();
         CheckPair();
         var laser=new Laser();
         int count=0;

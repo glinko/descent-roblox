@@ -79,8 +79,9 @@ namespace Deathsend
             "Отключите узлы огнём   "+((A.Alive?0:1)+(B.Alive?0:1))+" / 2";
 
         public Sortie(Hull ship,bool free) : this(ship,free?Activity.Explore:Activity.Meltdown,null) { }
-        public Sortie(Hull ship,Activity activity,Continuity profile)
+        public Sortie(Hull ship,Activity activity,Continuity profile,bool paired=false)
         {
+            Paired=paired;
             Kind=activity; Profile=profile; Free=activity==Activity.Explore;
             State=Free ? Phase.Explore : Phase.Relays;
             Map=new Level();
@@ -129,6 +130,7 @@ namespace Deathsend
         }
         public void Step(Command cmd)
         {
+            if(IsDuel){DuelStep(cmd);return;}
             if(Ended) return;
             Ticks++;
             const float dt=StepSeconds;

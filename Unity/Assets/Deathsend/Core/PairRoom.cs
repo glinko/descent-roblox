@@ -5,21 +5,21 @@ using System.Numerics;
 
 namespace Deathsend
 {
-    internal enum RoomState { Waiting, Lobby, Loading, Countdown, Racing, Result }
-    internal sealed class RaceRoom : IDisposable
+    internal enum RoomState { Waiting, Lobby, Loading, Countdown, Playing, Result }
+    internal sealed partial class PairRoom : IDisposable
     {
-        const int Version=0x44530301;
+        const int Version=0x44530401;
         const byte Hello=1, Ready=2, Load=3, Loaded=4, Start=5, Input=6, Snapshot=7, Ping=8;
-        readonly RaceLink link;
+        readonly PairLink link;
         readonly int hull;
         readonly bool host;
-        RaceHeat referee;
+        PairMatch referee;
         Prediction runner;
         bool announced,loaded;
         double pendingSeconds;
         Vector2 pendingMouse;
         float idle,ping,stalled;
-        RacePose rival;
+        FlightPose rival;
         int lastBeep;
         public RoomState State {get;private set;}
         public bool MeReady {get;private set;}
@@ -39,10 +39,11 @@ namespace Deathsend
         public bool Closed {get;private set;}
         public string Failure {get;private set;}="";
         public Action<Cue> Sound;
-        public RaceRoom(bool host,string address,int hull,int port=RaceLink.Port)
+        public PairRoom(bool host,string address,int hull,int port=PairLink.Port,bool duel=false)
         {
+            Duel=duel;
             this.host=host;this.hull=hull;
-            link=new RaceLink(host,address,port);
+            link=new PairLink(host,address,port);
         }
         public void Confirm()
         {
@@ -54,11 +55,13 @@ namespace Deathsend
         {
             MeReady=ThemReady=loaded=false;
             Result=0;pendingSeconds=0;pendingMouse=default;stalled=0;
-            runner=new Prediction(hull,host?0:1);
+            runner=new Prediction(hull,host?0:1,Duel);
             runner.Local.Audio=Sound;
-            var other=Sortie.Lane(Other,host?1:0);
-            Rival=other.P;rival=new RacePose(other);
-            if(host)referee=new RaceHeat(hull,Other);
+            var other=Sortie.Lane(Other,host?1:0,Duel);
+            Rival=other.P;rival=new FlightPose(other);
+            if(host)referee=new PairMatch(hull,Other,Duel);
+            pendingSalvo=pendingFire=false;
+            if(Duel)BeginCombat();
             State=RoomState.Loading;
         }
         void Count()
@@ -72,6 +75,8 @@ namespace Deathsend
                 case Hello when State==RoomState.Waiting:
                     if(r.ReadInt32()!=Version)throw new InvalidDataException("Version");
                     Other=r.ReadByte();
+                    bool requested=r.ReadBoolean();
+                    if(!host)Duel=requested;
                     if(Other>=Hull.All.Length)throw new InvalidDataException("Invalid hull");
                     State=RoomState.Lobby;
                     break;
@@ -87,31 +92,40 @@ namespace Deathsend
                 case Start when !host && loaded && State==RoomState.Loading:
                     Count();
                     break;
-                case Input when host && (State==RoomState.Racing || State==RoomState.Countdown || State==RoomState.Result):
+                case Input when host && (State==RoomState.Playing || State==RoomState.Countdown || State==RoomState.Result):
                     int first=r.ReadInt32(),count=r.ReadByte();
                     if(count<1 || count>30)throw new InvalidDataException("Invalid input count");
                     for(int i=0;i<count;i++)
                     {
-                        var cmd=RacePose.ReadInput(r);
+                        var cmd=FlightPose.ReadInput(r);
                         // Tail input can be in transit when the referee resolves the heat.
                         if(State!=RoomState.Result)referee.Add(1,first+i,cmd);
                     }
                     break;
-                case Snapshot when !host && State==RoomState.Racing:
+                case Snapshot when !host && State==RoomState.Playing:
                     int tick=r.ReadInt32(),winner=r.ReadByte();
                     int n=Game.Map.Gates.Count;
-                    var self=RacePose.Read(r,n);var remote=RacePose.Read(r,n);
+                    var self=FlightPose.Read(r,n,Duel);var remote=FlightPose.Read(r,n,Duel);
+                    if(Duel)
+                    {
+                        if(winner!=DuelRound.Winner(remote.Fight.Kills,self.Fight.Kills,tick))
+                            throw new InvalidDataException("Invalid duel result");
+                        ReadShots(r);
+                        Accept(tick,winner,self,remote);
+                        break;
+                    }
                     int flags=(remote.Gate==n?1:0)+(self.Gate==n?2:0);
-                    if(winner!=(flags==0 && tick==RaceHeat.Limit?4:flags))throw new InvalidDataException("Result");
+                    if(winner!=(flags==0 && tick==PairMatch.Limit?4:flags))throw new InvalidDataException("Result");
                     Accept(tick,winner,self,remote);
                     break;
                 case Ping: break;
                 default:throw new InvalidDataException("Unexpected race frame");
             }
         }
-        void Accept(int tick,int result,in RacePose me,in RacePose them)
+        void Accept(int tick,int result,in FlightPose me,in FlightPose them)
         {
             runner.Commit(tick,me,result!=0);
+            if(Duel)CombatFeedback(me,them);
             stalled=0;
             rival=them;
             if(result==0)return;
@@ -123,20 +137,31 @@ namespace Deathsend
         void Drive(double elapsed,Vector2 look,Command cmd)
         {
             pendingMouse+=look; pendingSeconds+=elapsed;
+            pendingSalvo|=cmd.Salvo;pendingFire|=cmd.Fire;
             int count=Math.Min(30,(int)(120*pendingSeconds+1e-7));
             if(count<=0)return;
             pendingSeconds-=count/120.0;
             cmd.Look=Vector2.Clamp(pendingMouse/count,new Vector2(-4),new Vector2(4));
             pendingMouse=default;
-            cmd=RacePose.Check(cmd);
+            cmd=FlightPose.Check(cmd);
+            if(Duel && pendingSalvo && Game.Down==0)
+            {
+                string why=Game.P.Missiles<3?"Нет ракет":Game.Reload>0?"Залп перезаряжается":
+                    !Game.HasLock?"Удерживайте цель в прицеле":"";
+                if(why.Length>0){Game.Toast=why;Game.ToastTime=1.1f;}
+            }
+            bool held=cmd.Fire;
             BinaryWriter w=null;
             if(!host){w=link.Begin(Input);w.Write(runner.Tick+1);w.Write((byte)count);}
             for(int i=0;i<count;i++)
             {
+                cmd.Salvo=Duel && i==0 && pendingSalvo;
+                cmd.Fire=Duel && (held || i==0 && pendingFire);
                 runner.Step(cmd);
                 if(host)referee.Add(0,runner.Tick,cmd);
-                else RacePose.WriteInput(w,cmd);
+                else FlightPose.WriteInput(w,cmd);
             }
+            pendingSalvo=pendingFire=false;
             if(!host)link.End();
         }
         void Referee()
@@ -146,14 +171,23 @@ namespace Deathsend
                 if(referee.Result==0 && referee.Tick%4!=0)continue;
                 var self=referee.State(0);var guest=referee.State(1);
                 var w=link.Begin(Snapshot);w.Write(referee.Tick);w.Write((byte)referee.Result);
-                guest.Write(w);self.Write(w);link.End();
+                guest.Write(w,Duel);self.Write(w,Duel);
+                if(Duel)SendShots(w);
+                link.End();
                 Accept(referee.Tick,referee.Result,self,guest);
             }
         }
         void AnimateRival(float dt)
         {
             float k=1-MathF.Exp(-dt*24);
-            Rival.Pos=Vector3.Lerp(Rival.Pos,rival.Position,k);
+            Vector3 target=rival.Position;
+            if(Duel && rival.Fight.Down==0)
+            {
+                // Offset the display filter and a bounded number of still unconfirmed steps.
+                var ahead=target+rival.Velocity*MathF.Min(.09f,(runner.Tick-Tick)*Sortie.StepSeconds+.033f);
+                if(Game.Map.IsClear(ahead,Pilot.Radius) && Game.Map.Visible(target,ahead))target=ahead;
+            }
+            Rival.Pos=Vector3.Lerp(Rival.Pos,target,k);
             Rival.Rotation=Quaternion.Slerp(Rival.Rotation,rival.Facing,k);
             Rival.Velocity=rival.Velocity;Rival.Boosting=rival.Boost;
         }
@@ -163,6 +197,7 @@ namespace Deathsend
             try
             {
                 dt=Math.Clamp(dt,0,.25f);
+                Impact=MathF.Max(0,Impact-dt);Flash=MathF.Max(0,Flash-dt);
                 idle+=dt;
                 if(!link.Open())
                 {
@@ -172,7 +207,7 @@ namespace Deathsend
                 if(!announced)
                 {
                     idle=0;announced=true;
-                    var w=link.Begin(Hello);w.Write(Version);w.Write((byte)hull);link.End();
+                    var w=link.Begin(Hello);w.Write(Version);w.Write((byte)hull);w.Write(Duel);link.End();
                 }
                 var before=State;
                 if(link.Receive(Read)>0)idle=0;
@@ -194,19 +229,20 @@ namespace Deathsend
                     Delay-=dt;
                     int digit=Math.Max(0,(int)MathF.Ceiling(Delay));
                     if(digit<lastBeep){lastBeep=digit;Sound?.Invoke(digit==0?Cue.Shield:Cue.Hit);}
-                    if(Delay<=0){dt=-Delay;Delay=0;State=RoomState.Racing;look=default;}
+                    if(Delay<=0){dt=-Delay;Delay=0;State=RoomState.Playing;look=default;}
                 }
-                if(State==RoomState.Racing)
+                if(State==RoomState.Playing)
                 {
                     stalled+=dt;
-                    if(stalled>3 || runner.Tick-runner.Confirmed>360){Fail("Слишком большая задержка. Заезд отменён.");return;}
+                    if(stalled>3 || runner.Tick-runner.Confirmed>360){Fail("Слишком большая задержка. Матч отменён.");return;}
                     Drive(dt,look,controls);
                     if(host)Referee();
                     AnimateRival(dt);
+                    if(Duel)TrackEnemy();
                 }
                 link.Send();
             }
-            catch(InvalidDataException){Fail("Данные заезда не совпали. Проверьте версию игры.");}
+            catch(InvalidDataException){Fail("Данные матча не совпали. Проверьте версию игры.");}
             catch(Exception e) when(e is SocketException || e is IOException || e is ObjectDisposedException)
             {Fail(State==RoomState.Waiting?"Нет соединения. Проверьте адрес и комнату.":"Второй пилот отключился");}
         }

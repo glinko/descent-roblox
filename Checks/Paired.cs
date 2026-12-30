@@ -8,21 +8,21 @@ partial class Run
 {
     static void CheckPair()
     {
-        Require(!RaceLink.Private("8.8.8.8",out _) && !RaceLink.Private("127.1",out _) &&
-            !RaceLink.Private("0.0.0.0",out _) && RaceLink.Private("192.168.0.42",out _),"address restrictions");
+        Require(!PairLink.Private("8.8.8.8",out _) && !PairLink.Private("127.1",out _) &&
+            !PairLink.Private("0.0.0.0",out _) && PairLink.Private("192.168.0.42",out _),"address restrictions");
         void Reject(Action f)
         {
             try{f();throw new Exception("Bad input accepted");}
             catch(InvalidDataException){checks++;}
         }
-        var judge=new RaceHeat(0,2);
+        var judge=new PairMatch(0,2);
         Reject(()=>judge.Add(1,2,default));
         Reject(()=>judge.Add(1,1,new Command{Move=new Vector3(float.NaN,0,0)}));
         Reject(()=>judge.Add(1,1,new Command{Roll=float.PositiveInfinity}));
         judge.Add(0,1,default);Require(!judge.Advance(),"no early advance");
         judge.Add(1,1,default);Require(judge.Advance(),"both pilots ready");
         Reject(()=>judge.Add(1,1,default));
-        for(int i=2;i<=RaceHeat.Limit;i++)
+        for(int i=2;i<=PairMatch.Limit;i++)
         {
             judge.Add(0,i,default);judge.Add(1,i,default);
             if(!judge.Advance())throw new Exception("early timeout");
@@ -32,16 +32,16 @@ partial class Run
         {
             var flight=new Prediction(1,1);
             var truth=Sortie.Lane(1,1);
-            var frames=new RacePose[481];
+            var frames=new FlightPose[481];
             for(int i=1;i<481;i++)
             {
                 var c=new Command{Move=i<256?V.Z:V.X,Roll=.4f,Boost=i<200,Look=new Vector2(.003f,-.001f)};
-                truth.Step(c);frames[i]=new RacePose(truth);
+                truth.Step(c);frames[i]=new FlightPose(truth);
                 if(i==36)flight.Local.P.Pos+=V.X;
                 flight.Step(c);
                 if(i>lag && i%4==0)flight.Commit(i-lag,frames[i-lag],false);
             }
-            Require(flight.Corrections==1 && frames[480].Matches(new RacePose(flight.Local)),"reconciliation "+lag);
+            Require(flight.Corrections==1 && frames[480].Matches(new FlightPose(flight.Local)),"reconciliation "+lag);
         }
         Console.WriteLine("PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements");
         var host=new Session(null,451007);

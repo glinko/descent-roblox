@@ -21,7 +21,7 @@ namespace Deathsend
         void BeginVerification()
         {
             reportPath=Path.Combine(Application.persistentDataPath,"Validation",
-                Application.isEditor?"Editor":pairProbe?pairHost?"RaceHost":"RaceGuest":"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
+                Application.isEditor?"Editor":pairProbe?(duelProbe?"Duel":"Race")+(pairHost?"Host":"Guest"):"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
             var play=session.Play;

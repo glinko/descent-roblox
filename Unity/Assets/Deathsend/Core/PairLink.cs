@@ -9,7 +9,7 @@ namespace Deathsend
 {
     // Direct IPv4 link on the interface explicitly selected by the player.
     // A single reliable ordered stream. No discovery, broadcast, port mapping or public service.
-    internal sealed class RaceLink : IDisposable
+    internal sealed class PairLink : IDisposable
     {
         public const int Port=39716;
         public static bool Private(string text,out IPAddress address)
@@ -52,7 +52,7 @@ namespace Deathsend
         public bool Connected {get;private set;}
         public string Address {get;private set;}
         public int BoundPort {get;private set;}
-        public RaceLink(bool host,string ip,int port)
+        public PairLink(bool host,string ip,int port)
         {
             if(!Private(ip,out var local))throw new ArgumentException("Private IPv4 only");
             Address=ip;

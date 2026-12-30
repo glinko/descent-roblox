@@ -101,6 +101,9 @@ namespace Deathsend
         public int HeatTicks {get;private set;}
         public float Heat => LockTicks>0 ? LockTicks/(float)Recovery : HeatTicks/(float)Capacity;
         int cooldown;
+        internal int Cooldown=>cooldown;
+        internal void Restore(int heat,int locked,int cooldownTicks)
+        { HeatTicks=heat; LockTicks=locked; cooldown=cooldownTicks; }
         public bool Step(bool held)
         {
             if(cooldown>0) cooldown--;

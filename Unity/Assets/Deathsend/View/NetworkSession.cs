@@ -7,27 +7,28 @@ namespace Deathsend
 {
     public sealed partial class Session
     {
-        internal RaceRoom Room {get;private set;}
+        internal PairRoom Room {get;private set;}
         internal List<string> Addresses {get;private set;}
         internal int InterfaceIndex;
         internal string Destination="";
         internal bool Guest {get;set;}
-        internal int NetworkPort=RaceLink.Port;
+        internal bool Duel=>Room?.Duel??Choice==Activity.Deathmatch;
+        internal int NetworkPort=PairLink.Port;
         internal void Network()
         {
-            Choose(Activity.Racing);
+            if(Choice!=Activity.Deathmatch)Choose(Activity.Racing);
             drag=false;Mode=ScreenMode.Network;
-            Addresses=RaceLink.Local();
+            Addresses=PairLink.Local();
             InterfaceIndex=0;
         }
         internal void Connect(bool host)
         {
             if(Room!=null || Mode!=ScreenMode.Network)return;
             var ip=host?Addresses[InterfaceIndex]:Destination;
-            if(!RaceLink.Private(ip,out _)){Notice("Введите локальный IPv4 ведущего");return;}
+            if(!PairLink.Private(ip,out _)){Notice("Введите локальный IPv4 ведущего");return;}
             try
             {
-                Room=new RaceRoom(host,ip,Index,NetworkPort){Sound=cue=>{if(!Quiet)Play?.Invoke(cue);}};
+                Room=new PairRoom(host,ip,Index,NetworkPort,Duel){Sound=cue=>{if(!Quiet)Play?.Invoke(cue);}};
                 MessageTime=0;
             }
             catch(Exception e) when(e is SocketException || e is NotSupportedException || e is UnauthorizedAccessException)
@@ -45,6 +46,7 @@ namespace Deathsend
             if(mode==ScreenMode.Network && Room==null)
             {
                 if(f.Back){Leave();return;}
+                if(f.Tab)Choose(Duel?Activity.Racing:Activity.Deathmatch);
                 if(f.Erase && Destination.Length>0)Destination=Destination.Substring(0,Destination.Length-1);
                 foreach(char c in f.Text??"")
                 {
@@ -79,6 +81,7 @@ namespace Deathsend
                 string failure=Room.Failure;
                 Leave();Network();Notice(failure);return;
             }
+            if(Room.State==RoomState.Lobby)Choice=Room.Duel?Activity.Deathmatch:Activity.Racing;
             if(Room.Game==null)return;
             if(Game!=Room.Game)
             {
