@@ -41,5 +41,59 @@ C# 9.0 / Unity editor compiler 4.3.1-3.22526.13 / .NET Standard 2.1 / warnings a
 Editor assembly references: OK
 Windows x64 Mono player assembly references: OK
 
-Unity 6000.3.31f1 Editor Play request failed before opening the scene. Exit 198.
-No valid Unity Editor license found. Please activate your license.
+Windows test build | Git 7328577a26af29ae4a946d4135bfded1546b6dcc
+DEATHSEND-0.2.0-win64.zip | 125437139 bytes | 191 extracted files
+SHA-256 999b3f9ba1972e0010cb1f9a68e00ff3906bd43b8050b11e6049caccb6ec8f14
+
+Play.log | selected output
+DEATHSEND STEP 0 Bay Racing • deliveries 0
+DEATHSEND STEP 1 Bay Deathmatch • deliveries 0
+DEATHSEND STEP 2 Bay Campaign • deliveries 0
+DEATHSEND STEP 3 Bay Campaign • deliveries 1
+DEATHSEND STEP 4 Bay Campaign • deliveries 2
+DEATHSEND STEP 5 Bay Campaign • deliveries 3
+DEATHSEND STEP 6 Bay Meltdown • deliveries 3
+DEATHSEND STEP 7 Flight Explore • deliveries 3
+DEATHSEND STEP 8 Pause Explore • deliveries 3
+DEATHSEND STEP 9 Bay Explore • deliveries 3
+DEATHSEND FLIGHT 640x480 frames 3466 p50 11.11 ms p95 11.32 ms
+DEATHSEND CUES 4/4 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Build.log | selected output
+Build Finished, Result: Success.
+
+Player.log | selected output
+DEATHSEND ASSETS 50
+DEATHSEND STEP 0 Bay Racing • deliveries 0
+DEATHSEND STEP 1 Bay Deathmatch • deliveries 0
+DEATHSEND STEP 2 Bay Campaign • deliveries 0
+DEATHSEND STEP 3 Bay Campaign • deliveries 1
+DEATHSEND STEP 4 Bay Campaign • deliveries 2
+DEATHSEND STEP 5 Bay Campaign • deliveries 3
+DEATHSEND STEP 6 Bay Meltdown • deliveries 3
+DEATHSEND STEP 7 Flight Explore • deliveries 3
+DEATHSEND STEP 8 Pause Explore • deliveries 3
+DEATHSEND STEP 9 Bay Explore • deliveries 3
+DEATHSEND FLIGHT 1280x720 frames 3466 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 4/4 mixer peak 0.44884
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 42
+DEATHSEND VERIFY EXIT 0
+
+Portable.log | selected output
+DEATHSEND ASSETS 50
+DEATHSEND STEP 0 Bay Racing • deliveries 0
+DEATHSEND STEP 1 Bay Deathmatch • deliveries 0
+DEATHSEND STEP 2 Bay Campaign • deliveries 0
+DEATHSEND STEP 3 Bay Campaign • deliveries 1
+DEATHSEND STEP 4 Bay Campaign • deliveries 2
+DEATHSEND STEP 5 Bay Campaign • deliveries 3
+DEATHSEND STEP 6 Bay Meltdown • deliveries 3
+DEATHSEND STEP 7 Flight Explore • deliveries 3
+DEATHSEND STEP 8 Pause Explore • deliveries 3
+DEATHSEND STEP 9 Bay Explore • deliveries 3
+DEATHSEND FLIGHT 1280x720 frames 3466 p50 16.71 ms p95 16.76 ms
+DEATHSEND CUES 4/4 mixer peak 0.42787
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 3 • screenshots 42
+DEATHSEND VERIFY EXIT 0

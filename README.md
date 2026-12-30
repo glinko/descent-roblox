@@ -4,6 +4,12 @@
 
 **[Дорожная карта D1–D12](docs/UNITY_ROADMAP.md)** · **[Управление и сборка Unity](docs/DEATHSEND.md)** · **[Проверки](docs/DEATHSEND_TESTS.md)**
 
+**Windows 0.2.0** · [Закрытые сборки](https://github.com/glinko/descent-roblox/releases) · [Памятка игроку](docs/PLAY_DEATHSEND_RU.txt)
+
+Распакуйте `DEATHSEND-0.2.0-win64.zip` целиком и запустите `DEATHSEND/DEATHSEND.exe`. Для первого вылета выберите «Свободный» и нажмите Enter. F1 открывает помощь. Одиночная кампания станет доступна после гонки или победы над охраной. [Кадры и результаты Windows Player](docs/DEATHSEND_TESTS.md).
+
+![Ангар DEATHSEND в Windows Player](docs/evidence/deathsend/bay-0.png)
+
 Основной проект ветки `unity/deathsend` — [Unity](Unity), сцена [Deathsend.unity](Unity/Assets/Deathsend/Deathsend.unity). После клонирования выполните `git lfs pull` и `python -B tools/StageFlight.py` из корня репозитория. Для проверки симуляции выполните `dotnet run --project Checks -c Release`.
 
 [Пробная версия Rift Run](https://github.com/glinko/descent-roblox/tree/unity/first-flight) осталась в отдельной ветке. Её кадры и исполняемый файл относятся к сборке 0.1. Сейчас для игры используется только Unity. Раздел ниже описывает исторический проект Roblox.
