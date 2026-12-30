@@ -3,6 +3,7 @@
 param(
     [string] $Editor = $env:UNITY_EDITOR,
     [switch] $SimulationOnly,
+    [switch] $Package,
     [int] $TimeoutSeconds = 1200
 )
 $ErrorActionPreference = 'Stop'
@@ -19,7 +20,14 @@ function Invoke-UnityCheck {
     $arguments = $Options + @('-logFile', $log)
     $quoted = ($arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
     Write-Output "Starting $Stage. Log in $log"
-    $process = Start-Process -FilePath $Executable -ArgumentList $quoted -PassThru -WindowStyle Hidden
+    # The live game window has to present the frames being reviewed. A hidden window
+    # has no Windows back buffer for ReadPixels on the Intel HD 6000.
+    if ($Stage -eq 'Player' -or $Stage -eq 'Portable') {
+        Write-Output 'Visual test in progress. Keep the game visible until it closes.'
+        $process = Start-Process -FilePath $Executable -WorkingDirectory (Split-Path -Parent $Executable) -ArgumentList $quoted -PassThru
+    } else {
+        $process = Start-Process -FilePath $Executable -ArgumentList $quoted -PassThru -WindowStyle Hidden
+    }
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         # Only the unattended process started here. Never touch an interactive Editor session.
         $process.Kill()
@@ -31,7 +39,7 @@ function Invoke-UnityCheck {
         -not (Select-String -LiteralPath $log -SimpleMatch -Pattern $Marker -Quiet)) {
         throw "Missing $Stage success marker. Inspect $log"
     }
-    if (Select-String -LiteralPath $log -Pattern 'error CS[0-9]+|Shader error in|^Unhandled [Ee]xception|^[A-Za-z.]+Exception:|^Assertion failed' -Quiet) {
+    if (Select-String -LiteralPath $log -Pattern 'error CS[0-9]+|Shader error in|^Unhandled [Ee]xception|^[A-Za-z.]+Exception:|^Assertion failed|^ReadPixels was called' -Quiet) {
         throw "Error in $log"
     }
     Write-Output "$Stage passed"
@@ -39,6 +47,7 @@ function Invoke-UnityCheck {
 
 Push-Location -LiteralPath $root
 try {
+    if ($SimulationOnly -and $Package) { throw 'Packaging requires Unity verification.' }
     New-Item -Path $logs -ItemType Directory -Force | Out-Null
     if (-not $SimulationOnly) {
         if (-not $Editor) {
@@ -64,11 +73,42 @@ try {
         throw 'Simulation failed.'
     }
     if ($SimulationOnly) { Write-Output 'Simulation only. Editor Play and Windows Player have not run.'; return }
+    # In a fresh 6000.3 project SearchInit can enumerate an empty index on the
+    # first batch launch. Defer indexing for the batch runs. Restore the original
+    # bytes, including an existing user's choice, before opening the game.
+    $prefs = Join-Path $project 'UserSettings\Search.settings'
+    $present = Test-Path -LiteralPath $prefs
+    $temporary = -not $present -or [IO.File]::ReadAllText($prefs).Trim() -in @('', '{}')
+    if ($temporary) {
+        if ($present) { $original = [IO.File]::ReadAllBytes($prefs) }
+        [IO.Directory]::CreateDirectory((Split-Path -Parent $prefs)) | Out-Null
+        $defer = '{"indexOnEditorStartup":false}'
+        [IO.File]::WriteAllText($prefs,$defer,[Text.UTF8Encoding]::new($false))
+    }
     $base = @('-batchmode','-projectPath',$project,'-force-d3d11')
-    Invoke-UnityCheck 'Play' $Editor ($base + @('-dsVerify','-executeMethod','Deathsend.EditorTools.BuildFlight.PlayTest')) 'DEATHSEND VERIFY PASS'
-    Invoke-UnityCheck 'Build' $Editor ($base + @('-quit','-executeMethod','Deathsend.EditorTools.BuildFlight.Windows')) 'DEATHSEND: '
+    try {
+        Invoke-UnityCheck 'Play' $Editor ($base + @('-dsVerify','-executeMethod','Deathsend.EditorTools.BuildFlight.PlayTest')) 'DEATHSEND VERIFY PASS'
+        Invoke-UnityCheck 'Build' $Editor ($base + @('-quit','-executeMethod','Deathsend.EditorTools.BuildFlight.Windows')) 'DEATHSEND: '
+    }
+    finally {
+        if ($temporary -and (Test-Path -LiteralPath $prefs) -and [IO.File]::ReadAllText($prefs).Trim() -eq $defer) {
+            if ($present) { [IO.File]::WriteAllBytes($prefs,$original) }
+            else { Remove-Item -LiteralPath $prefs }
+        }
+    }
     if (-not (Test-Path -LiteralPath $player)) { throw "Missing $player" }
-    Invoke-UnityCheck 'Player' $player @('-dsVerify','-screen-width','1280','-screen-height','720','-screen-fullscreen','0') 'DEATHSEND VERIFY PASS'
+    $visual = @('-dsVerify','-force-d3d11','-screen-width','1280','-screen-height','720','-screen-fullscreen','0')
+    Invoke-UnityCheck 'Player' $player $visual 'DEATHSEND VERIFY PASS'
+    if ($Package) {
+        $bundle = (Select-String -LiteralPath "$project\ProjectSettings\ProjectSettings.asset" -Pattern '^  bundleVersion: ([0-9.]+)$').Matches[0].Groups[1].Value
+        $name = "DEATHSEND-$bundle-win64"
+        $archive = Join-Path $logs "$name.zip"
+        & python -B tools/PackageDeathsend.py $archive
+        if ($LASTEXITCODE -ne 0) { throw 'Package verification failed' }
+        Invoke-UnityCheck 'Portable' (Join-Path $logs 'Unpacked\DEATHSEND\DEATHSEND.exe') $visual 'DEATHSEND VERIFY PASS'
+        Write-Output "Verified package $archive"
+        Write-Output ("SHA256 " + (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash)
+    }
     Write-Output "Windows Player verified. Check captures and audio before distribution. Logs in $logs"
 }
 finally { Pop-Location }

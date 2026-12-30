@@ -23,6 +23,7 @@ __pycache__/
 /Unity/[Oo]bj/
 /Unity/[Ll]ogs/
 /Unity/[Uu]ser[Ss]ettings/
+/Unity/ProjectSettings/PackageManager.policy
 /Unity/[Bb]uild*/
 /Unity/.vs/
 /Unity/*.sln*
