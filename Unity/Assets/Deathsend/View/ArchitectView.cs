@@ -121,7 +121,8 @@ namespace Deathsend
                 total+=t.MaxHp;alive+=t.Hp;
             }
             ui.Rect(x-167,28,334,50,Ink,.95f);
-            ui.Text(g.MakerLabel,x,39,17,g.Collapsing?Red:White,.5f,true);
+            string label=g.Collapsing?"ПОКИНЬТЕ СТАПЕЛЬ":(g.StoryPoint==0?"ЩИТ":g.StoryPoint==1?"ПРИВОДЫ":"МАТРИЦА")+"    /    "+Ceiling(100*alive/Max(1,total))+" %";
+            ui.Text(label,x,39,17,g.Collapsing?Red:White,.5f,true);
             ui.Rect(x-166,73,332*(g.Collapsing?g.Remaining/48:alive/Max(1,total)),5,g.Collapsing?Red:Gold);
             if(g.StrikeIn>0)ui.Text("УКЛОНЕНИЕ",x,89,15,Red,.5f,true);
         }

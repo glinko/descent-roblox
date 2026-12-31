@@ -276,6 +276,11 @@ namespace Deathsend
                 if(glass==null || !glass.isSupported)throw new InvalidOperationException(g.Texture+" shader unavailable");
                 mat.shader=glass;
             }
+            else if(g.Texture=="flow")
+            {
+                mat.SetFloat("_Mode",6);
+                mat.SetTexture("_MainTex",Mineral());
+            }
             else if(g.Texture=="basalt")
             {
                 mat.SetFloat("_Mode",5);
@@ -345,6 +350,8 @@ namespace Deathsend
             var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
             props.Clear();
             props.SetColor("_Tint",C(tint));
+            if(session.Game?.Maker==true)
+                props.SetVector("_Sector",new Vector4(0,0,0,2));
             if(key=="mist" || key=="cornea")props.SetFloat("_Clock",session.Game.Time);
             if(key=="station" && drawn?.World==Region.Silence)
             {

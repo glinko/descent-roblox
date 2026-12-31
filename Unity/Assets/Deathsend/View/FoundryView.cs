@@ -27,6 +27,7 @@ namespace Deathsend
         static void FoundryShell(Level l,List<Geometry> list)
         {
             var light=new Geometry{Glow=true};var beams=new Geometry();
+            var river=new Geometry{Texture="flow"};list.Add(river);
             list.Add(beams);list.Add(light);
             var rand=new System.Random(427);
             foreach(var cell in l.Cells)
@@ -47,21 +48,18 @@ namespace Deathsend
                     {
                         if(n.Y>.8f)
                         {
-                            light.Panel(center,u*10,v*10,0xad270fu);
-                            for(int i=0;i<12;i++)
-                            {
-                                var k=center+u*((float)rand.NextDouble()*18-9)+v*((float)rand.NextDouble()*18-9)+n*(.06f+.003f*i);
-                                light.Panel(k,u*(.4f+rand.Next(2)),v*(.21f+.4f*rand.Next(5)),i%3==0?0xffd062u:0xff5819u);
-                            }
+                            river.Panel(center,u*10,v*10,0xffffff);
                         }
                         else if(rand.Next(3)!=0)
                         {
-                            var a=center-u*10;
+                            var a=center-u*10+v*(rand.Next(-6,7));
                             for(int i=1;i<=5;i++)
                             {
-                                var b=center+u*(i*4-10)+v*(i==5?0:rand.Next(-5,6));
-                                light.Rod(a,b,.43f,0xcd3712,4);
-                                light.Rod(a+n*.37f,b+n*.37f,.115f,0xffb339,4);a=b;
+                                var b=center+u*(i*4-10)+v*(rand.Next(-6,7));
+                                light.Rod(a,b,.145f,0xb53a19,4);
+                                light.Rod(a+n*.11f,b+n*.11f,.046f,0xffb339,4);
+                                if(i%2==0)light.Rod((a+b)*.5f,b+v*3-u*1.4f,.055f,0xee6426,4);
+                                a=b;
                             }
                         }
                     }

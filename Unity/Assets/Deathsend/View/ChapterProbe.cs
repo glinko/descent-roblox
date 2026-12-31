@@ -81,6 +81,7 @@ namespace Deathsend
             if(g.Maker)
             {
                 if(g.StoryPoint==0 && g.P.Pos.Z> -60)Capture("maker-approach");
+                if(g.StoryPoint==0 && g.P.Pos.Z>3)Capture("maker-near");
                 if(g.StoryPoint==1 && g.P.Pos.Z>135)Capture("maker-drive");
                 if(g.StoryPoint==2 && g.P.Pos.Z>566)Capture("maker-heart");
                 if(g.Collapsing && g.P.Pos.Z<435)

@@ -57,6 +57,18 @@ Shader "Deathsend/FlightSurface"
                 float spec=.04,rough=.75;
                 float3 emissive=0;
                 if(_Mode==1 || _Mode==2) col*=tex2D(_MainTex,i.uv).rgb;
+                if(_Mode==6)
+                {
+                    float2 uv=i.world.xz*.067;
+                    float t=_Time.y;
+                    float2 warp=tex2D(_MainTex,uv*.73+float2(.028*t,-.18*t)).rg-.5;
+                    float crust=tex2D(_MainTex,uv*.31+warp*.32+float2(0,-t*.081)).r;
+                    float threads=sin(uv.y*19+warp.y*15+uv.x*5-t*2.7);
+                    float heat=smoothstep(.23,.68,crust+warp.x*.28+threads*.037);
+                    float3 magma=lerp(float3(.105,.043,.021),float3(.98,.175,.028),smoothstep(.12,.65,heat));
+                    magma+=float3(.55,.56,.115)*smoothstep(.66,.96,heat);
+                    return float4(lerp(magma,float3(.09,.025,.05),smoothstep(28,184,len)),1);
+                }
                 if(_Mode==5)
                 {
                     // World-space projection across face and cell boundaries. The bedding
@@ -153,7 +165,7 @@ Shader "Deathsend/FlightSurface"
                     result+=float3(.02,.22,.25)*rail*_Sector.w*(.45+.45*sin(p.z*.15-_Sector.y*3.5));
                 }
                 float3 fog=_Mode==5?float3(.043,.108,.145):float3(.047,.09,.15);
-                return float4(lerp(result+emissive,fog,smoothstep(27,176,len)*.94),1);
+                return float4(lerp(result+emissive,fog,smoothstep(27,176,len/(_Sector.w>1.5?2.55:1))*.94),1);
             }
             ENDCG
         }
