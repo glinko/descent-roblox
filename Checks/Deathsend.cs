@@ -215,7 +215,7 @@ partial class Run
         var s=new Sortie(Hull.All[5],Activity.Campaign,a);
         Require(s.P.Missiles==6 && s.P.Shield==35 && s.Targets.Count==2,"v1 starting condition");
         s.P.Shield=8;s.P.Missiles=3;s.Targets[0].Hp=0;s.Supplies[0].Used=true;
-        Require(s.Suspend() && File.ReadAllText(file+".bak")==old && File.ReadAllText(file).StartsWith("DEATHSEND/2/"),"migrate with backup");
+        Require(s.Suspend() && File.ReadAllText(file+".bak")==old && File.ReadAllText(file).StartsWith("DEATHSEND/3/2"),"migrate with backup");
         var b=new Continuity(file);
         var resume=new Sortie(Hull.All[5],Activity.Campaign,b);
         Require(resume.P.Shield==8 && resume.P.Missiles==3 && !resume.Targets[0].Alive &&
@@ -225,8 +225,9 @@ partial class Run
         Require(returned.Targets.All(t=>t.Alive) && returned.P.Missiles==3 && returned.P.Shield==8,"defeat isolation per world");
         Require(returned.Profile.Recover(3) && returned.Profile.Begin(0) && returned.Profile.Shield==35 &&
             returned.Profile.Missiles==6 && returned.Profile.Defeated==0 && !returned.Profile.CacheTaken,"fresh state on next mission");
-        File.Delete(file);File.Delete(file+".bak");Directory.Delete(dir);
-        Console.WriteLine("PASS • v1 migration, v2 backup, no free shield, missile refill, repeated cache or guardian respawn");
+        Require(File.ReadAllText(file+".pre09")==old,"legacy restore point");
+        File.Delete(file);File.Delete(file+".bak");File.Delete(file+".pre09");Directory.Delete(dir);
+        Console.WriteLine("PASS • v1 migration, v3 backup, no free shield, missile refill, repeated cache or guardian respawn");
     }
     static void CheckWorkshop()
     {

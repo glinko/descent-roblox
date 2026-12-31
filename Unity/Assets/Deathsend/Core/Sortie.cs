@@ -7,7 +7,7 @@ using static Deathsend.V;
 namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
-    public enum Cue { Laser, Hit, Shield, Hull, Radio }
+    public enum Cue { Laser, Hit, Shield, Hull, Radio, System }
     public enum Actor { Relay, Drone, Sentry, Core }
     public sealed class Target
     {
@@ -36,7 +36,7 @@ namespace Deathsend
     public sealed class Supply
     {
         public Vector3 Pos;
-        public bool Ammo,Used;
+        public bool Ammo,Used,Salvage;
         public Supply(Vector3 pos,bool ammo=false) {Pos=pos; Ammo=ammo;}
     }
 
@@ -58,6 +58,11 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(LoadedRun)
+            {
+                SetBypass(!Run.Bypass);
+                return;
+            }
             if(Free)
             {
                 waypoint=(waypoint+1)%sights.Length;
@@ -89,7 +94,7 @@ namespace Deathsend
             "Отключите узлы огнём   "+((A.Alive?0:1)+(B.Alive?0:1))+" / 2";
 
         public Sortie(Hull ship,bool free) : this(ship,free?Activity.Explore:Activity.Meltdown,null) { }
-        public Sortie(Hull ship,Activity activity,Continuity profile,bool paired=false,Region location=Region.Sector)
+        public Sortie(Hull ship,Activity activity,Continuity profile,bool paired=false,Region location=Region.Sector,int cargo=0)
         {
             Paired=paired;
             Kind=activity; Profile=profile; Free=activity==Activity.Explore;
@@ -100,7 +105,8 @@ namespace Deathsend
             A=new Target(Actor.Relay,Level.RelayA,140,3.8f);
             B=new Target(Actor.Relay,Level.RelayB,140,3.8f);
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
-            if(Custom) StartMode(location);
+            if(Drill)StartDrill(cargo);
+            else if(Custom) StartMode(location);
             else if(Free)
             {
                 if(location!=Region.Sector)P.Pos=Checkpoint=Level.Origin;
@@ -127,7 +133,7 @@ namespace Deathsend
                 Supplies.Add(new Supply(Level.RelayB-Y*12,true));
                 Supplies.Add(new Supply(new Cell(0,-4,3).Center));
             }
-            Hint=Map.Guide(P.Pos,Goal);
+            Hint=Guidance.Guide(P.Pos,Goal);
             Inspect();
         }
         void Say(string text) {Toast=text; ToastTime=2;}
@@ -135,6 +141,7 @@ namespace Deathsend
         {
             if(Ended) return;
             ResetRadio();
+            ClearEffects();
             wake?.Clear();
             P.Pos=Checkpoint; P.Rotation=Quaternion.Identity; P.Velocity=P.Angular=Vector3.Zero;
             Say("Возврат к точке маршрута");
@@ -157,7 +164,10 @@ namespace Deathsend
             const float dt=StepSeconds;
             Confirm-=dt; Beam-=dt; Hurt-=dt; ToastTime-=dt; SalvoDelay-=dt;
             var before=P.Pos;
-            P.Step(Map,cmd,dt,Thrust);
+            if(cmd.Activate && SystemsEnabled)Activate();
+            P.Step(Map,cmd,dt,Thrust*(Using(Ability.Surge)?1.38f:1));
+            if(DecoyLive)AdvanceDecoy();
+            if(LoadedRun)CheckDetector(before);
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
             Target hit=Inspect();
@@ -188,9 +198,10 @@ namespace Deathsend
             if(Custom) AdvanceMode(before,cmd);
             foreach(var item in Supplies)
             {
-                if(item.Used || Distance(P.Pos,item.Pos)>6) continue;
+                if(item.Used || !WithinReach(item.Pos,6)) continue;
+                if(item.Salvage && !Using(Ability.Claws))continue;
                 if(item.Ammo && P.Missiles<=9) { P.Missiles+=3; Say("+3 ракеты"); }
-                else if(!item.Ammo && P.Shield<100) { P.Shield=Min(100,P.Shield+50); Say("Щит восстановлен"); }
+                else if(!item.Ammo && P.Shield<100) { P.Shield=Min(100,P.Shield+(item.Salvage?18:50)); Say(item.Salvage?"Утиль   /   Щит восстановлен":"Щит восстановлен"); }
                 else continue;
                 item.Used=true; Score+=25; Audio?.Invoke(Cue.Shield); Burst(item.Pos,0x44eadd,18,16);
             }
@@ -209,7 +220,7 @@ namespace Deathsend
             {
                 var point=Goal;
                 if(Kind==Activity.Racing && Vector3.Dot(P.Pos-point,Map.Directions[Gate])>=0)point-=Map.Directions[Gate]*12;
-                Hint=Map.Guide(P.Pos,point);
+                Hint=Guidance.Guide(P.Pos,point);
             }
         }
 
@@ -245,7 +256,11 @@ namespace Deathsend
             Audio?.Invoke(Cue.Hit);
             Burst(at,0xff853e,t.Alive?7:48,t.Alive?11:28);
             if(t.Alive) return;
-            if(t.Hostile) { Kills++; Score+=100; }
+            if(t.Hostile)
+            {
+                Kills++; Score+=100;
+                if(P.Ship.System==Ability.Claws)Supplies.Add(new Supply(t.Pos){Salvage=true});
+            }
             else if(t==Reactor)
             {
                 Audio?.Invoke(Cue.Hull);
@@ -284,8 +299,10 @@ namespace Deathsend
             { Damage(shot.Lock,15,next); return true; }
             if(!rocket && Distance(next,P.Pos)<Pilot.Radius+.38f)
             {
-                float shield=Min(shot.Damage,P.Shield);
-                P.Shield-=shield; P.Armor=Max(0,P.Armor-(shot.Damage-shield));
+                float damage=Using(Ability.Plates)?Ceiling(shot.Damage*.25f):shot.Damage;
+                float shield=Min(damage,P.Shield);
+                P.Shield-=shield; P.Armor=Max(0,P.Armor-(damage-shield));
+                if(LoadedRun)record.Damage+=(int)damage;
                 Hurt=.28f; Audio?.Invoke(shield>0?Cue.Shield:Cue.Hull);
                 Burst(next,shield>0?0x48ccffu:0xff5c38u,10,8);
                 return true;

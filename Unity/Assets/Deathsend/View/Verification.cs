@@ -5,7 +5,7 @@ using N=System.Numerics;
 namespace Deathsend
 {
     // The same input script is used by the headless simulation, Editor Play and the Windows Player.
-    internal sealed class Verification
+    internal sealed partial class Verification
     {
         readonly Session session;
         readonly Action<string> writeFrame,Log;
@@ -318,6 +318,7 @@ namespace Deathsend
             }
             if(stage==13){Pursuit(width,height);return;}
             if(stage==14){Crossfire(width,height);return;}
+            if(stage>=15 && stage<=22){SystemsTrial(width,height);return;}
             if(stage==6)
             {
                 if(s.Profile.Child==0 || s.Profile.Completed!=3 || s.Profile.Qualification!=3)
@@ -385,6 +386,7 @@ namespace Deathsend
                     throw new InvalidOperationException("Incomplete return to hangar");
                 foreach(string name in new[]{"pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
+                    "haul-quiet-map","haul-lift-map","haul-detector","haul-alarm","haul-result-21","haul-result-22",
                     "squad-alert","squad-ambush","squad-crossfire","ai-hunter","ai-flanker","ai-warden","ai-pursuit","relay-hit","reactor-hit","salvo","meltdown","recorder","extraction"})
                     if(!captured.Contains(name))throw new InvalidOperationException("Probe missed "+name);
                 Done=true;

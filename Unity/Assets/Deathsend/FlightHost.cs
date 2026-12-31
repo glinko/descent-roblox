@@ -15,7 +15,7 @@ namespace Deathsend
         readonly Dictionary<string,List<Part>> models=new Dictionary<string,List<Part>>();
         readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
         readonly List<string> airframes=new List<string>(2);
-        readonly AudioClip[] sounds=new AudioClip[5];
+        readonly AudioClip[] sounds=new AudioClip[6];
         Session session;
         AudioSource source;
         Camera lens;
@@ -80,6 +80,7 @@ namespace Deathsend
             string[] ids={"laser-shot","hit-confirm","shield-hit","hull-hit"};
             for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
             sounds[(int)Cue.Radio]=RadioClick();
+            sounds[(int)Cue.System]=SystemClick();
             session.Play=PlayEffect;
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
@@ -94,7 +95,7 @@ namespace Deathsend
             if(review)BeginVerification();
         }
 
-        readonly int[] lastCueFrame={-1,-1,-1,-1,-1};
+        readonly int[] lastCueFrame={-1,-1,-1,-1,-1,-1};
         void PlayEffect(Cue cue)
         {
             // Concurrent impacts can hit a single target within one rendered frame.
@@ -123,6 +124,19 @@ namespace Deathsend
             var clip=AudioClip.Create("guard-radio",data.Length,1,rate,false);
             clip.SetData(data,0);
             return clip;
+        }
+
+        static AudioClip SystemClick()
+        {
+            const int rate=22050;
+            var data=new float[rate/4];
+            for(int i=0;i<data.Length;i++)
+            {
+                float t=(float)i/rate;
+                data[i]=Mathf.Min(1,t*250)*Mathf.Exp(-19*t)*.42f*Mathf.Sin(2*Mathf.PI*(421*t+1300*t*t));
+            }
+            var clip=AudioClip.Create("ship-system",data.Length,1,rate,false);
+            clip.SetData(data,0);return clip;
         }
 
         AudioClip LoadCue(string id)
@@ -269,13 +283,13 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
                 Controls=new Command{Move=new N.Vector3(Axis(K.D,K.A),Axis(K.Space,K.LeftControl),Axis(K.W,K.S)),
                     Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
-                    Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
+                    Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
             };
             if(ignoreMouse) f.Delta=N.Vector2.Zero;
             if(review)

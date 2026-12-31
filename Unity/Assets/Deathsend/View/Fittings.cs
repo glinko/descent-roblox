@@ -25,7 +25,70 @@ namespace Deathsend
             Engines(shell,lamps);
             Antenna(shell,Part("array"),Part("receiver",true));
             Caudal(Part("caudal"),Part("venom-veins",true));
+            ShieldLeaf(Part("bastion"),Part("bastion-light",true));
+            Grapple(Part("mandible"),Part("mandible-light",true));
+            Foil(Part("sweep"),Part("sweep-light",true));
+            var wave=Part("scan-wave",true);
+            // Open fan on the bow side. Keep the near edge off the chase camera.
+            for(int i=-21;i<21;i++)
+            {
+                if(i%7==0 || i==-1)continue;
+                Vector3 Point(int n)=>Rot(Y,n*5).Apply(Z);
+                wave.Rod(Point(i),Point(i+1),.0045f,0x78faff,4);
+            }
             return parts;
+        }
+
+        // The shield opens in six identical radial sectors with one piston and
+        // a recessed running light on the trailing rim of each thick leaf.
+        static void ShieldLeaf(Geometry g,Geometry lights)
+        {
+            Vector3 P(float x,float y,float z)=>new Vector3(x,y,z);
+            var edge=new[]{P(-.58f,.02f,-1.3f),P(.58f,.02f,-1.3f),P(.83f,.02f,-.85f),
+                P(.66f,.02f,.79f),P(.32f,.02f,1.33f),P(-.32f,.02f,1.33f),P(-.66f,.02f,.79f),P(-.83f,.02f,-.85f)};
+            g.Plate(edge,.29f,Graphite);
+            for(int side=-1;side<=1;side+=2)
+            {
+                Vector3 S(float x,float z)=>P(x*side,.13f,z);
+                g.Plate(new[]{S(.055f,-1.22f),S(.56f,-1.22f),S(.79f,-.83f),S(.60f,.72f),S(.055f,1.18f)},.12f,0x405067);
+                g.Plate(new[]{S(.48f,-1.14f)+Y*.012f,S(.54f,-1.14f)+Y*.012f,S(.735f,-.79f)+Y*.012f,S(.62f,-.41f)+Y*.012f},.025f,Red);
+                g.Rod(P(side*.26f,-.21f,-.69f),P(side*.1f,-1.83f,-.11f),.095f,Steel,6,.15f);
+                g.Rod(P(side*.29f,-.28f,.68f),P(side*.13f,-1.84f,.08f),.13f,Graphite,6,.21f);
+                g.Rod(P(.17f*side,-.126f,-1.314f),P(.51f*side,-.126f,-1.314f),.085f,Rubber);
+                lights.Rod(P(.18f*side,-.126f,-1.364f),P(.47f*side,-.126f,-1.364f),.047f,0xff3721);
+                lights.Rod(P(.02f*side,.05f,-1.28f),P(.02f*side,.05f,.61f),.018f,0xff4321);
+            }
+            g.Rod(-Y*.44f,-Y*1.31f,.21f,Rubber,8);
+            g.Ring(-Y*.6f,Y,.21f,.047f,Red,8);
+            g.Rod(P(-.61f,-.25f,-1.27f),P(.61f,-.25f,-1.27f),.039f,Steel);
+        }
+
+        // Left and right joints use a half roll to mirror the gripper without
+        // a negative scale. The articulated section curves back toward the bow.
+        static void Grapple(Geometry g,Geometry lights)
+        {
+            Vector3 P(float x,float z)=>new Vector3(x,.108f,z);
+            g.Plate(new[]{P(-.25f,-.12f),P(.24f,-.10f),P(.3f,1.31f),P(-.06f,1.88f),P(-.26f,1.26f)},.22f,0x983b35);
+            g.Plate(new[]{P(-.19f,1.37f),P(.23f,1.39f),P(-.19f,2.04f),P(-.94f,2.46f)},.24f,0xe7b582);
+            g.Rod(-Y*.2f,Y*.2f,.229f,0x7d342d,8);
+            g.Disc(Y*.2f,Y,.229f,0xd26649,8);
+            g.Disc(-Y*.2f,-Y,.229f,0xd26649,8);
+            for(int i=-1;i<=1;i+=2)
+            {
+                lights.Rod(P(.04f,.19f)+Y*(i*.123f-.11f),P(.13f,1.32f)+Y*(i*.123f-.11f),.034f,0xff652b);
+                lights.Rod(P(.13f,1.32f)+Y*(i*.123f-.11f),P(-.80f,2.35f)+Y*(i*.123f-.11f),.045f,0xffde8d,6,.01f);
+            }
+        }
+        static void Foil(Geometry g,Geometry lights)
+        {
+            Vector3 P(float x,float z)=>new Vector3(x,.08f,z);
+            g.Plate(new[]{P(-.15f,.22f),P(.26f,.43f),P(.85f,-1.38f),P(.72f,-2.44f),P(.13f,-1.69f)},.16f,0x126682);
+            g.Plate(new[]{P(.08f,.22f)+Y*.04f,P(.23f,.34f)+Y*.04f,P(.82f,-1.41f)+Y*.04f,P(.39f,-1.2f)+Y*.04f},.052f,0x59acba);
+            g.Rod(P(0,.4f),P(.28f,-1.65f),.135f,Graphite,8,.23f);
+            g.Rod(P(.28f,-1.65f),P(.3f,-1.86f),.23f,Silver,8,.178f);
+            lights.Disc(P(.30f,-1.87f),-Z,.166f,0x83fff9,10);
+            lights.Rod(P(.23f,.3f),P(.84f,-1.39f),.045f,0x6df7ff);
+            lights.Rod(P(.84f,-1.39f),P(.72f,-2.45f),.04f,0x6df7ff,6,.01f);
         }
 
         // The undertray, side chines and the aft fairing are closed sections. Their

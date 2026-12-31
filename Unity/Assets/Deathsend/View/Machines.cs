@@ -146,22 +146,24 @@ namespace Deathsend
                 Ring(s.Goal,Rot(Y,t*22),5,0x7cfef5);
                 Ring(s.Goal,Rot(X,55)*Rot(Y,-t*17),4.2f,0x65bfee);
             }
-            if(s.Kind!=Activity.Campaign)return;
+            if(s.Kind!=Activity.Campaign && !s.Drill)return;
             var state=s.Profile;
             bool hollow=s.Map.World==Region.Hollow;
             Vector3 portal=hollow?Level.Origin:Level.Portal;
             if(Distance(p.Pos,portal)<136)
             {
                 var q=hollow?I:Rot(Y,90);
-                uint c=state.Gateway?0xb385ffu:0x6a6077u;
+                bool open=s.Drill || state.Gateway;
+                uint c=open?0xb385ffu:0x6a6077u;
                 Ring(portal,q,8.7f,c);Ring(portal+q.Apply(Z),q,8.1f,c);
                 for(int j=0;j<8;j++)
                 {
-                    Vector3 d=q.Apply(Rot(Z,j*45+t*(state.Gateway?26:0)).Apply(X));
+                    Vector3 d=q.Apply(Rot(Z,j*45+t*(open?26:0)).Apply(X));
                     Beam(portal+d*8.2f,portal+d*10,.46f,c);
-                    if(state.Gateway)Orb(portal+d*(5.9f+Sin(3*t+j)*.5f),.19f,0xeee4ff);
+                    if(open)Orb(portal+d*(5.9f+Sin(3*t+j)*.5f),.19f,0xeee4ff);
                 }
             }
+            if(s.Drill)return;
             if(!hollow)
             {
                 Ring(Level.Origin,I,8.45f,0x35f2cb);

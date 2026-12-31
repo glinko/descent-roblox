@@ -49,7 +49,8 @@ namespace Deathsend
             var p=game.P;
             float t=game.Time;
             view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
-            if(game.Custom) Devices(game,view);
+            if(game.Custom || game.Free) Devices(game,view);
+            if(game.SystemsEnabled)Systems(game,view,!s.Cockpit && Distance(s.Eye,p.Pos)>4);
             if(game.Map.World==Region.Sector && Distance(p.Pos,Level.Core)<145)
             {
                 view.Mesh("Reactor",Level.Core,Rot(Y,-90),Vector3.One);
@@ -161,7 +162,12 @@ namespace Deathsend
                 uint c=item.Ammo?0xffaf59u:0x57ffb2u;
                 var q=Face(p.Pos-a);
                 Ring(a,q,1.99f,c);
-                if(item.Ammo)
+                if(item.Salvage)
+                {
+                    Ring(a,q*Rot(X,60),1.5f,0xff8053);
+                    Orb(a,.77f,0xffd58b);
+                }
+                else if(item.Ammo)
                 {
                     for(int j=-1;j<=1;j++)
                         Line(a+q.Apply(X*(j*.65f)-Y),a+q.Apply(X*(j*.65f)+Y),.19f,c);

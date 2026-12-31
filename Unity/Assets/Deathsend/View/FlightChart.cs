@@ -12,16 +12,20 @@ namespace Deathsend
         const uint Ink=0x06131e,White=0xf1f8ff,Green=0x6cf4ed,Gold=0xffbd66,Muted=0x94afc4;
         readonly Sortie game;
         readonly List<Vector3> route=new List<Vector3>();
+        readonly List<Vector3> alternative=new List<Vector3>();
+        public int OtherMeters {get;private set;}
         readonly Vector3 goal,position,heading;
         readonly List<(Vector3 A,Vector3 B)> lines;
         public int Meters {get;}
         public float Yaw {get;private set;}=-30;
         public float Pitch {get;private set;}=32;
-        public FlightChart(Sortie g)
+        public FlightChart(Sortie g,FlightChart previous=null)
         {
+            if(previous!=null){Yaw=previous.Yaw;Pitch=previous.Pitch;}
             game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
             lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
-            Meters=g.Map.Trace(position,goal,route);
+            Meters=g.Guidance.Trace(position,goal,route);
+            if(g.LoadedRun)OtherMeters=g.Alternate.Trace(position,goal,alternative);
         }
         public void Turn(Frame f)
         {
@@ -97,7 +101,18 @@ namespace Deathsend
                 Node(Project(Level.Sill),4,map.Lift?Green:0xff6843);
             }
             else if(!race)Node(Project(Level.Dock),5,0xb088ff);
+            for(int i=1;i<alternative.Count;i++)
+                Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            if(game.LoadedRun)
+            {
+                var at=Project(Level.Sill);
+                for(int i=0;i<12;i++)
+                {
+                    Vector2 Ping(int k)=>at+new Vector2(Cos(k*PI/6),Sin(k*PI/6))*9;
+                    Stroke(Ping(i),Ping(i+1),2.5f,0xff6554);
+                }
+            }
             var target=Project(goal);
             for(int i=0;i<4;i++)
             {
@@ -113,6 +128,30 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.LoadedRun)
+            {
+                bool bypass=game.Run.Bypass;
+                ui.Text("A-17     /     ТИХИЙ ХОД",r,y+7,15,Green,0,true);
+                ui.Text($"К порталу   •   {game.Hold} ед. кварца",r,y+46,22,White,0,true);
+                for(int i=0;i<2;i++)
+                {
+                    float row=y+100+i*91;
+                    bool selected=bypass==(i==0);
+                    uint c=selected?Green:Gold;
+                    ui.Rect(r,row,308,78,0x0e2231);
+                    ui.Rect(r,row,3,78,c);
+                    ui.Text(i==0?"ОБХОД":"ПОДЪЁМНИК",r+15,row+13,16,c,0,true);
+                    int len=selected?Meters:OtherMeters;
+                    ui.Text(len<0?"—":len+" м",r+292,row+11,18,White,1,true);
+                    string note=game.Run.Alert?(i==0?"Боковая галерея":"Через шахту"):(i==0?"Мимо датчика":"Датчик вызовет патруль");
+                    ui.Text(len<0?"Выйдите из кольца":note,r+15,row+43,16,0xc6dbee);
+                }
+                ui.Text(game.Run.Alert?"ТРЕВОГА   /   ОХРАНА АКТИВНА":"КРАСНОЕ КОЛЬЦО   /   ДАТЧИК",r,y+303,16,0xff8664,0,true);
+                ui.Text("Белая стрелка — ваш корабль",r,y+353,16,White);
+                ui.Text("Бирюзовый путь — выбранный",r,y+388,16,Green);
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид     /     Esc    Пауза",x,y+513,16,Muted);
+                return;
             }
             ui.Text("ТЕКУЩАЯ ЦЕЛЬ",r,y+7,15,Green,0,true);
             ui.Text(game.Objective,r,y+51,20,White,0,true);

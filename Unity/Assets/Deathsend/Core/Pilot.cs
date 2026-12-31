@@ -31,22 +31,23 @@ namespace Deathsend
     public sealed class Hull
     {
         public readonly string Key, Name, Class;
+        public readonly Ability System;
         public readonly int Speed, Agility, Armor;
         public int Hold => Armor>=150 ? 4 : Armor>=120 ? 3 : Speed>56 || Armor<80 ? 1 : 2;
         public readonly uint Tint;
         public readonly float JetWidth, Tail;
-        Hull(string key,string role,int speed,int agility,int armor,uint tint,float width,float tail)
+        Hull(Ability system,string key,string role,int speed,int agility,int armor,uint tint,float width,float tail)
         {
-            Key=key; Name=key.Replace('_',' ').ToUpperInvariant(); Class=role;
+            System=system; Key=key; Name=key.Replace('_',' ').ToUpperInvariant(); Class=role;
             Speed=speed; Agility=agility; Armor=armor; Tint=tint; JetWidth=width; Tail=tail;
         }
         public static readonly Hull[] All={
-            new Hull("Striker","Перехватчик",52,145,100,0x58e6ff,1.05f,-2.25f),
-            new Hull("Brood_Talon","Штурмовик",48,138,130,0xff794d,.83f,-1.78f),
-            new Hull("Tideborne_Hunter","Разведчик",61,148,80,0x47f5d5,.57f,-1.44f),
-            new Hull("Venom_Crest","Диверсант",55,171,75,0xbfff57,.48f,-1.24f),
-            new Hull("Aether_Sphere","Маневровый дрон",46,190,95,0xb88aff,0,-.65f),
-            new Hull("Obsidian_Warden","Тяжёлый страж",43,116,165,0xff5656,.94f,-1.9f)
+            new Hull(Ability.Radar,"Striker","Перехватчик",52,145,100,0x58e6ff,1.05f,-2.25f),
+            new Hull(Ability.Claws,"Brood_Talon","Штурмовик",48,138,130,0xff794d,.83f,-1.78f),
+            new Hull(Ability.Surge,"Tideborne_Hunter","Разведчик",61,148,80,0x47f5d5,.57f,-1.44f),
+            new Hull(Ability.Decoy,"Venom_Crest","Диверсант",55,171,75,0xbfff57,.48f,-1.24f),
+            new Hull(Ability.Blink,"Aether_Sphere","Маневровый дрон",46,190,95,0xb88aff,0,-.65f),
+            new Hull(Ability.Plates,"Obsidian_Warden","Тяжёлый страж",43,116,165,0xff5656,.94f,-1.9f)
         };
     }
 
@@ -55,7 +56,7 @@ namespace Deathsend
         public Vector3 Move;
         public Vector2 Look; // angular displacement in radians during this step
         public float Roll;
-        public bool Fire, Salvo, Boost, Brake, Repair;
+        public bool Fire, Salvo, Boost, Brake, Repair, Activate;
     }
 
     public sealed class Pilot

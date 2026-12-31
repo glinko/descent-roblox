@@ -49,7 +49,11 @@ namespace Deathsend
 
         internal void Hit(Sortie s,Target t)
         {
-            if(!contact && s.Map.Visible(t.Pos,s.P.Pos))Acquire(s,t);
+            s.WakePatrol(false);
+            if(!contact && s.Map.Visible(t.Pos,s.P.Pos))
+            {
+                Acquire(s,t);
+            }
         }
 
         void Acquire(Sortie s,Target t)
@@ -129,6 +133,16 @@ namespace Deathsend
             {
                 contact=false; charging=false; burst=0; reportAt=0; breakUntil=0;
                 lostAt=clock; State=Mobile?Posture.Chase:Posture.Watch;
+            }
+            if(Mobile && s.DecoyLive && Distance(t.Pos,s.DecoyPoint)<104 && s.Map.Visible(t.Pos,s.DecoyPoint) && !s.Map.Visible(t.Pos,s.P.Pos))
+            {
+                StandDown();
+                State=Posture.Chase;
+                known=lostAt=clock;
+                last=s.DecoyPoint;
+                s.Followed();
+                Navigate(s,t,last,RunSpeed);
+                return;
             }
             if(OnDuty && FollowOrder(s,t))return;
             if(!Mobile)

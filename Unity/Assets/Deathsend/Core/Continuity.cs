@@ -38,6 +38,8 @@ namespace Deathsend
         public int Shield {get; private set;}
         public int Missiles {get; private set;}
         public bool CacheTaken {get; private set;}
+        public int SystemWait {get;private set;}
+        public RunRecord Run {get;private set;}
         public int Defeated {get; private set;}
         public bool Away {get; private set;}
         public bool Unlocked=>Qualification!=0;
@@ -48,7 +50,7 @@ namespace Deathsend
         public int BestRift {get;private set;}
         public bool Lift=>LiftTicket>0;
         public bool Survey=>Returning>0?LiftTicket>0 && MissionNumber==LiftTicket:!Lift && Completed>=3;
-        public string Title=>Survey?"Глубинная призма":Jobs[Returning>0?Min(3,Completed-1):Contract];
+        public string Title=>Survey?"Глубинная призма":Lift?"Тихий ход":Jobs[Returning>0?Min(3,Completed-1):Contract];
         public int Pay=>Contract==0?DriveFee:Contract==1?PortalFee:Contract==2?48:18;
         public int Quote(int units)=>Pay+Math.Max(0,units-1)*5;
         public int Booked=>!Active?0:booked>0?booked:Contract>=2?Capacity:1;
@@ -101,13 +103,13 @@ namespace Deathsend
         }
         public bool Fault {get; private set;}
         int[] Values()=>new[]{Identity,Qualification,Bugs,BestRace,Completed,Losses,Generation,Child,Busy,Selected,Home,Cargo,booked,Paid,MissionNumber,Upgrades,Returning,Away?1:0}
-            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated,BestRift,LiftTicket}).ToArray();
+            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated,BestRift,LiftTicket,SystemWait,Run.Ticks,Run.Damage,Run.Alert?1:0,Run.Bypass?1:0,Run.UsedLift?1:0}).ToArray();
         void Arm(int ship)
         {
             var module=Installed(ship);
             Shield=module==Module.Capacitor?70:35;
             Missiles=module==Module.Rack?12:6;
-            CacheTaken=false;Defeated=0;
+            CacheTaken=false;Defeated=SystemWait=0;Run=default;
         }
         void Assign(int[] a)
         {
@@ -118,6 +120,8 @@ namespace Deathsend
             int tail=18+health.Length;
             BestRift=a.Length>tail+4?a[tail+4]:0;
             LiftTicket=a.Length>tail+5?a[tail+5]:0;
+            SystemWait=a.Length>tail+6?a[tail+6]:0;
+            Run=a.Length>tail+6?new RunRecord{Ticks=a[tail+7],Damage=a[tail+8],Alert=a[tail+9]!=0,Bypass=a[tail+10]!=0,UsedLift=a[tail+11]!=0}:default;
             if(a.Length==tail){if(Active)Arm(Busy);return;}
             Shield=a[tail];Missiles=a[tail+1];CacheTaken=a[tail+2]==1;Defeated=a[tail+3];
         }
@@ -127,6 +131,7 @@ namespace Deathsend
             foreach(var b in data)sum=unchecked((sum^b)*16777619);
             return sum;
         }
+        bool preserve,fromBackup;
         bool Load(string path)
         {
             try
@@ -136,11 +141,12 @@ namespace Deathsend
                 if(lines.Length!=3)return false;
                 bool previous=lines[0]=="DEATHSEND/1/1";
                 bool legacy=lines[0]=="DEATHSEND/2/1";
-                if((!previous && !legacy && lines[0]!="DEATHSEND/2/"+Level.Generator) ||
+                bool oldLift=lines[0]=="DEATHSEND/2/2";
+                if((!previous && !legacy && !oldLift && lines[0]!="DEATHSEND/3/"+Level.Generator) ||
                     lines[2]!=Check(Encoding.UTF8.GetBytes(lines[1])).ToString("X8"))return false;
                 var a=lines[1].Split(',').Select(x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray();
                 int tail=18+health.Length;
-                if(a.Length!=tail+(previous?0:legacy?4:6) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
+                if(a.Length!=tail+(previous?0:legacy?4:oldLift?6:12) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
                     || a[9]>=health.Length || a[10]>=health.Length || a[11]>4 || a[12]>4 || a[13]>a[14] || a[17]>1
                     || a.Where((x,i)=>i!=8 && x<0).Any())return false;
                 if((a[15]>>(health.Length*3))!=0)return false;
@@ -157,7 +163,10 @@ namespace Deathsend
                 if(a[17]!=0 && a[4]<2)return false;
                 if(!previous && (a[tail]>100 || a[tail+1]>12 || a[tail+1]%3!=0 || a[tail+2]>1 || a[tail+3]>15))return false;
                 if(!legacy && !previous && (a[tail+5]>a[14] || (a[tail+5]>0 && a[4]<4)))return false;
-                Assign(a);return true;
+                if(a.Length==tail+12 &&
+                   (a[tail+6]>12*120 || a[tail+7]>120*86400 || a[tail+8]>100000 ||
+                    a[tail+9]>1 || a[tail+10]>1 || a[tail+11]>a[tail+9]))return false;
+                Assign(a);preserve=previous || legacy || oldLift;fromBackup=path!=file;return true;
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is FormatException || e is OverflowException){return false;}
         }
@@ -169,15 +178,18 @@ namespace Deathsend
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
                 var data=string.Join(",",Values().Select(x=>x.ToString(CultureInfo.InvariantCulture)));
-                var content="DEATHSEND/2/"+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
+                var content="DEATHSEND/3/"+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
                 using(var stream=new FileStream(file+".next",FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     byte[] b=Encoding.UTF8.GetBytes(content);
                     stream.Write(b,0,b.Length);stream.Flush(true);
                 }
-                if(File.Exists(file)) File.Replace(file+".next",file,Status=="Восстановлена резервная копия"?null:file+".bak");
+                // Leave the original, validated profile intact for rollback to 0.8.
+                if(preserve && !File.Exists(file+".pre09"))
+                    File.Copy(fromBackup?file+".bak":file,file+".pre09");
+                if(File.Exists(file)) File.Replace(file+".next",file,fromBackup?null:file+".bak");
                 else File.Move(file+".next",file);
-                Status="";return true;
+                fromBackup=preserve=false;Status="";return true;
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
             {Status="Нет записи на диск. Проверьте место.";return false;}
@@ -268,14 +280,15 @@ namespace Deathsend
             if(!Active || MissionNumber!=ticket || hp<=0 || hp>=Hull.All[Busy].Armor || Bugs<4)return false;
             return Commit(()=>{Bugs-=4;health[Busy]=Min(Hull.All[Busy].Armor,hp+20);});
         }
-        public bool Snapshot(int ticket,int hp,int shield,int missiles,bool cacheTaken,int defeated)
+        public bool Snapshot(int ticket,int hp,int shield,int missiles,bool cacheTaken,int defeated,int wait,RunRecord run)
         {
             if(!Active || ticket!=MissionNumber || hp<1 || shield<0 || shield>100 ||
                 missiles<0 || missiles>12 || missiles%3!=0 || defeated<0 || defeated>15)return false;
             hp=Min(Hull.All[Busy].Armor,hp);
             cacheTaken|=CacheTaken;defeated|=Defeated;
-            if(health[Busy]==hp && Shield==shield && Missiles==missiles && CacheTaken==cacheTaken && Defeated==defeated)return true;
-            return Commit(()=>{health[Busy]=hp;Shield=shield;Missiles=missiles;CacheTaken=cacheTaken;Defeated=defeated;});
+            if(health[Busy]==hp && Shield==shield && Missiles==missiles && CacheTaken==cacheTaken &&
+                Defeated==defeated && SystemWait==wait && Run.Equals(run))return true;
+            return Commit(()=>{health[Busy]=hp;Shield=shield;Missiles=missiles;CacheTaken=cacheTaken;Defeated=defeated;SystemWait=wait;Run=run;});
         }
     }
 }

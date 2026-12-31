@@ -22,7 +22,7 @@ namespace Deathsend
         void BeginVerification()
         {
             showcase=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsShowcase")>=0;
-            reportPath=Path.Combine(showcase?Path.GetTempPath():Application.persistentDataPath,"Validation",
+            reportPath=Path.Combine(showcase || Environment.GetEnvironmentVariable("DS_QA_TEMP")=="1"?Path.GetTempPath():Application.persistentDataPath,"Validation",
                 Application.isEditor?"Editor":pairProbe?(duelProbe?"Duel":"Race")+(pairHost?"Host":"Guest"):"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
@@ -148,12 +148,12 @@ namespace Deathsend
                 if(!Application.isEditor && (pngs!=frames.Count || pngs<42))
                     throw new InvalidOperationException("Missing captures: "+pngs+" of "+frames.Count);
                 if(airframes.Count>2)throw new InvalidOperationException("Airframe cache over budget");
-                if(flightMs.Count==0 || observedCues!=31)throw new InvalidOperationException("Missing flight or audio cues");
+                if(flightMs.Count==0 || observedCues!=63)throw new InvalidOperationException("Missing flight or audio cues");
                 flightMs.Sort();
                 string timing=FormattableString.Invariant(
                     $"DEATHSEND FLIGHT {Screen.width}x{Screen.height} frames {flightMs.Count} p50 {flightMs[flightMs.Count/2]:F2} ms p95 {flightMs[flightMs.Count*95/100]:F2} ms");
-                string audio=Application.isEditor ? "DEATHSEND CUES 5/5 (mix checked in standalone player)" :
-                    FormattableString.Invariant($"DEATHSEND CUES 5/5 mixer peak {peak:F5}");
+                string audio=Application.isEditor ? "DEATHSEND CUES 6/6 (mix checked in standalone player)" :
+                    FormattableString.Invariant($"DEATHSEND CUES 6/6 mixer peak {peak:F5}");
                 Debug.Log(timing);Debug.Log(audio);
                 if(!Application.isEditor && peak>1)
                     throw new InvalidDataException("Mixer peak above full scale");

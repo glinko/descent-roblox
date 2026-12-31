@@ -20,4 +20,4 @@ PlayerSettings:
     Standalone: com.sector07.deathsend
   scriptingBackend:
     Standalone: 0
-  bundleVersion: 0.8.0
+  bundleVersion: 0.9.0

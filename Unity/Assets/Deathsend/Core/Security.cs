@@ -50,7 +50,7 @@ namespace Deathsend
             foreach(var t in Targets)
             {
                 t.Flash-=StepSeconds;
-                if(t.Alive && t.Guard!=null)t.Guard.Step(this,t,wake);
+                if(t.Alive && t.Guard!=null && !Sleeping)t.Guard.Step(this,t,wake);
             }
         }
     }
