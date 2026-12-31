@@ -120,11 +120,21 @@ namespace Deathsend
                         continue;
                     }
                     bool ceiling=n.Y<-.8f, floor=n.Y>.8f;
-                    uint tone=l.World==Region.Circuit?0xffc163u:cell.B< -1?0xff9054u:cell.B>1?0x9a72ffu:cell.A< -2?0xffb945u:0x49e0ffu;
+                    bool ruin=l.World==Region.Reflection && l.Seed==1;
+                    uint tone=l.World==Region.Reflection?(ruin?0xff5c1fu:0x57d4ffu):l.World==Region.Circuit?0xffc163u:cell.B< -1?0xff9054u:cell.B>1?0x9a72ffu:cell.A< -2?0xffb945u:0x49e0ffu;
                     var panel=ceiling || floor || (cell.A+cell.C)%3!=0 ? wall : light;
-                    panel.Panel(p,u*10,v*10,panel==light?0x8499b0u:0xb8cbe1u);
+                    panel.Panel(p,u*10,v*10,ruin?0x99584au:panel==light?0x8499b0u:0xb8cbe1u);
                     // Offset ribs and service lamps. Small details share static batches.
                     var led=p+n*.16f;
+                    if(ruin)
+                    {
+                        for(int a=0;a<3;a++)
+                        {
+                            var q=led+n*.51f+u*(Rand()*12-6)+v*(Rand()*14-7);
+                            metal.Tri(q,q+v*(Rand()*4+1),q+u*(Rand()*4+1)+n*1.8f,0x482e30);
+                            lit.Rod(q+n*.15f,q+u*2.3f+n*.66f,.12f,0xed5212,4);
+                        }
+                    }
                     metal.Panel(led-u*9.55f,u*.45f,v*10,0x24303f);
                     metal.Panel(led+v*9.55f,u*10,v*.45f,0x182638);
                     metal.Panel(led+v*7.62f,u*10,v*.62f,0x142130);

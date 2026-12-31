@@ -200,6 +200,7 @@ namespace Deathsend
             if(Silent)StepQuiet(cmd);
             if(Prism)StepIris();
             Target hit=Inspect();
+            if(cmd.Scan || Analysing)ScanField(cmd.Scan);
             if(P.Gun.Step(cmd.Fire && !Racing, !HotMetal || Ticks%2==0))
             {
                 if(Smelting)AddHeat(.017f);

@@ -6,7 +6,7 @@ using static System.MathF;
 
 namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig, Stories }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig, Stories, Notes }
     public struct Frame
     {
         public float Dt, Wheel;
@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Atlas, Rig, Stories, Next, Previous, Wing, Body;
+        public bool Atlas, Rig, Notes, Stories, Next, Previous, Wing, Body;
         public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
@@ -85,7 +85,7 @@ namespace Deathsend
             if(CanPlan)reserved=Planned%Hull.Hold+1;
         }
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => Mode==ScreenMode.Stories || ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => Mode==ScreenMode.Notes || Mode==ScreenMode.Stories || ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -236,6 +236,8 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
+            if(mode==ScreenMode.Notes){ReadNotes(f);Camera();return;}
+            if((mode==ScreenMode.Bay && !Inspect || mode==ScreenMode.Archive) && f.Notes){OpenNotes();Camera();return;}
             if(mode==ScreenMode.Stories){ReadStories(f);Camera();return;}
             if(mode==ScreenMode.Bay && !Inspect && f.Stories){OpenStories();Camera();return;}
             if(ConsoleOpen){ReadConsole(f);Camera();return;}

@@ -42,10 +42,10 @@ namespace Deathsend
             }
             if(g.StoryPoint==4)
             {
-                for(int j=0;j<8;j++)
+                for(int j=0;j<5;j++)
                 {
-                    var c=Level.DuetPrison+Y*(j*1.7f-6);
-                    LoopAt(c,Rot(X,90),8+.36f*Sin(t*6+j),g.SavingPilot?0x6aeefcu:0xff4f83u);
+                    var c=Level.DuetPrison+Y*(j*3-6);
+                    v.Mesh("hairline",c,Rot(X,90),new Vector3(8+.36f*Sin(t*6+j)),g.SavingPilot?0x46afcfu:0xff4f83u);
                 }
                 if(g.SavingPilot)Wire(g.Friend,Level.DuetPrison+Y*5,.15f,0xb4fff7);
             }

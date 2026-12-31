@@ -11,7 +11,26 @@ namespace Deathsend
             int n=framesInStage,index=stage-36;
             var s=session;
             void Input(Frame f)=>s.Update(f,w,h);
-            if(n==1)Input(new Frame{Stories=true});
+            if(n==1)
+            {
+                if(index==4)Input(new Frame{Notes=true});
+                else Input(new Frame{Stories=true});
+            }
+            if(index==4 && n==2){Input(new Frame{Back=true});Input(new Frame{Stories=true});}
+            if(index==4 && n==13)Capture("mirror-dock");
+            if(index==4 && n>12 && n<=28)
+            {
+                for(int i=0;i<8;i++)Input(new Frame{Dt=Sortie.StepSeconds,Controls=new Command{Scan=true}});
+                if(n==22)Capture("mirror-scan");
+                if(n==28 && !s.Profile.Atlas.Knows(Finding.Shipyard))throw new InvalidOperationException("Dock scan");
+                return;
+            }
+            if(n>28 && index==4 && s.Mode==ScreenMode.Notes)
+            {
+                if(++reportFrames==9)Capture("field-log");
+                if(reportFrames>=12){Input(new Frame{Back=true});Next();}
+                return;
+            }
             if(n==2)for(int i=0;s.Page!=index && i<Session.Pages.Length;i++)Input(new Frame{Next=true});
             if(n==4)Input(new Frame{Action=true});
             if(n==6)Input(new Frame{Chart=true});
@@ -33,12 +52,22 @@ namespace Deathsend
                 if(reportFrames==7)
                 {
                     Log?.Invoke($"DEATHSEND STORY {g.Kind} ticks={g.Ticks} kills={g.Kills} armor={g.P.Armor} hits={g.MachineHits}");
-                    Input(new Frame{Action=true});Next();
+                    Input(new Frame{Action=true});
+                    if(index==4)Input(new Frame{Notes=true});else Next();
                 }
                 return;
             }
             if(n>=3200 || !s.InFlight)throw new InvalidOperationException($"{g.Kind} stalled {g.StoryPoint} {g.P.Pos} -> {g.Hint} {g.Goal} {g.Lock?.Type} t={g.Time}");
             for(int i=0;i<8 && s.InFlight;i++)Input(FlyStory(g));
+            if(g.MirrorRun)
+            {
+                if(g.StoryPoint==0)Capture("mirror-dock");
+                if(g.Wrecked && g.LensTime>1)Capture("mirror-ruins");
+                if(g.StoryPoint==4 && g.Aligned)
+                {
+                    Capture("mirror-home");if(!s.Cockpit)Input(new Frame{Camera=true});
+                }
+            }
             if(g.Maker)
             {
                 if(g.StoryPoint==0 && g.P.Pos.Z> -60)Capture("maker-approach");

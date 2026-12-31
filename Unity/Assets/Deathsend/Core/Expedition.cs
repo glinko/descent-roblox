@@ -13,9 +13,9 @@ namespace Deathsend
     public enum Tool { None, Echo, Veil, Ward, Jump, Menders, Snare }
 
     // Discovery is account-wide. Keep the legacy flight checkpoint and its rollback independent.
-    public sealed class Expedition
+    public sealed partial class Expedition
     {
-        const int Worlds=9, Hulls=6, Fields=Worlds+Hulls*2+12;
+        const int Worlds=9, Hulls=6, LegacyFields=Worlds+Hulls*2+12, Fields=LegacyFields+5;
         readonly string path;
         readonly int owner;
         bool dirty, recovery, blocked;
@@ -50,11 +50,12 @@ namespace Deathsend
                 var lines=File.ReadAllLines(name);
                 if(lines.Length!=2 || lines[1]!=Stamp(lines[0]).ToString("X8"))return false;
                 var items=lines[0].Split(' ');
-                if(items.Length!=Fields+2 || items[0]!="ATLAS1" || items[1]!=owner.ToString())return false;
+                bool old=items.Length==LegacyFields+2 && items[0]=="ATLAS1";
+                if(!old && (items.Length!=Fields+2 || items[0]!="ATLAS2") || items[1]!=owner.ToString())return false;
                 var values=new int[Fields];
-                for(int i=0;i<Fields;i++)
+                for(int i=0;i<items.Length-2;i++)
                 {
-                    if(!int.TryParse(items[i+2],out int v) || v<0 || v>(i<Worlds?255:i<Finds?6:
+                    if(!int.TryParse(items[i+2],out int v) || v<0 || v>(i>=LegacyFields?JournalLimit(i):i<Worlds?255:i<Finds?6:
                         i==Finds?511:i==Lessons?120:i==Loads?999:i==Hold?9:i==Salvage?3:i==CampaignTimer?int.MaxValue:i==EscortTimer?6:i>Salvage?4200:1))return false;
                     values[i]=v;
                 }
@@ -71,7 +72,7 @@ namespace Deathsend
             if(blocked){WriteError=true;return false;}
             try
             {
-                var line="ATLAS1 "+owner+" "+string.Join(" ",data);
+                var line="ATLAS2 "+owner+" "+string.Join(" ",data);
                 using(var stream=new FileStream(path+".next",FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     using var writer=new StreamWriter(stream);

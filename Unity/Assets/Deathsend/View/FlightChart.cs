@@ -26,6 +26,7 @@ namespace Deathsend
             if(previous!=null){Yaw=previous.Yaw;Pitch=previous.Pitch;}
             game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
             lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
+            if(g.MirrorRun)foreach(var pair in g.OtherLayer.Tunnels)lines.Add(pair);
             if(g.Silent)
             {
                 if(briefing)
@@ -137,7 +138,9 @@ namespace Deathsend
             foreach(var e in lines)
             {
                 var a=Project(e.A);var b=Project(e.B);
-                Stroke(a,b,10,Ink);Stroke(a,b,5,0x496d87);Node(a,3,Muted);Node(b,3,Muted);
+                bool ghost=game.MirrorRun && !map.Tunnels.Contains(e);
+                uint track=game.MirrorRun?(ghost!=game.Wrecked?0xca7744u:0x3c9fd1u):0x496d87u;
+                Stroke(a,b,ghost?5:10,Ink);Stroke(a,b,ghost?2:5,track);Node(a,ghost?1:3,Muted);Node(b,ghost?1:3,Muted);
             }
             if(race)
             {
@@ -167,6 +170,7 @@ namespace Deathsend
             foreach(var gate in game.Portals)Node(Project(gate.At),6,gate.Live?0xbb91ffu:Muted);
             foreach(var bay in map.Secrets)if(bay.Open)Node(Project(bay.Cache),4,Green);
             if(game.Partner)Node(Project(game.Friend),4,0x73a8ff);
+            if(game.MirrorRun)foreach(var knot in Level.Knots)Node(Project(knot),4,White);
             if(game.Maker)foreach(var t in game.Targets)if(t.Alive)Node(Project(t.Pos),t.Guard==null?6:3,Gold);
             if(game.Smelting)
             {

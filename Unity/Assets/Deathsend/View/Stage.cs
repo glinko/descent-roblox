@@ -56,6 +56,7 @@ namespace Deathsend
             if(game.ReturningHome)ReturnFlight(s,view);
             if(game.Duet)InsideDuet(s,view);
             if(game.Maker)MakerFlight(s,view);
+            if(game.MirrorRun)MirrorRunFlight(s,view);
             if(game.Smelting)FoundryFlight(s,view);
             if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);

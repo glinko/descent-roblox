@@ -26,7 +26,10 @@ namespace Deathsend
                 new[]{"Выше 60% лазер остывает медленнее.","На 100% корпус получает урон.","Q или E    Сбросить Клеща","Голубое кольцо снимает жар."}),
             new FlightPage("Сердце кузницы","FURNACE   /   АРХИТЕКТОР","Он собирал наши корабли. Теперь он разбирает их на металл.",
                 new[]{"Сбейте три генератора","Войдите в боковые шахты","Найдите сердце внутри","Улетайте по синему следу"},
-                new[]{"Огонь с расстояния до 85 м.","Красный луч отмечает удар.","М    Карта меняется в бою.","После взрыва у вас 48 секунд."})
+                new[]{"Огонь с расстояния до 85 м.","Красный луч отмечает удар.","М    Карта меняется в бою.","После взрыва у вас 48 секунд."}),
+            new FlightPage("Зеркало","СЕКТОР 07   /   ДВА СЛОЯ","Несущий луч ведёт в наш ангар. На второй частоте он уже разрушен.",
+                new[]{"F    Забрать фазовую линзу","Tab    Сменить слой в полёте","F    Подключиться к реле","Вернуться в целый ангар"},
+                new[]{"Золото отмечает обломки.","Голубой слой хранит станцию.","Если выход занят, ищите кольцо.","M    Посмотреть оба слоя."})
         };
         public static FlightPage BookFor(Activity mission)=>Pages[(int)mission-(int)Activity.ReturnFlight];
         public static string ChapterName(Activity mission)=>BookFor(mission).Name;
@@ -41,6 +44,7 @@ namespace Deathsend
         }
         internal void ReadStories(Frame f)
         {
+            if(f.Notes){OpenNotes();return;}
             if(f.Back || f.Stories){Mode=ScreenMode.Bay;return;}
             if(f.Left || f.Previous)Page=(Page+Pages.Length-1)%Pages.Length;
             if(f.Tab || f.Next || f.Right)Page=(Page+1)%Pages.Length;
@@ -111,7 +115,8 @@ namespace Deathsend
                 Text(Session.Pages[i].Name,a+60,z+10,18,i<=p.Chapters?White:Muted,active);
                 Text(i<p.Chapters?"OK":i>p.Chapters?"—":"›",a+336,z+12,15,i<p.Chapters?Cyan:Gold,true,1);
             }
-            Text("W / S     Выбор вылета",x+33,y+554,16,Muted);
+            Text("W / S   Выбор      •      F5   Журнал",x+33,y+554,16,Muted);
+            if(ui==null && Hit(x+180,y+540,188,44)){s.OpenNotes();return;}
             float left=x+444;
             Text(b.Region,left,y+128,15,0xd2b3ff,true);Text(b.Name,left,y+160,32,White,true);
             Text(done?"ЗАПИСЬ В АРХИВЕ":!ready?"ЗАКРЫТО":!received?"НУЖЕН КОНТЕЙНЕР":p.ChapterPoint>0?"СИГНАЛ СОХРАНЁН":"ВЫЛЕТ ДОСТУПЕН",left,y+211,14,ready && received?Cyan:Gold,true);
@@ -139,6 +144,7 @@ namespace Deathsend
                 ui.Text(g.StoryRadio,x,s.Height-152,16,White,.5f);
             }
             if(g.Maker)MakerHud(s,ui);
+            if(g.MirrorRun)MirrorRunHud(s,ui);
             if(g.Smelting)FurnaceHud(s,ui);
             if(g.Duet)
             {

@@ -390,7 +390,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Atlas=Press(K.F2),Rig=Press(K.F3),Stories=Press(K.F4),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
+                Atlas=Press(K.F2),Rig=Press(K.F3),Stories=Press(K.F4),Notes=Press(K.F5),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
                 Wing=Press(K.B),Body=Press(K.V),Silence=Press(K.Z),Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
@@ -405,7 +405,7 @@ namespace Deathsend
                         wing && (Press(K.Alpha6)||Press(K.Keypad6))?WingOrder.Operate:WingOrder.None,
                     SlotA=Press(K.Alpha7)||Press(K.Keypad7)||!wing && (Press(K.Alpha3)||Press(K.Keypad3)),
                     SlotB=Press(K.Alpha8)||Press(K.Keypad8)||!wing && (Press(K.Alpha4)||Press(K.Keypad4)),
-                    Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
+                    Scan=Input.GetKey(K.L),Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
             };
             if(ignoreMouse) f.Delta=N.Vector2.Zero;
             if(review)

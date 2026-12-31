@@ -14,6 +14,8 @@ partial class Run
     static void Main(string[] args)
     {
         if(Array.IndexOf(args,"--path")>=0){CheckFullRoute();return;}
+        CheckReflection();
+        if(Array.IndexOf(args,"--mirror")>=0)return;
         CheckArchitect();
         if(Array.IndexOf(args,"--maker")>=0)return;
         CheckFurnace();

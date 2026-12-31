@@ -41,6 +41,7 @@ namespace Deathsend
                 L(p.X+r,p.Y,p.X,p.Y+r,color);L(p.X,p.Y+r,p.X-r,p.Y,color);
             }
             void Help() { s.Behind=s.Mode; s.Mode=ScreenMode.Help; }
+            if(s.Mode==ScreenMode.Notes){LogPanel(s,ui);return;}
             if(s.Mode==ScreenMode.Stories){StoryPanel(s,ui);return;}
             if(s.ConsoleOpen){ConsolePanel(s,ui);return;}
             if(s.Mode==ScreenMode.Bay)
@@ -354,7 +355,7 @@ namespace Deathsend
                         a.BoreMask>0?$"Принято сигналов    {Continuity.Scans(a.BoreMask)} / 3    •    Продолжите поиск":"Найдите три скважины в глубине A-17",
                     a.IrisCleared?"Матка замолчала. Ирис передаёт координаты":
                     a.ChoirMask==3?"Открыт путь к сердцу Ириса":a.ChoirMask>0?"Остался один хор":"Ирис ждёт ответа из глубины A-17",
-                    a.HasParcel?"Поднят контейнер с вашим кодом   /   "+a.Code:a.QuietRecord==1?"Сигнал у стекла":"Подайте импульс в темноте"};
+                    a.DeliveredParcel?"Контейнер доставлен. Продолжение в F4":a.HasParcel?"Поднят контейнер с вашим кодом   /   "+a.Code:a.QuietRecord==1?"Сигнал у стекла":"Подайте импульс в темноте"};
                 for(int i=0;i<names.Length;i++)
                 {
                     bool done=i==10?a.HasParcel:i==9?a.IrisCleared:i==8?a.ContactLogged:i==7?a.Power!=GridPower.Off:i==6?a.ShiftCleared:i==5?a.EscortPaid:i==0?a.Unlocked:i==4?a.Lift:a.Completed>=i;
@@ -364,7 +365,7 @@ namespace Deathsend
                     T(lines[i],x+202,yy+6,17,done?White:Muted);
                 }
                 T($"Доставки    {a.Completed}       /       Потеряно корпусов    {a.Losses}       /       Создано разумов    {a.Generation}",x,y+450,16,Gold);
-                T("Данные этого узла хранятся на компьютере.",x,y+473,15,Muted);
+                T("L    Сканировать в полёте     /     F5    Бортовой журнал",x,y+473,15,Cyan);
                 Button("В АНГАР     /     ESC",x,y+516,765,53,()=>s.Mode=ScreenMode.Bay,true);
                 return;
             }
@@ -515,6 +516,7 @@ namespace Deathsend
             if(game.Prism)IrisHud(s,ui);
             if(game.Silent)QuietHud(s,ui);
             if(game.Story)StoryHud(s,ui);
+            if(game.Analysing)ScanHud(s,ui);
             if(game.Listening)Receiver(s,ui);
             if(game.Cooling)CoolingHud(s,ui);
             if(game.FullThrust)
