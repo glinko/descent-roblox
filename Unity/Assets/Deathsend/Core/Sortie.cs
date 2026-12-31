@@ -58,6 +58,7 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Shifting){ChooseShiftPath();return;}
             if(LoadedRun)
             {
                 SetBypass(!Run.Bypass);
@@ -105,7 +106,8 @@ namespace Deathsend
             A=new Target(Actor.Relay,Level.RelayA,140,3.8f);
             B=new Target(Actor.Relay,Level.RelayB,140,3.8f);
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
-            if(Escorting)StartEscort();
+            if(Shifting || Sprint)StartShift();
+            else if(Escorting)StartEscort();
             else if(Drill)StartDrill(cargo);
             else if(Custom) StartMode(location);
             else if(Free)
@@ -173,13 +175,13 @@ namespace Deathsend
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
             Target hit=Inspect();
-            if(P.Gun.Step(cmd.Fire && Kind!=Activity.Racing))
+            if(P.Gun.Step(cmd.Fire && !Racing))
             {
                 LaserEnd=Aim; Beam=.065f; Audio?.Invoke(Cue.Laser);
                 if(hit!=null) Damage(hit,Laser.Damage,Aim);
                 else Burst(Aim,0xffae53,5,6);
             }
-            if(cmd.Salvo && SalvoDelay<=0 && Kind!=Activity.Racing)
+            if(cmd.Salvo && SalvoDelay<=0 && !Racing)
             {
                 if(P.Missiles<3) Say("Нет ракет");
                 else if(Lock==null || !Lock.Alive) Say("Наведите прицел на цель");
@@ -222,7 +224,7 @@ namespace Deathsend
             if(!Ended && Ticks%8==0)
             {
                 var point=Goal;
-                if(Kind==Activity.Racing && Vector3.Dot(P.Pos-point,Map.Directions[Gate])>=0)point-=Map.Directions[Gate]*12;
+                if(Racing && Vector3.Dot(P.Pos-point,Map.Directions[Gate])>=0)point-=Map.Directions[Gate]*12;
                 Hint=Guidance.Guide(P.Pos,point);
             }
         }

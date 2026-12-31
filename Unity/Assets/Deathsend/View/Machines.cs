@@ -124,7 +124,7 @@ namespace Deathsend
             void Beam(Vector3 a,Vector3 b,float w,uint c)=>v.Mesh("orb",(a+b)/2,Face(b-a),new Vector3(w,w,Distance(a,b)*.53f),c);
             void Ring(Vector3 a,Quaternion q,float r,uint c)=>v.Mesh("ring",a,q,new Vector3(r),c);
             void Orb(Vector3 a,float size,uint c)=>v.Mesh("orb",a,I,new Vector3(size),c);
-            if(s.Kind==Activity.Racing)
+            if(s.Racing)
             {
                 for(int i=0;i<s.Map.Gates.Count;i++)
                 {

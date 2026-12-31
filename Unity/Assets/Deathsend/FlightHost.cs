@@ -84,6 +84,7 @@ namespace Deathsend
             session.Play=PlayEffect;
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
+            Add("shale",Stage.Shale());
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());
             foreach(var fit in Stage.Fittings())Add(fit.Key,fit.Value,fit.Key=="visor"?3:fit.Value.Glow?4:2);
             var plume=new Geometry();
@@ -283,7 +284,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,

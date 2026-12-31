@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Network, Erase, Location, Haul, Escort;
+        public bool Network, Erase, Location, Haul, Escort, Shift;
     }
     public sealed partial class Session
     {
@@ -31,8 +31,15 @@ namespace Deathsend
         public string PlaceName=>Landscape==Region.Hollow?"Астероид A-17":Landscape==Region.Nexus?"Станция NEXUS":"Станция 07";
         public void ChangeLocation()
         {
-            if(Choice==Activity.Racing)Rift=!Rift;
+            if(ShiftSelected)ChangeShift();
+            else if(Choice==Activity.Racing)Rift=!Rift;
             else if(Free)Landscape=Landscape==Region.Sector?Region.Hollow:Landscape==Region.Hollow?Region.Nexus:Region.Sector;
+        }
+        public bool ShiftSelected=>Choice==Activity.Shift || Choice==Activity.Evacuation;
+        public void ChangeShift()
+        {
+            if(!Profile.RecorderSaved){Notice("Доставьте самописец к шлюзу в «Сдвиге»");return;}
+            Choose(Choice==Activity.Shift?Activity.Evacuation:Activity.Shift);
         }
         public bool Free=>Choice==Activity.Explore;
         public bool Inspect {get;private set;}
@@ -110,6 +117,7 @@ namespace Deathsend
         public void Notice(string text) { Message=text; MessageTime=4; }
         public void Choose(Activity a)
         {
+            if(a==Activity.Evacuation && !Profile.RecorderSaved)a=Activity.Shift;
             if(Choice!=a)reserved=0;
             Choice=a; MessageTime=0;
             if(a==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
@@ -152,6 +160,7 @@ namespace Deathsend
                     Notice(Profile.Status.Length>0?Profile.Status:"Восстановите корпус или смените его");return;
                 }
             }
+            if(Choice==Activity.Evacuation && !Profile.RecorderSaved){Choose(Activity.Shift);return;}
             if(Choice==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
             Save(); Game=new Sortie(Hull,Choice,Profile,false,Free?Landscape:Rift?Region.Rift:Region.Circuit,Planned); boostFov=0;
             Game.Audio=cue=>{if(!Quiet)Play?.Invoke(cue);};
@@ -221,7 +230,7 @@ namespace Deathsend
             {
                 if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
                 else if(f.Chart || f.Action)Resume();
-                else if(f.Tab && Game.LoadedRun){Game.ToggleRoute();RefreshChart();}
+                else if(f.Tab && (Game.LoadedRun || Game.CanDivert)){Game.ToggleRoute();RefreshChart();}
                 else Chart.Turn(f);
             }
             else if(mode==ScreenMode.ConfirmLoss)
@@ -255,9 +264,10 @@ namespace Deathsend
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
                 if(f.Cargo)CycleLoad();
                 if(f.Location)ChangeLocation();
+                if(f.Shift)Choose(Activity.Shift);
                 if(f.Escort)Choose(Activity.Escort);
                 if(f.Haul)Choose(Activity.Haul);
-                if(f.Tab) Choose((Activity)(((int)Choice+1)%7));
+                if(f.Tab) Choose(ShiftSelected?Activity.Meltdown:(Activity)((int)Choice+1));
                 if(f.Action)
                 {
                     if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);

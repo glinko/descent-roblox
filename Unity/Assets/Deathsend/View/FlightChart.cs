@@ -24,7 +24,21 @@ namespace Deathsend
             if(previous!=null){Yaw=previous.Yaw;Pitch=previous.Pitch;}
             game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
             lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
-            Meters=g.Guidance.Trace(position,goal,route);
+            if(g.CanDivert)
+            {
+                int Via(Vector3 point,List<Vector3> path)
+                {
+                    int here=g.Map.Trace(position,point,path);
+                    if(point==Level.Origin)return here;
+                    var tail=new List<Vector3>();
+                    int after=g.Map.Trace(point,Level.Origin,tail);
+                    path.AddRange(tail);
+                    return here<0 || after<0?-1:here+after;
+                }
+                Meters=Via(goal,route);
+                OtherMeters=Via(g.Salvage?(g.CalderaPassed?Level.Origin:Level.Basin):Level.Lens,alternative);
+            }
+            else Meters=g.Guidance.Trace(position,goal,route);
             if(g.LoadedRun)OtherMeters=g.Alternate.Trace(position,goal,alternative);
         }
         public void Turn(Frame f)
@@ -41,7 +55,7 @@ namespace Deathsend
             float x=m-512,y=mid-280,r=m+201;
             var map=game.Map;
             bool race=map.Course;
-            string world=race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
+            string world=game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
             ui.Rect(0,0,2*m,2*mid,Ink,.86f);
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
@@ -113,6 +127,21 @@ namespace Deathsend
                     Stroke(Ping(i),Ping(i+1),2.5f,0xff6554);
                 }
             }
+            if(map.World==Region.Fault)
+            {
+                Node(Project(Level.Origin),6,0xb088ff);
+                if(map.Sealed)
+                {
+                    var stop=Project(Level.Fracture);
+                    Stroke(stop-new Vector2(8,8),stop+new Vector2(8,8),4,0xff6749);
+                    Stroke(stop-new Vector2(8,-8),stop+new Vector2(8,-8),4,0xff6749);
+                }
+                if(game.CanDivert)
+                {
+                    Node(Project(Level.Basin),5,0x7cf8d4);
+                    Node(Project(Level.Lens),6,0xffbe54);
+                }
+            }
             var target=Project(goal);
             for(int i=0;i<4;i++)
             {
@@ -136,6 +165,27 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.CanDivert)
+            {
+                ui.Text("ВЫХОД ИЗ ШАХТЫ",r,y+7,15,Green,0,true);
+                ui.Text($"До закрытия    {game.Remaining:F1} с",r,y+46,22,White,0,true);
+                for(int i=0;i<2;i++)
+                {
+                    bool selected=game.Salvage==(i==1);
+                    float top=y+100+i*91;
+                    uint c=selected?Green:Gold;
+                    ui.Rect(r,top,308,78,0x0e2231);
+                    ui.Rect(r,top,3,78,c);
+                    ui.Text(i==1?"САМОПИСЕЦ":game.CalderaPassed?"К ШЛЮЗУ":"КАЛЬДЕРА",r+14,top+12,16,c,0,true);
+                    ui.Text((selected?Meters:OtherMeters)+" м",r+292,top+12,17,White,1,true);
+                    ui.Text(i==0?"Уйти без записи":"Запись откроет заезд",r+14,top+43,16,Muted);
+                }
+                ui.Text("×    ГЛАВНАЯ ШАХТА ЗАВАЛЕНА",r,y+302,15,0xff8050,0,true);
+                ui.Text("Бирюзовая линия — ваш маршрут",r,y+350,16,Green);
+                ui.Text("Золотая — второй путь к шлюзу",r,y+382,16,Gold);
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид     /     Esc    Пауза",x,y+513,16,Muted);
+                return;
             }
             if(game.LoadedRun)
             {
@@ -164,7 +214,7 @@ namespace Deathsend
             ui.Text("ТЕКУЩАЯ ЦЕЛЬ",r,y+7,15,Green,0,true);
             ui.Text(game.Objective,r,y+51,game.Escorting?17:20,White,0,true);
             ui.Text(Meters<0?"Маршрут недоступен":$"По коридорам   ≈ {Meters} м",r,y+90,17,Muted);
-            string[] labels={"Ваш корабль","Следующий участок","Цель",race?"Оставшиеся ворота":map.World==Region.Sector?"Шлюз":"Портал"};
+            string[] labels={"Ваш корабль","Следующий участок","Цель",race?"Оставшиеся ворота":map.World==Region.Sector || game.Shifting?"Шлюз":"Портал"};
             uint[] colors={White,Green,Gold,race?Gold:0xb088ff};
             for(int i=0;i<labels.Length;i++)
             {
@@ -184,7 +234,13 @@ namespace Deathsend
             }
             ui.Rect(r,y+313,308,1,0x35546a);
             string title,one,two;
-            if(game.Escorting)
+            if(game.Shifting)
+            {
+                title=game.Carrying?"ЗАПИСЬ НА БОРТУ":"ПРОПАЛ СИГНАЛ";
+                one=game.Carrying?$"До закрытия    {game.Remaining:F1} с":"Идите вниз по главной шахте.";
+                two=game.Carrying?"Возвращайтесь к шлюзу.":"У буровой снизьте скорость.";
+            }
+            else if(game.Escorting)
             {
                 title="РАЗРЫВ   /   "+game.Callsign;
                 one=$"Транспорт   {game.Separation:F0} м   /   "+game.OrderText;

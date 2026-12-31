@@ -130,6 +130,7 @@ partial class Run
     sealed class DrawCheck : IStage,IOverlay
     {
         public int Meshes,Labels;
+        public bool RecorderPoints,CourseUnlocked;
         public void Mesh(string key,Vector3 p, Quaternion q, Vector3 scale,uint tint,TailPose tail=default)
         {
             if(!float.IsFinite(p.LengthSquared()+q.LengthSquared()+scale.LengthSquared()+tail.D.LengthSquared()) ||
@@ -143,6 +144,8 @@ partial class Run
         public void Text(string text,float x,float y,float size,uint color,float anchor,bool bold)
         {
             if(!float.IsFinite(x+y+size+anchor))throw new Exception("Label "+text);
+            RecorderPoints|=text.Contains("+750");
+            CourseUnlocked|=text.Contains("ЗАЕЗД ОТКРЫТ");
             Labels++;
         }
         public void Line(float x,float y,float a,float b,float size,uint color)
@@ -163,13 +166,19 @@ partial class Run
             {
                 path.Tick(size.Item1,size.Item2);
                 draw.Meshes=draw.Labels=0;
+                draw.RecorderPoints=draw.CourseUnlocked=false;
                 Stage.Draw(session,draw);
                 Interface.Draw(session,draw);
+                if(session.Mode==ScreenMode.Report && session.Game.State==Phase.Won && session.Game.Carrying)
+                {
+                    Require(draw.RecorderPoints==(session.Game.Kind==Activity.Meltdown),"points only in Meltdown");
+                    Require(draw.CourseUnlocked==session.Game.Shifting,"timed course only in Shift");
+                }
                 Require(draw.Meshes>0 && draw.Labels>0 && float.IsFinite(session.Forward.Length()),"draw commands");
                 frames++;
             }
             Require(session.Record>0 && cameras.Count>=42,"all planned views and extraction");
-            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis and Meltdown, {frames} frame updates, {cameras.Count} view states");
+            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, Meltdown, Escort and Shift, {frames} frame updates, {cameras.Count} view states");
         }
     }
     static void CheckRatesAndMenus()
@@ -338,7 +347,7 @@ partial class Run
         while(!s.Ended && s.Ticks<stop)
         {
             var p=s.P;var dest=s.Hint;
-            if(s.Kind==Activity.Racing && Distance(p.Pos,s.Goal)<12)dest=s.Goal+s.Map.Directions[s.Gate]*4;
+            if(s.Racing && Distance(p.Pos,s.Goal)<12)dest=s.Goal+s.Map.Directions[s.Gate]*4;
             var direction=Unit(dest-p.Pos);
             Target target=null;
             foreach(var t in s.Targets)

@@ -50,6 +50,7 @@ namespace Deathsend
             float t=game.Time;
             view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
             if(game.Custom || game.Free) Devices(game,view);
+            if(game.Shifting)FaultEffects(game,view);
             if(game.Escorting && game.CourierHP>0 && game.Separation<175 && Distance(s.Eye,game.Courier)>2.7f)DrawCourier(game,view);
             if(game.SystemsEnabled)Systems(game,view,!s.Cockpit && Distance(s.Eye,p.Pos)>4);
             if(game.Map.World==Region.Sector && Distance(p.Pos,Level.Core)<145)

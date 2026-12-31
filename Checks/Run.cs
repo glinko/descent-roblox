@@ -13,6 +13,7 @@ partial class Run
     }
     static void Main()
     {
+        CheckShift();
         CheckEscort();
         CheckSystems();
         CheckFleet();

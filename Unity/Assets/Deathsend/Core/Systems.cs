@@ -27,7 +27,7 @@ namespace Deathsend
     public sealed partial class Sortie
     {
         public const float SonarRange=185, ClawRange=30;
-        public bool SystemsEnabled=>!Paired && Kind!=Activity.Racing && !Ended;
+        public bool SystemsEnabled=>!Paired && !Racing && !Ended;
         public SystemSpec Spec=>SystemSpec.For(P.Ship);
         int activeUntil,nextSystem;
         public int Cooldown=>Math.Max(0,nextSystem-Ticks);

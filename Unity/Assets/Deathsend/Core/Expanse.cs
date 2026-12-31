@@ -7,8 +7,8 @@ namespace Deathsend
         public static readonly Vector3 Foundry=At(9,-5,-8), Lens=At(-10,-6,8),
             Sill=At(0,5,1), Radiator=At(-11,4,0), Basin=At(8,-6,8), Spindle=At(0,0,-3);
         public bool Lift=>World==Region.Hollow && Cells.Contains(Cell.At(Sill));
-        public bool Course=>World==Region.Circuit || World==Region.Rift;
-        public string CourseName=>World==Region.Rift?"РАЗЛОМ":"ВЕРТИКАЛЬ";
+        public bool Course=>Sprint || World==Region.Circuit || World==Region.Rift;
+        public string CourseName=>Sprint?"ЭВАКУАЦИЯ":World==Region.Rift?"РАЗЛОМ":"ВЕРТИКАЛЬ";
         static Cell N(int a,int b,int c)=>new Cell(a,b,c);
 
         void ExtendSector()
