@@ -8,7 +8,7 @@ namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
     public enum Cue { Laser, Hit, Shield, Hull, Radio, System, Fork, Crown, Spiral, Answer }
-    public enum Actor { Relay, Drone, Sentry, Core, Listener }
+    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent }
     public sealed class Target
     {
         public Actor Type;
@@ -16,7 +16,8 @@ namespace Deathsend
         public float Radius,Hp,MaxHp,Flash;
         public Guard Guard;
         public bool Alive => Hp>0;
-        public bool Hostile => Type==Actor.Listener || Type==Actor.Drone || Type==Actor.Sentry;
+        public bool Alien => Type>=Actor.Listener;
+        public bool Hostile => Alien || Type==Actor.Drone || Type==Actor.Sentry;
         public Target(Actor type,Vector3 pos,float hp,float r)
         {Type=type; Pos=Home=pos; MaxHp=Hp=hp; Radius=r;}
     }
@@ -58,6 +59,7 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Prism){SwitchChoir();return;}
             if(Listening){TuneNext();return;}
             if(Cooling){SwitchFeed();return;}
             if(Shifting){ChooseShiftPath();return;}
@@ -110,7 +112,8 @@ namespace Deathsend
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
             if(Cooling || (Map?.World==Region.Sector && !Paired && Kind!=Activity.Deathmatch))
                 ConfigureSector();
-            if(Listening)StartSignal();
+            if(Prism)StartIris();
+            else if(Listening)StartSignal();
             else if(Cooling)StartCooling();
             else if(Shifting || Sprint)StartShift();
             else if(Escorting)StartEscort();
@@ -181,6 +184,7 @@ namespace Deathsend
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
             if(Listening)StepListener();
+            if(Prism)StepIris();
             Target hit=Inspect();
             if(P.Gun.Step(cmd.Fire && !Racing))
             {
@@ -201,6 +205,7 @@ namespace Deathsend
                 }
             }
             for(int i=Shots.Count-1;i>=0;i--) if(Advance(Shots[i])) Shots.RemoveAt(i);
+            if(Prism && (HeartSilent || Guardian?.Alive==false))Shots.Clear();
             if(Escorting && (P.Armor<=0 || CourierHP<=0)){LoseEscort();return;}
             if(P.Armor<=0)
             {
@@ -250,7 +255,7 @@ namespace Deathsend
                 if(contact<dist) { dist=contact; first=t; }
                 Vector3 delta=t.Pos-P.Pos;
                 float dot=Vector3.Dot(Unit(delta),dir);
-                if(dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
+                if((!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
                 { Lock=t; best=dot; }
             }
             if(Map.World==Region.Sector && (Free || !Reactor.Alive || Custom))
@@ -264,9 +269,12 @@ namespace Deathsend
         void Damage(Target t,float damage,Vector3 at)
         {
             if(t==Reactor && State!=Phase.Reactor) {Say("Защита активна. Отключите узлы");return;}
+            if(Prism && Protected(t)){Burst(at,0xaa80ff,5,7);return;}
             if(t.Type==Actor.Listener && !CoreOpen){Burst(at,0xa0bdff,4,8);return;}
             t.Guard?.Hit(this,t);
+            float previous=t.Hp;
             t.Hp=Max(0,t.Hp-damage); t.Flash=.095f; Confirm=.13f;
+            if(Prism)IrisHit(t,previous);
             Audio?.Invoke(Cue.Hit);
             Burst(at,0xff853e,t.Alive?7:48,t.Alive?11:28);
             if(t.Alive) return;
@@ -292,6 +300,15 @@ namespace Deathsend
                 else Say("Узел отключён");
             }
         }
+        void HurtPilot(float raw,Vector3 next)
+        {
+            float damage=Using(Ability.Plates)?Ceiling(raw*.25f):raw;
+            float shield=Min(damage,P.Shield);
+            P.Shield-=shield; P.Armor=Max(0,P.Armor-(damage-shield));
+            if(LoadedRun)record.Damage+=(int)damage;
+            Hurt=.28f; Audio?.Invoke(shield>0?Cue.Shield:Cue.Hull);
+            Burst(next,shield>0?0x48ccffu:0xff5c38u,10,8);
+        }
         bool Advance(Projectile shot)
         {
             shot.Age+=StepSeconds;
@@ -313,12 +330,7 @@ namespace Deathsend
             { Damage(shot.Lock,15,next); return true; }
             if(!rocket && Distance(next,P.Pos)<Pilot.Radius+.38f)
             {
-                float damage=Using(Ability.Plates)?Ceiling(shot.Damage*.25f):shot.Damage;
-                float shield=Min(damage,P.Shield);
-                P.Shield-=shield; P.Armor=Max(0,P.Armor-(damage-shield));
-                if(LoadedRun)record.Damage+=(int)damage;
-                Hurt=.28f; Audio?.Invoke(shield>0?Cue.Shield:Cue.Hull);
-                Burst(next,shield>0?0x48ccffu:0xff5c38u,10,8);
+                HurtPilot(shot.Damage,next);
                 return true;
             }
             if(!rocket && Escorting && Distance(next,Courier)<CourierRadius+.38f)

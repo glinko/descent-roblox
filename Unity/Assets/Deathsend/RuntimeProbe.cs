@@ -8,7 +8,7 @@ namespace Deathsend
     // Opt-in unattended Play + native Player test. Isolated profile, normal input and simulation.
     public sealed partial class FlightHost
     {
-        bool review, yardOnly, showcase;
+        bool review, yardOnly, showcase, irisReel, irisOnly;
         int reelFrame;
         int failures;
         Verification route;
@@ -21,8 +21,9 @@ namespace Deathsend
         int observedCues;
         void BeginVerification()
         {
+            irisReel=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsIrisReel")>=0;
             showcase=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsShowcase")>=0;
-            reportPath=Path.Combine(showcase || Environment.GetEnvironmentVariable("DS_QA_TEMP")=="1"?Path.GetTempPath():Application.persistentDataPath,"Validation",
+            reportPath=Path.Combine(irisReel || showcase || Environment.GetEnvironmentVariable("DS_QA_TEMP")=="1"?Path.GetTempPath():Application.persistentDataPath,"Validation",
                 Application.isEditor?"Editor":pairProbe?(duelProbe?"Duel":"Race")+(pairHost?"Host":"Guest"):"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
@@ -30,6 +31,8 @@ namespace Deathsend
             var play=session.Play;
             session.Play=cue=>{observedCues|=1<<(int)cue;play(cue);};
             if(!pairProbe)route=new Verification(session,Capture,msg=>Debug.Log(msg));
+            irisOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsIris")>=0;
+            if(irisOnly)route.StartIrisPreview();
             Application.logMessageReceived+=WatchLog;
             Debug.Log("DEATHSEND VERIFY START "+reportPath);
         }
@@ -123,10 +126,34 @@ namespace Deathsend
             }
             Capture("fleet-"+index.ToString("D4"));
         }
+        // A single take. Use real flight input and a fixed five physics steps per frame.
+        void IrisReel()
+        {
+            int frame=reelFrame++;
+            const int length=186;
+            if(frame==length)
+            {
+                if(Directory.GetFiles(reportPath,"iris-*.png").Length!=length)
+                    throw new InvalidDataException("Missing station footage");
+                Debug.Log("DEATHSEND IRIS REEL "+length);
+                EndVerification(0);return;
+            }
+            void Step(Frame f)=>session.Update(f,Screen.width,Screen.height);
+            if(frame==0)
+            {
+                Step(new Frame{Prism=true});
+                Step(new Frame{Action=true});
+                Step(new Frame{Camera=true});
+            }
+            if(frame==118)Step(new Frame{Camera=true});
+            Step(new Frame{Dt=1f/24,Controls=new Command{Move=V.Z,Roll=frame>61 && frame<94?.34f:0}});
+            Capture("iris-"+frame.ToString("D4"));
+        }
         void VerifyStep()
         {
             if(failures>0)throw new InvalidOperationException("Engine errors in verification");
             if(pairProbe){VerifyRace();return;}
+            if(irisReel){IrisReel();return;}
             if(showcase){Showcase();return;}
             if(lastInFlight)flightMs.Add(Time.unscaledDeltaTime*1000);
             // Inspect only Unity's own mixer, never microphone or desktop input.
@@ -136,6 +163,11 @@ namespace Deathsend
                 foreach(float sample in mixed)peak=Mathf.Max(peak,Mathf.Abs(sample));
             }
             route.Tick(Screen.width,Screen.height);
+            if(irisOnly && route.IrisFinished)
+            {
+                Debug.Log("DEATHSEND IRIS PREVIEW "+frames.Count);
+                EndVerification(0);return;
+            }
             if(!Application.isEditor && frames.Contains("venom-boost") && flightMs.Count>=39 && yardOnly)
             {
                 Debug.Log("DEATHSEND FLEET PREVIEW "+reportPath);

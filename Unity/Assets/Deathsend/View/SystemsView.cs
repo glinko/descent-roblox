@@ -56,7 +56,7 @@ namespace Deathsend
                     Abs(local.X)>Abs(local.Y)?(local.X>0?"справа":"слева"):(local.Y>0?"сверху":"снизу");
                 float row=top+38+i*25;
                 ui.Rect(left+15,row+4,8,8,hue);
-                ui.Text(a.Alien?"Ловец":a.Role==GuardRole.Hunter?"Перехватчик":a.Role==GuardRole.Flanker?"Фланкер":"Страж",left+33,row,15,White);
+                ui.Text(a.Alien?IrisName(a.Kind):a.Role==GuardRole.Hunter?"Перехватчик":a.Role==GuardRole.Flanker?"Фланкер":"Страж",left+33,row,15,White);
                 ui.Text(side,left+148,row,15,Muted);
                 ui.Text($"{local.Length():F0} м",left+269,row,15,hue,1,true);
             }

@@ -87,6 +87,12 @@ namespace Deathsend
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
             Add("tines",Stage.Glyph(0));Add("corona",Stage.Glyph(1));Add("helix",Stage.Glyph(2));
+            for(int n=0;n<3;n++)
+            {
+                Add(Stage.Limb(n),Stage.Mandible(n,false));Add(Stage.Vein(n),Stage.Mandible(n,true));
+            }
+            Add("cornea",Stage.Cornea());Add("offset-gem",Stage.Gem(false));Add("offset-wire",Stage.Gem(true));
+            var shell=Stage.Orb();shell.Glow=false;Add("iris-shell",shell);
             Add("sepal",Stage.Sepal(false));Add("sepal-lit",Stage.Sepal(true));
             Add("shale",Stage.Shale());
             Add("impeller",Stage.Impeller());
@@ -236,6 +242,12 @@ namespace Deathsend
                 mat.shader=vapor;
             }
             else if(g.Glow)mat.SetFloat("_Mode",3);
+            else if(g.Texture=="vitreous" || g.Texture=="cornea")
+            {
+                var glass=Resources.Load<Shader>(g.Texture=="cornea"?"Cornea":"Vitreous");
+                if(glass==null || !glass.isSupported)throw new InvalidOperationException(g.Texture+" shader unavailable");
+                mat.shader=glass;
+            }
             else if(g.Texture=="basalt")
             {
                 mat.SetFloat("_Mode",5);
@@ -305,7 +317,13 @@ namespace Deathsend
             var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
             props.Clear();
             props.SetColor("_Tint",C(tint));
-            if(key=="mist")props.SetFloat("_Clock",session.Game.Time);
+            if(key=="mist" || key=="cornea")props.SetFloat("_Clock",session.Game.Time);
+            if(key=="station" && drawn?.World==Region.Iris)
+            {
+                var g=session.Game;
+                props.SetVector("_Iris",new Vector4(session.DimIris?0:g.Time,session.DimIris?.27f:1,
+                    g.InCombat?1:0,g.HeartSilent?1:0));
+            }
             if(key=="station" && drawn?.World==Region.Seam)
             {
                 var flight=session.Game;
@@ -335,7 +353,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,

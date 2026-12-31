@@ -63,12 +63,12 @@ namespace Deathsend
             float x=m-512,y=mid-280,r=m+201;
             var map=game.Map;
             bool race=map.Course;
-            string world=game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
+            string world=game.Prism?"A-17    /    ИРИС":game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
             ui.Rect(0,0,2*m,2*mid,Ink,.86f);
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
             ui.Text(world,x,y,27,White,0,true);
-            ui.Text(briefing?(game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
+            ui.Text(briefing?(game.Prism?"ВИТРАЖ    /    ПЛАН ВЫЛЕТА":game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
             ui.Rect(x,y+60,667,411,0x0b2031,1);
             for(int i=1;i<16;i++)ui.Rect(x+i*41.7f,y+60,1,411,0x17354b,.65f);
             for(int i=1;i<10;i++)ui.Rect(x,y+60+i*41,667,1,0x17354b,.65f);
@@ -122,10 +122,22 @@ namespace Deathsend
                 Node(Project(Level.Origin),5,0xb088ff);
                 Node(Project(Level.Sill),4,map.Lift?Green:0xff6843);
             }
-            else if(!race && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
+            else if(!race && !game.Prism && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
             for(int i=1;i<alternative.Count;i++)
                 Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            if(game.Prism)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    var at=Project(i==2?(game.Throne?Level.Sanctum:Level.Threshold-V.Z*20):Level.Choirs[i]);
+                    uint ink=i==2?(game.Throne?0xffc473u:Muted):((game.Profile.ChoirMask & (1<<i))!=0?Green:i==0?0xffab62u:0xcd9cffu);
+                    Node(at,6,ink);
+                    float px=Math.Clamp(at.X,x+44,x+619),py=Math.Clamp(at.Y+(i==0?17:-41),y+65,y+441);
+                    ui.Rect(px-42,py,84,22,Ink,.95f);
+                    ui.Text(i==0?"ЖНЕЦ":i==1?"ТКАЧ":game.Throne?"МАТКА":"ЗАТВОР",px,py+3,13,ink,.5f,true);
+                }
+            }
             if(game.Listening)
             {
                 for(int i=0;i<3;i++)
@@ -206,6 +218,28 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.Prism)
+            {
+                ui.Text("СТАНЦИЯ    /    "+Meters+" м",r,y+7,16,Green,0,true);
+                ui.Text(game.IrisObjective,r,y+42,18,White,0,true);
+                for(int i=0;i<3;i++)
+                {
+                    float row=y+86+i*80;
+                    bool done=i<2 && (game.Profile.ChoirMask & (1<<i))!=0;
+                    uint ink=done?Green:i==1?0xd1a0ffu:Gold;
+                    bool selected=game.Throne?i==2:i==game.Choir;
+                    ui.Rect(r,row,308,70,selected?0x193948u:0x0d2231u);
+                    ui.Rect(r,row,3,70,ink);
+                    ui.Text(i==0?"ЖНЕЦ":i==1?"ТКАЧ":"МАТКА",r+14,row+8,16,ink,0,true);
+                    ui.Text(done?"ТИШИНА":selected?"ЦЕЛЬ":i==2?"ЗАКРЫТО":"",r+291,row+10,14,White,1,true);
+                    ui.Text(i==0?"Уклоняйтесь от тарана":i==1?"Пропустите сеть мимо":"Сначала сбейте зеркала",r+14,row+38,15,Muted);
+                }
+                ui.Text(game.CanSwitchChoir?"Tab    Выбрать другой хор":game.Throne?"Затвор сердца открыт":"Идите по бирюзовой линии",r,y+345,16,Gold,0,true);
+                ui.Text("Y    Приглушить переливы в полёте",r,y+385,15,White);
+                ui.Text("V    Вид из кабины",r,y+413,15,Muted);
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид",x,y+513,16,Muted);
+                return;
             }
             if(game.Listening)
             {

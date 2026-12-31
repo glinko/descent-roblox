@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal;
+        public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim;
     }
     public sealed partial class Session
     {
@@ -36,15 +36,16 @@ namespace Deathsend
             else if(Free)Landscape=Landscape==Region.Sector?Region.Hollow:Landscape==Region.Hollow?Region.Nexus:Region.Sector;
         }
         public bool Briefing {get;private set;}
-        int tuned=-1;
+        int tuned=-1,firstChoir;
         void ApplyTuning()
         {
+            if(Game.CanSwitchChoir && firstChoir!=Game.Choir)Game.ToggleRoute();
             if(!Game.CanTune || tuned<0 || Game.Logged(tuned))return;
             for(int j=0;j<3 && Game.Channel!=tuned;j++)Game.ToggleRoute();
         }
         public void Brief()
         {
-            if(Mode!=ScreenMode.Bay || (Choice!=Activity.Cooling && Choice!=Activity.Resonance))return;
+            if(Mode!=ScreenMode.Bay || (Choice!=Activity.Cooling && Choice!=Activity.Resonance && Choice!=Activity.Prism))return;
             Game=new Sortie(Hull,Choice,Profile);ApplyTuning();
             Briefing=true;Chart=new FlightChart(Game,null,true);Mode=ScreenMode.Map;
         }
@@ -52,6 +53,7 @@ namespace Deathsend
         {
             if(!Briefing){Resume();return;}
             if(Game.Listening)tuned=Game.Channel;
+            if(Game.CanSwitchChoir)firstChoir=Game.Choir;
             Briefing=false;Chart=null;Game=null;Mode=ScreenMode.Bay;
         }
         public bool ShiftSelected=>Choice==Activity.Shift || Choice==Activity.Evacuation;
@@ -62,7 +64,7 @@ namespace Deathsend
         }
         public bool Free=>Choice==Activity.Explore;
         public bool Inspect {get;private set;}
-        public bool Cockpit, Quiet, Invert, Quit;
+        public bool Cockpit, Quiet, Invert, Quit, DimIris;
         public float Sensitivity=1,Fov=78;
         public Sortie Game;
         public FlightChart Chart {get;private set;}
@@ -105,6 +107,7 @@ namespace Deathsend
                 Sensitivity=Math.Clamp(int.Parse(t[1]),3,24)*.1f;
                 Fov=Math.Clamp(int.Parse(t[2]),60,100);
                 Quiet=t[3]=="1"; Invert=t[4]=="1"; Record=Math.Max(0,int.Parse(t[5]));
+                DimIris=t.Length>6 && t[6]=="1";
                 if(Profile.Active)Index=Profile.Busy;
                 else if(Profile.Integrity(Index)==0) Index=Profile.Home;
             }
@@ -117,7 +120,7 @@ namespace Deathsend
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(settings));
                 File.WriteAllLines(settings,new[]{Index.ToString(),Round(Sensitivity*10).ToString(),Fov.ToString(),
-                    Quiet?"1":"0",Invert?"1":"0",Record.ToString()});
+                    Quiet?"1":"0",Invert?"1":"0",Record.ToString(),DimIris?"1":"0"});
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException) { }
         }
@@ -222,6 +225,9 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
+            if(f.Dim && (mode==ScreenMode.Bay && Choice==Activity.Prism ||
+                mode==ScreenMode.Help || (mode==ScreenMode.Flight || mode==ScreenMode.Pause) && Game?.Prism==true))
+                DimIris=!DimIris;
             if(mode==ScreenMode.Bay && Inspect)
             {
                 if(f.Back || f.Inspect)ToggleInspect();
@@ -251,7 +257,7 @@ namespace Deathsend
                 if(Briefing && (f.Back || f.FocusLost || f.Chart || f.Action))CloseMap();
                 else if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
                 else if(f.Chart || f.Action)Resume();
-                else if(f.Tab && (Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
+                else if(f.Tab && (Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
                 else Chart.Turn(f);
             }
             else if(mode==ScreenMode.ConfirmLoss)
@@ -285,13 +291,14 @@ namespace Deathsend
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
                 if(f.Cargo)CycleLoad();
                 if(f.Location)ChangeLocation();
+                if(f.Prism)Choose(Activity.Prism);
                 if(f.Signal)Choose(Activity.Resonance);
                 if(f.Cooling)Choose(Activity.Cooling);
                 if(f.Shift)Choose(Activity.Shift);
                 if(f.Escort)Choose(Activity.Escort);
                 if(f.Haul)Choose(Activity.Haul);
-                if(f.Tab) Choose(Choice==Activity.Resonance?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
-                if(f.Chart && (Choice==Activity.Cooling || Choice==Activity.Resonance))Brief();
+                if(f.Tab) Choose(Choice==Activity.Prism?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
+                if(f.Chart && (Choice==Activity.Cooling || Choice==Activity.Resonance || Choice==Activity.Prism))Brief();
                 else if(f.Action)
                 {
                     if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);
@@ -310,7 +317,7 @@ namespace Deathsend
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Trial) && Game.State==Phase.Won)) Dock();
+                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Prism || Game.Trial) && Game.State==Phase.Won)) Dock();
                 else if(f.Action) Launch();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;

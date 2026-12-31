@@ -46,7 +46,8 @@ namespace Deathsend
             public readonly GuardRole Role;
             public readonly Vector3 At;
             public readonly bool Alien;
-            public Echo(Target t){Alien=t.Type==Actor.Listener;Role=t.Guard?.Role??GuardRole.Warden;At=t.Pos;}
+            public readonly Actor Kind;
+            public Echo(Target t){Kind=t.Type;Alien=t.Alien;Role=t.Guard?.Role??GuardRole.Warden;At=t.Pos;}
         }
         readonly Echo[] echoes=new Echo[12];
         int echoCount;

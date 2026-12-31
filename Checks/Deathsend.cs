@@ -178,7 +178,7 @@ partial class Run
                 frames++;
             }
             Require(session.Record>0 && cameras.Count>=42,"all planned views and extraction");
-            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, Meltdown, Escort, Shift, Cooling and Echo, {frames} frame updates, {cameras.Count} view states");
+            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, {frames} frame updates, {cameras.Count} view states");
         }
     }
     static void CheckRatesAndMenus()
