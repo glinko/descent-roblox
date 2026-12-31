@@ -51,6 +51,7 @@ namespace Deathsend
             view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
             if(game.Custom || game.Free) Devices(game,view);
             if(game.Shifting)FaultEffects(game,view);
+            if(game.Map.World==Region.Sector)Plant(game,view);
             if(game.Escorting && game.CourierHP>0 && game.Separation<175 && Distance(s.Eye,game.Courier)>2.7f)DrawCourier(game,view);
             if(game.SystemsEnabled)Systems(game,view,!s.Cockpit && Distance(s.Eye,p.Pos)>4);
             if(game.Map.World==Region.Sector && Distance(p.Pos,Level.Core)<145)
@@ -132,7 +133,7 @@ namespace Deathsend
                     uint tone=target.Flash>0?0xffffffu:Signal(guard.Role);
                     var facing=Face(guard.Heading);
                     float roll=guard.Role==GuardRole.Flanker?Sin(t*3)*18:guard.Role==GuardRole.Warden?t*19:t*58;
-                    view.Mesh(Chassis(guard.Role),a,facing*Rot(Z,roll),new Vector3(radius*.9f),target.Flash>0?0xffdf8cu:0xffffffu);
+                    view.Mesh(game.Cooling?"welder":Chassis(guard.Role),a,facing*Rot(Z,roll),new Vector3(radius*.9f),target.Flash>0?0xffdf8cu:0xffffffu);
                     var eye=a+guard.Heading*(radius*.51f);
                     Orb(eye,radius*(.26f+guard.Charge*.18f),tone);
                     Orb(eye+guard.Heading*(radius*.21f),radius*.135f,0xfff8d7);

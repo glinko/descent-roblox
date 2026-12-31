@@ -22,10 +22,10 @@ namespace Deathsend
         public int DetourMeters {get;private set;}
         public int SavedMeters=>DetourMeters-DirectMeters;
         public float Pulse, Repairing;
-        public bool Custom=>Shifting || Sprint || Escorting || Drill || Kind==Activity.Racing || Kind==Activity.Campaign || Kind==Activity.Deathmatch;
+        public bool Custom=>Cooling || Shifting || Sprint || Escorting || Drill || Kind==Activity.Racing || Kind==Activity.Campaign || Kind==Activity.Deathmatch;
         public int Hold=>Escorting?(HasQuartz?1:0):Drill?drillLoad:Kind==Activity.Campaign ? Profile.Cargo : 0;
         public float Thrust=>Shifting || Sprint?.76f:Escorting?(RunSite?.76f:1):Drill?.76f/(1+.048f*Hold):Kind!=Activity.Campaign || !Profile.Active?1:
-            Profile.Throttle(Profile.Busy,Hold,Map.World==Region.Hollow);
+            Profile.Throttle(Profile.Busy,FullThrust?0:Hold,Map.World==Region.Hollow);
         public bool CanReserve=>Kind==Activity.Campaign && Profile.Active && Job>=2 && Hold==0 && Profile.Returning==0 && Profile.Capacity>1;
         public void CycleLoad()
         {
@@ -43,6 +43,7 @@ namespace Deathsend
         {
             get
             {
+                if(Cooling)return CoolingObjective;
                 if(Shifting)return ShiftObjective;
                 if(Racing)return $"Ворота   {Gate} / {Map.Gates.Count}";
                 if(Escorting)return EscortObjective;
@@ -55,13 +56,14 @@ namespace Deathsend
                 return Job==0?"Доставьте привод":Job==1?"Запитайте портал":Survey?"Доставьте в литейную":"К платформе Genesis";
             }
         }
-        public string Beacon=>Shifting?ShiftMarker:Escorting?EscortBeacon:Drill?"ПОРТАЛ":Kind==Activity.Deathmatch?"ЦЕЛЬ":Racing?"ВОРОТА":
+        public string Beacon=>Cooling?CoolingMarker:Shifting?ShiftMarker:Escorting?EscortBeacon:Drill?"ПОРТАЛ":Kind==Activity.Deathmatch?"ЦЕЛЬ":Racing?"ВОРОТА":
             Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":Secured?"ОХРАНА":Survey?"ПРИЗМА":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
             Job==0?"ПРИВОД":Job==1?"ПОРТАЛ":Survey?"ЛИТЕЙНАЯ":"GENESIS";
         Vector3 Destination
         {
             get
             {
+                if(Cooling)return CoolingGoal;
                 if(Shifting)return ShiftGoal;
                 if(Escorting)return Rendezvous;
                 if(Drill)return Level.Origin;
@@ -124,6 +126,7 @@ namespace Deathsend
         {
             bool cavern=Profile.Away;
             Map=new Level(cavern?Region.Hollow:Region.Nexus,Profile.Seed,cavern?Profile.Lift:Profile.Drive);
+            if(!cavern && Job>=2 && Profile.Power==GridPower.Main)Map.OpenFreightLine();
             if(!cavern && Job==0)
             {
                 var closed=Map.Open?new Level(Region.Nexus,Profile.Seed):Map;
@@ -195,6 +198,7 @@ namespace Deathsend
         void AdvanceMode(Vector3 before,Command cmd)
         {
             Repairing=Max(0,Repairing-StepSeconds);Pulse=Max(0,Pulse-StepSeconds*1.55f);
+            if(Cooling){AdvanceCooling(cmd.Repair);return;}
             if(Shifting){AdvanceShift(before);return;}
             if(Escorting){AdvanceEscort();return;}
             if(Racing)
@@ -256,7 +260,10 @@ namespace Deathsend
             bool delivered=Profile.Returning>0;
             if(delivered)
             {
-                if(!Profile.Berth(Ticket,(int)Ceiling(P.Armor))) { Say(Profile.Status);return; }
+                int hp=(int)Ceiling(P.Armor);
+                if(!Profile.Berth(Ticket,hp)) { Say(Profile.Status);return; }
+                DockRepair=Profile.Integrity(Profile.Home)-hp;
+                P.Armor=Profile.Integrity(Profile.Home);
                 State=Phase.Won;Audio?.Invoke(Cue.Hit);return;
             }
             if(Profile.Away && Hold>0 || !Profile.Away && Job>=2 && Hold==0)

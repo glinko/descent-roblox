@@ -85,6 +85,10 @@ namespace Deathsend
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
             Add("shale",Stage.Shale());
+            Add("impeller",Stage.Impeller());
+            Add("welder",Stage.Welder());
+            Add("mist",Stage.Mist());
+            Add("fin",Stage.Fin());
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());
             foreach(var fit in Stage.Fittings())Add(fit.Key,fit.Value,fit.Key=="visor"?3:fit.Value.Glow?4:2);
             var plume=new Geometry();
@@ -196,6 +200,12 @@ namespace Deathsend
                     mat.SetTexture("_Detail",Surface(g.Texture+"_normal",true));
                 }
             }
+            else if(key=="mist")
+            {
+                var vapor=Resources.Load<Shader>("CoolantMist");
+                if(vapor==null || !vapor.isSupported)throw new InvalidOperationException("CoolantMist unavailable");
+                mat.shader=vapor;
+            }
             else if(g.Glow)mat.SetFloat("_Mode",3);
             else if(g.Texture=="basalt")
             {
@@ -266,6 +276,13 @@ namespace Deathsend
             var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
             props.Clear();
             props.SetColor("_Tint",C(tint));
+            if(key=="mist")props.SetFloat("_Clock",session.Game.Time);
+            if(key=="station" && drawn?.World==Region.Sector)
+            {
+                var state=session.Game;
+                float heat=state.Cooling?state.Temperature:state.State==Phase.Escape?.95f:0;
+                props.SetVector("_Sector",new Vector4(1,state.Time,heat,drawn.MainOnline?1:0));
+            }
             if(tail.A!=N.Vector4.Zero)
             {
                 props.SetVector("_Joint0",Pack(tail.A));props.SetVector("_Joint1",Pack(tail.B));
@@ -284,7 +301,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,

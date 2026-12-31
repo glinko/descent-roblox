@@ -58,6 +58,7 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Cooling){SwitchFeed();return;}
             if(Shifting){ChooseShiftPath();return;}
             if(LoadedRun)
             {
@@ -106,7 +107,10 @@ namespace Deathsend
             A=new Target(Actor.Relay,Level.RelayA,140,3.8f);
             B=new Target(Actor.Relay,Level.RelayB,140,3.8f);
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
-            if(Shifting || Sprint)StartShift();
+            if(Cooling || (Map?.World==Region.Sector && !Paired && Kind!=Activity.Deathmatch))
+                ConfigureSector();
+            if(Cooling)StartCooling();
+            else if(Shifting || Sprint)StartShift();
             else if(Escorting)StartEscort();
             else if(Drill)StartDrill(cargo);
             else if(Custom) StartMode(location);
@@ -201,6 +205,7 @@ namespace Deathsend
                 State=Phase.Lost; return;
             }
             if(Custom) AdvanceMode(before,cmd);
+            if(Map.DockOnline && !Ended)ServiceBay();
             foreach(var item in Supplies)
             {
                 if(item.Used || !WithinReach(item.Pos,6)) continue;

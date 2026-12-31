@@ -146,6 +146,7 @@ namespace Deathsend
                 }
             }
             Landmarks(l,list);
+            Utilities(l,list);
             if(l.World==Region.Fault)FaultWorks(l,list);
             if(metal.Vertices.Count>53500 && (l.World==Region.Nexus || l.World==Region.Sector))
             { metal=new Geometry();list.Add(metal); }

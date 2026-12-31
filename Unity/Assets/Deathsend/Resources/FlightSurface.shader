@@ -7,6 +7,7 @@ Shader "Deathsend/FlightSurface"
         _Detail("Normal RGB",2D)="bump" {}
         _Mode("Kind",Float)=0
         _Tint("Tint",Color)=(1,1,1,1)
+        _Sector("Station",Vector)=(0,0,0,0)
     }
     SubShader
     {
@@ -20,7 +21,7 @@ Shader "Deathsend/FlightSurface"
             #pragma target 3.0
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Orm, _Detail;
-            float4 _Tint;
+            float4 _Tint, _Sector;
             float _Mode;
             struct appdata {
                 float4 vertex:POSITION;
@@ -116,6 +117,25 @@ Shader "Deathsend/FlightSurface"
                 if(_Mode==2)result=result/(1+max(result-.68,0)*.93);
                 if(_Mode==3)result=col*1.22;
                 if(_Mode==1)result+=float3(.06,.18,.27)*exp(-14*abs(i.uv.y-.119));
+                // Emergency sweep and red-hot manifold falloff use simulation time,
+                // so opening the chart freezes the room as well as the countdown.
+                if(_Sector.x>.5 && (_Mode==1 || _Mode==0))
+                {
+                    float3 p=i.world;
+                    float2 lane=p.yz-float2(-80,220);
+                    float glow=saturate(1-abs(p.x+105)/140)*saturate(1-dot(lane,lane)*.0035);
+                    float wave=.5+.5*sin(p.x*.098-_Sector.y*3);
+                    float3 plasma=lerp(float3(.03,.44,.69),float3(1,.145,.018),smoothstep(.2,.42,_Sector.z));
+                    result+=plasma*glow*(.30+wave*.36);
+                    float3 grid=abs(frac((p+10)*.05)-.5);
+                    float stripe=smoothstep(.24,.36,max(grid.x,grid.z));
+                    float rim=smoothstep(.27,.48,grid.y)*stripe;
+                    float flicker=saturate(.36+.64*sin(dot(p,float3(.07,.12,.09))-_Sector.y*5));
+                    result+=rim*lerp(float3(.018,.064,.112),float3(.52,.065,.01),
+                        smoothstep(.25,.55,_Sector.z)*flicker);
+                    float rail=saturate(1-abs(p.x+220)*.064)*saturate(1-abs(p.y)*.064);
+                    result+=float3(.02,.22,.25)*rail*_Sector.w*(.45+.45*sin(p.z*.15-_Sector.y*3.5));
+                }
                 float3 fog=_Mode==5?float3(.043,.108,.145):float3(.047,.09,.15);
                 return float4(lerp(result+emissive,fog,smoothstep(27,176,len)*.94),1);
             }

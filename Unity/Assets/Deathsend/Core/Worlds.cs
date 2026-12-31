@@ -6,7 +6,7 @@ using static Deathsend.V;
 namespace Deathsend
 {
     public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault }
-    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling }
     public sealed partial class Level
     {
         public readonly Region World;

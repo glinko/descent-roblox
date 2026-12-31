@@ -103,7 +103,13 @@ namespace Deathsend
         }
         public bool Fault {get; private set;}
         int[] Values()=>new[]{Identity,Qualification,Bugs,BestRace,Completed,Losses,Generation,Child,Busy,Selected,Home,Cargo,booked,Paid,MissionNumber,Upgrades,Returning,Away?1:0}
-            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated,BestRift,LiftTicket,SystemWait,Run.Ticks,Run.Damage,Run.Alert?1:0,Run.Bypass?1:0,Run.UsedLift?1:0}).Concat(Escort.Encode()).Concat(ShiftCleared?new[]{RecorderSaved?2:1,BestEvacuation}:Array.Empty<int>()).ToArray();
+            .Concat(health).Concat(new[]{Shield,Missiles,CacheTaken?1:0,Defeated,BestRift,LiftTicket,SystemWait,Run.Ticks,Run.Damage,Run.Alert?1:0,Run.Bypass?1:0,Run.UsedLift?1:0}).Concat(Escort.Encode()).Concat(StationValues()).ToArray();
+        int[] StationValues()
+        {
+            int rescue=RecorderSaved?2:ShiftCleared?1:0;
+            if(Power!=GridPower.Off)return new[]{rescue,BestEvacuation,(int)Power};
+            return ShiftCleared?new[]{rescue,BestEvacuation}:Array.Empty<int>();
+        }
         void Arm(int ship)
         {
             var module=Installed(ship);
@@ -121,7 +127,8 @@ namespace Deathsend
             bool escort=a.Length>=tail+12+EscortSave.Size;
             int ext=tail+12+(escort?EscortSave.Size:0);
             Escort=escort?EscortSave.Decode(a,tail+12):default;
-            ShiftCleared=a.Length==ext+2;
+            Power=a.Length==ext+3?(GridPower)a[ext+2]:GridPower.Off;
+            ShiftCleared=a.Length>=ext+2 && a[ext]!=0;
             RecorderSaved=ShiftCleared && a[ext]==2;
             BestEvacuation=ShiftCleared?a[ext+1]:0;
             BestRift=a.Length>tail+4?a[tail+4]:0;
@@ -148,20 +155,23 @@ namespace Deathsend
                 bool previous=lines[0]=="DEATHSEND/1/1";
                 bool legacy=lines[0]=="DEATHSEND/2/1";
                 bool oldLift=lines[0]=="DEATHSEND/2/2";
+                bool station=lines[0]=="DEATHSEND/6/"+Level.Generator;
                 bool shift=lines[0]=="DEATHSEND/5/"+Level.Generator;
                 bool wing=lines[0]=="DEATHSEND/4/"+Level.Generator;
-                if((!previous && !legacy && !oldLift && !wing && !shift && lines[0]!="DEATHSEND/3/"+Level.Generator) ||
+                if((!previous && !legacy && !oldLift && !wing && !shift && !station && lines[0]!="DEATHSEND/3/"+Level.Generator) ||
                     lines[2]!=Check(Encoding.UTF8.GetBytes(lines[1])).ToString("X8"))return false;
                 var a=lines[1].Split(',').Select(x=>int.Parse(x,CultureInfo.InvariantCulture)).ToArray();
                 int tail=18+health.Length;
-                if(shift)
+                if(shift || station)
                 {
-                    wing=a.Length==tail+14+EscortSave.Size;
-                    if(!wing && a.Length!=tail+14)return false;
-                    int unlock=a[a.Length-2],best=a[a.Length-1];
-                    if(unlock<1 || unlock>2 || (unlock==1 && best!=0) || best>120*86400)return false;
+                    int ext=a.Length-(station?3:2);
+                    wing=ext==tail+12+EscortSave.Size;
+                    if(!wing && ext!=tail+12)return false;
+                    int unlock=a[ext],best=a[ext+1];
+                    if(unlock<(station?0:1) || unlock>2 || (unlock<2 && best!=0) || best>120*86400)return false;
+                    if(station && (a[ext+2]<1 || a[ext+2]>2))return false;
                 }
-                if(a.Length!=tail+(previous?0:legacy?4:oldLift?6:wing?12+EscortSave.Size:12)+(shift?2:0) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
+                if(a.Length!=tail+(previous?0:legacy?4:oldLift?6:wing?12+EscortSave.Size:12)+(station?3:shift?2:0) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
                     || a[9]>=health.Length || a[10]>=health.Length || a[11]>4 || a[12]>4 || a[13]>a[14] || a[17]>1
                     || a.Where((x,i)=>i!=8 && x<0).Any())return false;
                 if((a[15]>>(health.Length*3))!=0)return false;
@@ -194,7 +204,7 @@ namespace Deathsend
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
                 var data=string.Join(",",Values().Select(x=>x.ToString(CultureInfo.InvariantCulture)));
-                var content=(ShiftCleared?"DEATHSEND/5/":Escort.Present?"DEATHSEND/4/":"DEATHSEND/3/")+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
+                var content=(Power!=GridPower.Off?"DEATHSEND/6/":ShiftCleared?"DEATHSEND/5/":Escort.Present?"DEATHSEND/4/":"DEATHSEND/3/")+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
                 using(var stream=new FileStream(file+".next",FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     byte[] b=Encoding.UTF8.GetBytes(content);
@@ -209,7 +219,13 @@ namespace Deathsend
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()=="DEATHSEND/3/"+Level.Generator)
                         File.Copy(original,file+".pre10");
                 }
-                if(ShiftCleared && !File.Exists(file+".pre11"))
+                if(Power!=GridPower.Off && !File.Exists(file+".pre12"))
+                {
+                    string original=fromBackup?file+".bak":file;
+                    if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/6/"+Level.Generator)
+                        File.Copy(original,file+".pre12");
+                }
+                if(ShiftCleared && Power==GridPower.Off && !File.Exists(file+".pre11"))
                 {
                     string original=fromBackup?file+".bak":file;
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/5/"+Level.Generator)
@@ -284,7 +300,7 @@ namespace Deathsend
         public bool Berth(int ticket,int hp)
         {
             if(!Active || ticket!=MissionNumber || ticket!=Paid || Away || Returning==0 || hp<1)return false;
-            return Commit(()=>{health[Busy]=Min(Hull.All[Busy].Armor,hp);Home=Busy;Busy=-1;Returning=0;booked=0;});
+            return Commit(()=>{health[Busy]=Min(Hull.All[Busy].Armor,hp+(Power==GridPower.Dock?ServicePoints:0));Home=Busy;Busy=-1;Returning=0;booked=0;});
         }
         public bool Recover(int ticket)
         {

@@ -19,8 +19,10 @@ namespace Deathsend
         public int Meters {get;}
         public float Yaw {get;private set;}=-30;
         public float Pitch {get;private set;}=32;
-        public FlightChart(Sortie g,FlightChart previous=null)
+        readonly bool briefing;
+        public FlightChart(Sortie g,FlightChart previous=null,bool preview=false)
         {
+            briefing=preview;
             if(previous!=null){Yaw=previous.Yaw;Pitch=previous.Pitch;}
             game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
             lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
@@ -39,6 +41,12 @@ namespace Deathsend
                 OtherMeters=Via(g.Salvage?(g.CalderaPassed?Level.Origin:Level.Basin):Level.Lens,alternative);
             }
             else Meters=g.Guidance.Trace(position,goal,route);
+            if(briefing)
+            {
+                var alternate=new Level();
+                alternate.SupplyRing(g.Map.MainOnline?GridPower.Off:GridPower.Main);
+                OtherMeters=alternate.Trace(position,goal,alternative);
+            }
             if(g.LoadedRun)OtherMeters=g.Alternate.Trace(position,goal,alternative);
         }
         public void Turn(Frame f)
@@ -60,7 +68,7 @@ namespace Deathsend
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
             ui.Text(world,x,y,27,White,0,true);
-            ui.Text("СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
+            ui.Text(briefing?"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА":"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
             ui.Rect(x,y+60,667,411,0x0b2031,1);
             for(int i=1;i<16;i++)ui.Rect(x+i*41.7f,y+60,1,411,0x17354b,.65f);
             for(int i=1;i<10;i++)ui.Rect(x,y+60+i*41,667,1,0x17354b,.65f);
@@ -118,6 +126,21 @@ namespace Deathsend
             for(int i=1;i<alternative.Count;i++)
                 Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            if(game.Cooling)
+            {
+                var leak=Project(Level.Leak);var pump=Project(Level.Pump);
+                var dock=Project(Level.DryDock);
+                var hot=Project(Level.Elbow);
+                if(briefing){Stroke(leak,hot,3,0xff8257);Stroke(hot,pump,3,0xff8257);}
+                Node(leak,5,0xff6850);Node(pump,6,0xffbb56);
+                void Label(Vector2 p,string text,uint color,float dy)
+                {
+                    float sx=Math.Clamp(p.X,x+55,x+612),sy=Math.Clamp(p.Y+dy,y+64,y+443);
+                    ui.Rect(sx-52,sy,104,23,Ink,.93f);
+                    ui.Text(text,sx,sy+3,13,color,.5f,true);
+                }
+                Label(dock,"СУХОЙ ДОК",White,15); Label(leak,"УТЕЧКА",0xff9667,-40); Label(pump,"НАСОС",Gold,15);
+            }
             if(game.LoadedRun)
             {
                 var at=Project(Level.Sill);
@@ -165,6 +188,30 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.Cooling)
+            {
+                ui.Text("РАСПРЕДЕЛЕНИЕ ЭНЕРГИИ",r,y+7,15,Green,0,true);
+                ui.Text(briefing?(game.Profile.Power==GridPower.Off?"Обе линии обесточены":"Питание   /   "+game.Profile.GridName):game.CoolingObjective,r,y+44,18,White,0,true);
+                for(int i=0;i<2;i++)
+                {
+                    bool main=i==0;
+                    bool selected=(briefing?game.Profile.Power:game.Feed)==(main?GridPower.Main:GridPower.Dock);
+                    float top=y+94+i*112;
+                    uint ink=selected?Green:Muted;
+                    ui.Rect(r,top,308,100,selected?0x103442u:0x0e2231u);
+                    ui.Rect(r,top,3,100,ink);
+                    ui.Text(main?"МАГИСТРАЛЬ":"РЕМОНТНЫЙ ДОК",r+13,top+10,16,ink,0,true);
+                    if(briefing)ui.Text((map.MainOnline==main?Meters:OtherMeters)+" м",r+294,top+10,16,White,1,true);
+                    else if(selected)ui.Text("ВЫБОР",r+294,top+12,13,ink,1,true);
+                    ui.Text(main?"Прямой путь к утечке":"До +20 брони за стыковку",r+13,top+41,16,White);
+                    ui.Text(main?"Полная тяга с грузом в NEXUS":"Без затрат после доставки",r+13,top+68,15,Muted);
+                }
+                ui.Text(briefing?"РАССТОЯНИЕ ОТ ДОКА ДО УТЕЧКИ":game.PowerReady?"НАСОС ЗАПУЩЕН":game.LeakFound?$"ДО ПЕРЕГРЕВА   /   {game.Remaining:F1} с":"ДРОНЫ У РАЗРЫВА",r,y+334,14,Gold,0,true);
+                ui.Text(briefing?"Бирюзовый путь доступен сейчас":game.PowerReady?"У насоса нажмите F для подачи":$"До цели по тоннелям    {Meters} м",r,y+369,15,White);
+                ui.Text(briefing?"Смена питания после вылета":"Смена линии до подачи безопасна",r,y+397,15,Muted);
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид",x,y+513,16,Muted);
+                return;
             }
             if(game.CanDivert)
             {
@@ -251,6 +298,12 @@ namespace Deathsend
                 title="ПОРЯДОК ВОРОТ";
                 one="Войдите со стороны стрелок.";
                 two="На обратном ходу нет зачёта.";
+            }
+            else if(map.MainOnline || map.DockOnline)
+            {
+                title=map.MainOnline?"МАГИСТРАЛЬ":"РЕМОНТНЫЙ ДОК";
+                one=map.DockOnline?"Сухой док на западе":map.World==Region.Sector?"Открыт коридор к кольцу":"От портала до Genesis";
+                two=map.DockOnline?(game.DockRepair>0?"Ремонт использован":"До +20 брони один раз"):"Питание из сектора 07";
             }
             else if(game.Free || map.World==Region.Sector)
             {

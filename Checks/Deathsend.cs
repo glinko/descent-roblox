@@ -178,7 +178,7 @@ partial class Run
                 frames++;
             }
             Require(session.Record>0 && cameras.Count>=42,"all planned views and extraction");
-            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, Meltdown, Escort and Shift, {frames} frame updates, {cameras.Count} view states");
+            Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, Meltdown, Escort, Shift and Cooling, {frames} frame updates, {cameras.Count} view states");
         }
     }
     static void CheckRatesAndMenus()
@@ -359,7 +359,7 @@ partial class Run
             var local=Quaternion.Inverse(p.Rotation).Apply(aim);
             var look=new Vector2(MathF.Atan2(local.X,local.Z),MathF.Asin(Math.Clamp(local.Y,-1,1)));
             s.Step(new Command{Move=Quaternion.Inverse(p.Rotation).Apply(Limit((dest-p.Pos)/13,1)),Look=look*.056f,
-                Fire=target!=null && local.Z>.993f,Brake=target!=null});
+                Fire=target!=null && local.Z>.993f,Brake=target!=null,Repair=s.PowerReady && s.InSocket});
             Require(s.Map.IsClear(s.P.Pos,2.98f),"surface");
         }
         Require(s.Ended,$"stuck: {s.Kind} {s.Job} {s.Instruction} {s.P.Pos} goal {s.Goal} hint {s.Hint} HP {s.P.Armor}");
