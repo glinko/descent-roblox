@@ -13,6 +13,10 @@ partial class Run
     }
     static void Main(string[] args)
     {
+        CheckFrontier();
+        CheckAtlasLayouts();
+        CheckFreightFlights();
+        if(Array.IndexOf(args,"--atlas")>=0)return;
         CheckSilence();
         if(Array.IndexOf(args,"--silence")>=0)return;
         CheckIris();

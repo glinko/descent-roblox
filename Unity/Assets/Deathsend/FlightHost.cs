@@ -29,6 +29,7 @@ namespace Deathsend
         bool ownsProfile;
         Level drawn;
         bool gateOpen;
+        int geometryRevision;
         static Vector3 U(N.Vector3 v)=>new Vector3(v.X,v.Y,v.Z);
         static Color C(uint rgb,float opacity=1)=>new Color((rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f,opacity);
         static bool Press(K k)=>Input.GetKeyDown(k);
@@ -77,6 +78,7 @@ namespace Deathsend
             source.playOnAwake=false;
             // Leave headroom for laser, impact, shield and explosion on the same frame.
             source.volume=.45f;
+            InitSpaces();
             string[] ids={"laser-shot","hit-confirm","shield-hit","hull-hit"};
             for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
             sounds[(int)Cue.Radio]=RadioClick();
@@ -99,6 +101,16 @@ namespace Deathsend
             Add("welder",Stage.Welder());
             Add("mist",Stage.Mist());
             Add("fin",Stage.Fin());
+            for(int i=0;i<Session.Sites.Length;i++)Add("planet"+i,Stage.Planet(i));
+            var backdrop=new Geometry{Texture="nebula"};
+            backdrop.Panel(N.Vector3.Zero,V.X*170,-V.Y*45,0xffffff);Add("nebula",backdrop);
+            var thin=new Geometry{Glow=true};thin.Ring(N.Vector3.Zero,V.Z,1,.012f,0xffffff,64);
+            Add("hairline",thin);Add("sky",Stage.Sky());
+            for(int i=1;i<=3;i++)
+            {
+                Add(Stage.RelicKey(i,false),Stage.Relic(i,false));
+                Add(Stage.RelicKey(i,true),Stage.Relic(i,true));
+            }
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());
             foreach(var fit in Stage.Fittings())Add(fit.Key,fit.Value,fit.Key=="visor"?3:fit.Value.Glow?4:2);
             var plume=new Geometry();
@@ -241,6 +253,13 @@ namespace Deathsend
                 if(vapor==null || !vapor.isSupported)throw new InvalidOperationException("CoolantMist unavailable");
                 mat.shader=vapor;
             }
+            else if(g.Texture=="world" || g.Texture=="sky" || g.Texture=="nebula")
+            {
+                var orbits=Resources.Load<Shader>("Atlas");
+                if(orbits==null || !orbits.isSupported)throw new InvalidOperationException("Missing atlas material");
+                mat.shader=orbits;
+                mat.SetFloat("_Body",key=="nebula"?-2:key=="sky"?-1:key[key.Length-1]-'0');
+            }
             else if(g.Glow)mat.SetFloat("_Mode",3);
             else if(g.Texture=="sonar" || g.Texture=="partition")
             {
@@ -367,7 +386,8 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Silence=Press(K.Z),Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Atlas=Press(K.F2),Rig=Press(K.F3),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
+                Wing=Press(K.B),Body=Press(K.V),Silence=Press(K.Z),Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,
@@ -375,6 +395,7 @@ namespace Deathsend
                     Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
                     Order=Press(K.Alpha1)||Press(K.Keypad1)?WingOrder.Follow:
                         Press(K.Alpha2)||Press(K.Keypad2)?WingOrder.Wait:WingOrder.None,
+                    SlotA=Press(K.Alpha3)||Press(K.Keypad3),SlotB=Press(K.Alpha4)||Press(K.Keypad4),
                     Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
             };
             if(ignoreMouse) f.Delta=N.Vector2.Zero;
@@ -394,16 +415,16 @@ namespace Deathsend
                 return;
             }
             lens.transform.SetPositionAndRotation(U(s.Eye),Quaternion.LookRotation(U(s.Forward),U(s.Up)));
-            lens.fieldOfView=s.Lens;
+            lens.fieldOfView=s.Lens;Interior(s);
             if(s.Bay && drawn!=null)
             {
                 ReleaseModel("station");
                 drawn=null;
             }
-            else if(!s.Bay && s.Game!=null && (drawn!=s.Game.Map || gateOpen!=s.Game.Map.Open))
+            else if(!s.Bay && s.Game!=null && (drawn!=s.Game.Map || gateOpen!=s.Game.Map.Open || geometryRevision!=s.Game.Map.Revision))
             {
                 ReleaseModel("station");
-                drawn=s.Game.Map;gateOpen=drawn.Open;
+                drawn=s.Game.Map;gateOpen=drawn.Open;geometryRevision=drawn.Revision;
                 if(drawn.World==Region.Sector && !models.ContainsKey("Reactor"))LoadAsset("Reactor");
                 foreach(var g in Geometry.Build(drawn)) Add("station",g);
             }
@@ -419,7 +440,7 @@ namespace Deathsend
             if(review || session==null || !session.InFlight)return;
             if(session.Room!=null){SetLock(focus);ignoreMouse=true;return;}
             if(focus)return;
-            session.Game?.Suspend();
+            session.Game?.Suspend();session.Save();
             session.Mode=ScreenMode.Pause; SetLock(false);
         }
         void OnDestroy()
@@ -432,6 +453,7 @@ namespace Deathsend
             pilotLock?.Dispose();
             foreach(var group in models.Values) foreach(var part in group){ Destroy(part.Data);Destroy(part.Surface); }
             foreach(var texture in textures.Values) Destroy(texture);
+            ReleaseSpaces();
             foreach(var clip in sounds) if(clip) Destroy(clip);
             if(label!=null && label.font)Destroy(label.font);
         }

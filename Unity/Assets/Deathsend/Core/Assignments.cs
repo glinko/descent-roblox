@@ -277,7 +277,7 @@ namespace Deathsend
             }
             if(Profile.Away && Hold>0 || !Profile.Away && Job>=2 && Hold==0)
             {
-                if(Profile.Cross(Ticket)) { EnterRegion(false);Audio?.Invoke(Cue.Shield); }
+                if(Profile.Cross(Ticket)) { EnterRegion(false);StartPartner();Audio?.Invoke(Cue.Shield); }
                 else Say(Profile.Status);
                 return;
             }

@@ -46,7 +46,7 @@ namespace Deathsend
 
         void StepSecurity()
         {
-            if(wake!=null && Ticks%8==0)wake.Leave(Ticks,P.Pos);
+            if(wake!=null && !Hidden && Ticks%8==0)wake.Leave(Ticks,P.Pos);
             foreach(var t in Targets)
             {
                 t.Flash-=StepSeconds;

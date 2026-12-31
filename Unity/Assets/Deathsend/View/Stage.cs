@@ -41,7 +41,7 @@ namespace Deathsend
             }
             if(s.Bay)
             {
-                Hangar(s,view);
+                if(s.Mode==ScreenMode.Atlas)Orrery(s,view);else Hangar(s,view);
                 return;
             }
             var game=s.Game;
@@ -56,7 +56,11 @@ namespace Deathsend
             if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);
             if(game.Escorting && game.CourierHP>0 && game.Separation<175 && Distance(s.Eye,game.Courier)>2.7f)DrawCourier(game,view);
-            if(game.SystemsEnabled)Systems(game,view,!s.Cockpit && Distance(s.Eye,p.Pos)>4);
+            if(game.SystemsEnabled)
+            {
+                Systems(game,view,!s.Cockpit && Distance(s.Eye,p.Pos)>4);
+                ExpeditionEffects(s,view);
+            }
             if(game.Map.World==Region.Sector && Distance(p.Pos,Level.Core)<145)
             {
                 view.Mesh("Reactor",Level.Core,Rot(Y,-90),Vector3.One);

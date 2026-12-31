@@ -23,6 +23,8 @@ namespace Deathsend
         public bool Stone(Cell cell)=>World==Region.Seam || World==Region.Fault || World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
         public string Area(Vector3 p)
         {
+            foreach(var bay in Secrets)if(Distance(bay.Cache,p)<33)
+                return bay.Open?"ХРАНИЛИЩЕ   /   ОТКРЫТО":bay.Wreck?"ЗАБЫТЫЙ АНГАР":"АРХИВНЫЙ ОТСЕК";
             if(World==Region.Silence)return QuietArea(p);
             if(World==Region.Iris)return IrisArea(p);
             if(World==Region.Seam)return SeamArea(p);

@@ -33,7 +33,8 @@ namespace Deathsend
             {
                 watchUntil=Ticks+720;LastSound=Emission;
             }
-            bool visible=P.Pos.Z>=-34 && P.Pos.Z<270 && P.Pos.Y> -31 && Distance(P.Pos,drone.Pos)<88 && Map.Visible(drone.Pos,P.Pos);
+            if(Scanning && Working(Tool.Echo)==840 && Mapped(drone.Pos)){watchUntil=Ticks+720;LastSound=EchoCenter;}
+            bool visible=!Hidden && P.Pos.Z>=-34 && P.Pos.Z<270 && P.Pos.Y> -31 && Distance(P.Pos,drone.Pos)<88 && Map.Visible(drone.Pos,P.Pos);
             if(windup>0)
             {
                 if(++windup>=96)
@@ -55,7 +56,7 @@ namespace Deathsend
             }
             var goal=Tracking?Z*Math.Clamp(LastSound.Z,0,234):drone.Home+Z*(Sin(Time*.54f)*38);
             var velocity=Limit((goal+X*(3*Sin(Time*1.25f))+Y*(3*Cos(Time)) - drone.Pos)*2,Tracking?36:17);
-            Map.Move(ref drone.Pos,ref velocity,drone.Radius,StepSeconds);
+            Map.Move(ref drone.Pos,ref velocity,drone.Radius,StepSeconds*Gravity(drone.Pos));
         }
     }
 }

@@ -127,7 +127,16 @@ namespace Deathsend
                 for(int i=0;i<3;i++)
                 {
                     var c2=Level.DryDock+X*(48*s)+Y*(i*4-4);
-                    Pipe(c2-Z*47,c2+Z*47,1.1f,i==1?copper:rail);
+                    // The eastern feed tunnel enters across this wall. Leave the whole doorway and chase camera clear.
+                    uint tint=i==1?copper:rail;
+                    if(s<0)Pipe(c2-Z*47,c2+Z*47,1.1f,tint);
+                    else
+                    {
+                        Pipe(c2-Z*47,c2-Z*13,1.1f,tint);
+                        Pipe(c2+Z*13,c2+Z*47,1.1f,tint);
+                        g.Rod(c2-Z*13.4f,c2-Z*12.9f,1.5f,body,10);
+                        g.Rod(c2+Z*12.9f,c2+Z*13.4f,1.5f,body,10);
+                    }
                 }
             }
             Flush();

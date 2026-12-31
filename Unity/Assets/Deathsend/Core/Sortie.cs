@@ -71,6 +71,7 @@ namespace Deathsend
             }
             if(Free)
             {
+                if(Ferry){Say("Ведите напарника к шлюзу");return;}
                 waypoint=(waypoint+1)%sights.Length;
                 Hint=Map.Guide(P.Pos,Goal);
                 return;
@@ -91,11 +92,11 @@ namespace Deathsend
         public readonly bool Free;
         readonly Random random=new Random(451);
         int waypoint;
-        readonly (Vector3 Point,string Label)[] sights;
-        public Vector3 Goal => Free?sights[waypoint].Point:Custom ? Destination : State==Phase.Won ? Level.Exit : State==Phase.Escape ? (Salvage ? Recorder : Level.Exit) : State==Phase.Reactor ? Level.Core-Z*15 :
+        (Vector3 Point,string Label)[] sights;
+        public Vector3 Goal => Ferry?HomeDock:Free?sights[waypoint].Point:Custom ? Destination : State==Phase.Won ? Level.Exit : State==Phase.Escape ? (Salvage ? Recorder : Level.Exit) : State==Phase.Reactor ? Level.Core-Z*15 :
             !A.Alive ? Level.RelayB : !B.Alive ? Level.RelayA :
             Distance(P.Pos,Level.RelayA)<=Distance(P.Pos,Level.RelayB) ? Level.RelayA : Level.RelayB;
-        public string Objective => Custom ? Instruction : Free ? sights[waypoint].Label :
+        public string Objective => Ferry?"Доставьте образец к шлюзу":Custom ? Instruction : Free ? sights[waypoint].Label :
             State==Phase.Escape ? (Salvage?"Заберите самописец":"Вернитесь к шлюзу 01") : State==Phase.Reactor ? "Разрушьте ядро реактора" :
             "Отключите узлы огнём   "+((A.Alive?0:1)+(B.Alive?0:1))+" / 2";
 
@@ -124,11 +125,7 @@ namespace Deathsend
             else if(Free)
             {
                 if(location!=Region.Sector)P.Pos=Checkpoint=Level.Origin;
-                sights=location==Region.Hollow
-                    ?new[]{(Level.Lens,"Глубинная призма"),(Level.Basin,"Кальдера"),(Level.Mine,"Кварцевая жила"),(Level.Origin,"Устье шахты")}
-                    :location==Region.Nexus
-                    ?new[]{(Level.Foundry,"Литейная"),(Level.Genesis,"Площадка Genesis"),(Level.Portal,"Портал"),(Level.Origin,"Док NEXUS")}
-                    :new[]{(Level.Radiator,"Радиаторная"),(Level.At(0,-4,11),"Кольцо охлаждения"),(Level.At(-11,0,-11),"Сухой док"),(Level.Dock,"Шлюз 01")};
+                PrepareTour(location);
             }
             else
             {
@@ -147,6 +144,7 @@ namespace Deathsend
                 Supplies.Add(new Supply(Level.RelayB-Y*12,true));
                 Supplies.Add(new Supply(new Cell(0,-4,3).Center));
             }
+            RestoreKit();StartPartner();
             Hint=Guidance.Guide(P.Pos,Goal);
             Inspect();
         }
@@ -158,6 +156,8 @@ namespace Deathsend
             ClearEffects();
             wake?.Clear();
             P.Pos=Checkpoint; P.Rotation=Quaternion.Identity; P.Velocity=P.Angular=Vector3.Zero;
+            if(!Ferry)StartPartner();
+            Nearby=null;
             Say("Возврат к точке маршрута");
         }
         public void Burst(Vector3 at,uint color,int count,float speed)
@@ -179,9 +179,16 @@ namespace Deathsend
             Confirm-=dt; Beam-=dt; Hurt-=dt; ToastTime-=dt; SalvoDelay-=dt;
             var before=P.Pos;
             if(cmd.Activate && SystemsEnabled)Activate();
+            if(SystemsEnabled)TickKit(cmd);
             P.Step(Map,cmd,dt,Thrust*(Using(Ability.Surge)?1.38f:1));
             if(DecoyLive)AdvanceDecoy();
             if(Escorting)FlyCourier(cmd.Order);
+            if(Partner)FlyFriend(cmd.Order);
+            if(Free && Profile!=null)
+            {
+                SalvageRoom(cmd.Repair);
+                if(cmd.Repair && Nearby==null && PortalNearby!=null)Transit(PortalNearby);
+            }
             if(LoadedRun)CheckDetector(before);
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
@@ -191,7 +198,7 @@ namespace Deathsend
             Target hit=Inspect();
             if(P.Gun.Step(cmd.Fire && !Racing))
             {
-                LaserEnd=Aim; Beam=.065f; Audio?.Invoke(Cue.Laser);
+                veilUntil=0;LaserEnd=Aim; Beam=.065f; Audio?.Invoke(Cue.Laser);
                 if(hit!=null) Damage(hit,Laser.Damage,Aim);
                 else Burst(Aim,0xffae53,5,6);
             }
@@ -201,7 +208,7 @@ namespace Deathsend
                 else if(Lock==null || !Lock.Alive) Say("Наведите прицел на цель");
                 else
                 {
-                    P.Missiles-=3; SalvoDelay=2;
+                    veilUntil=0;P.Missiles-=3; SalvoDelay=2;
                     for(int i=-1;i<=1;i++) Shots.Add(new Projectile{Pos=P.Pos,Lock=Lock,Offset=i*PI*2/3,
                         Velocity=Unit(P.Forward+P.Right*(i*.22f)+P.Up*.08f)*72});
                     Audio?.Invoke(Cue.Shield);
@@ -306,6 +313,12 @@ namespace Deathsend
         void HurtPilot(float raw,Vector3 next)
         {
             float damage=Using(Ability.Plates)?Ceiling(raw*.25f):raw;
+            if(FieldHP>0)
+            {
+                float used=Min(damage,FieldHP);
+                damage-=used;fieldHP-=used;Burst(next,0x75faff,9,7);
+                if(damage<=0){Audio?.Invoke(Cue.Shield);return;}
+            }
             float shield=Min(damage,P.Shield);
             P.Shield-=shield; P.Armor=Max(0,P.Armor-(damage-shield));
             if(LoadedRun)record.Damage+=(int)damage;
@@ -325,7 +338,7 @@ namespace Deathsend
                 Vector3 desired=Unit(delta+(perp*Sin(u)+Vector3.Cross(dir,perp)*Cos(u))*Min(1.65f,delta.Length()*.09f));
                 dir=Unit(dir+Limit(desired-dir,110*Deg*StepSeconds)); shot.Velocity=dir*72;
             }
-            Vector3 next=shot.Pos+shot.Velocity*StepSeconds;
+            Vector3 next=shot.Pos+shot.Velocity*(shot.Lock==null?Gravity(shot.Pos):1)*StepSeconds;
             bool rocket=shot.Lock!=null;
             if(!Map.Visible(shot.Pos,next,!rocket || shot.Lock!=Reactor))
             {Burst(next,0xff8855,6,8);return true;}

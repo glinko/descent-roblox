@@ -8,7 +8,7 @@ namespace Deathsend
     // Opt-in unattended Play + native Player test. Isolated profile, normal input and simulation.
     public sealed partial class FlightHost
     {
-        bool review, yardOnly, showcase, irisReel, irisOnly, quietOnly, quietReel;
+        bool atlasOnly, review, yardOnly, showcase, irisReel, irisOnly, quietOnly, quietReel;
         int reelFrame;
         int failures;
         Verification route;
@@ -34,7 +34,9 @@ namespace Deathsend
             if(!pairProbe)route=new Verification(session,Capture,msg=>Debug.Log(msg));
             irisOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsIris")>=0;
             quietOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsSilence")>=0;
-            if(quietOnly)route.StartQuietPreview();
+            atlasOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsAtlas")>=0;
+            if(atlasOnly)route.PreviewAtlas();
+            else if(quietOnly)route.StartQuietPreview();
             else if(irisOnly)route.StartIrisPreview();
             Application.logMessageReceived+=WatchLog;
             Debug.Log("DEATHSEND VERIFY START "+reportPath);
@@ -187,6 +189,11 @@ namespace Deathsend
                 foreach(float sample in mixed)peak=Mathf.Max(peak,Mathf.Abs(sample));
             }
             route.Tick(Screen.width,Screen.height);
+            if(atlasOnly && route.AtlasFinished)
+            {
+                Debug.Log("DEATHSEND ATLAS PREVIEW "+frames.Count);
+                EndVerification(0);return;
+            }
             if(quietOnly && route.QuietFinished)
             {
                 Debug.Log("DEATHSEND SILENCE PREVIEW "+frames.Count);
@@ -208,6 +215,9 @@ namespace Deathsend
                 int pngs=Directory.GetFiles(reportPath,"*.png").Length;
                 if(!Application.isEditor && (pngs!=frames.Count || pngs<42))
                     throw new InvalidOperationException("Missing captures: "+pngs+" of "+frames.Count);
+                if(regionsHeard!=511 || positionsHeard!=7)
+                    throw new InvalidOperationException($"Incomplete spaces {regionsHeard} / {positionsHeard}");
+                Debug.Log("DEATHSEND SPATIAL 9/9 interiors and 3/3 positional voices");
                 if(airframes.Count>2)throw new InvalidOperationException("Airframe cache over budget");
                 if(flightMs.Count==0 || observedCues!=(1<<sounds.Length)-1)throw new InvalidOperationException("Missing flight or audio cues");
                 flightMs.Sort();

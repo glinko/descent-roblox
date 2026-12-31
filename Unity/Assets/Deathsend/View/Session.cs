@@ -6,7 +6,7 @@ using static System.MathF;
 
 namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig }
     public struct Frame
     {
         public float Dt, Wheel;
@@ -14,6 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
+        public bool Atlas, Rig, Next, Previous, Wing, Body;
         public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
@@ -82,7 +83,7 @@ namespace Deathsend
             if(CanPlan)reserved=Planned%Hull.Hold+1;
         }
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -93,7 +94,7 @@ namespace Deathsend
         double remainder;
         Vector2 pending;
         WingOrder pendingOrder;
-        bool salvo,repair,activate,drag,waitForRelease;
+        bool slotA,slotB,salvo,repair,activate,drag,waitForRelease;
         readonly string settings;
         public Session(string file,int? identity=null)
         {
@@ -118,6 +119,8 @@ namespace Deathsend
         }
         public void Save()
         {
+            Game?.SaveKit();
+            if(!Profile.Atlas.Flush())Notice("Не удалось записать атлас");
             if(string.IsNullOrEmpty(settings))return;
             try
             {
@@ -196,13 +199,14 @@ namespace Deathsend
         public void Resume()
         {
             Chart=null;pendingOrder=WingOrder.None;
-            Mode=ScreenMode.Flight; pending=Vector2.Zero; salvo=repair=activate=false; remainder=0; waitForRelease=Input.Held;
+            Mode=ScreenMode.Flight; pending=Vector2.Zero; slotA=slotB=salvo=repair=activate=false; remainder=0; waitForRelease=Input.Held;
         }
         public void Dock()
         {
             if(Game!=null && !Game.Suspend()){Mode=ScreenMode.Pause;return;}
             if(Game!=null && Game.Trial && Game.State==Phase.Won && Profile.Unlocked)Choose(Activity.Campaign);
             if(Game!=null && Game.Kind==Activity.Campaign && Game.State==Phase.Lost)Index=Profile.Home;
+            Game?.SaveKit();
             Mode=ScreenMode.Bay; Game=null; drag=false; reserved=0; Save();
         }
         public void ConfirmLoss()
@@ -228,6 +232,9 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
+            if(ConsoleOpen){ReadConsole(f);Camera();return;}
+            if(mode==ScreenMode.Bay && !Inspect && (f.Atlas || f.Rig))
+            {OpenConsole(f.Rig);Camera();return;}
             if(f.Dim && (mode==ScreenMode.Bay && Choice==Activity.Prism ||
                 mode==ScreenMode.Help || (mode==ScreenMode.Flight || mode==ScreenMode.Pause) && Game?.Prism==true))
                 DimIris=!DimIris;
@@ -336,7 +343,7 @@ namespace Deathsend
                 if(waitForRelease)cmd.Fire=false;
                 pending+=new Vector2(f.Delta.X,f.Delta.Y*(Invert?1:-1))*(.0038f*Sensitivity);
                 if(cmd.Order!=WingOrder.None)pendingOrder=cmd.Order;
-                salvo|=cmd.Salvo;repair|=cmd.Repair;activate|=cmd.Activate;
+                slotA|=cmd.SlotA;slotB|=cmd.SlotB;salvo|=cmd.Salvo;repair|=cmd.Repair;activate|=cmd.Activate;
                 remainder+=f.Dt;
                 int ticks=(int)(remainder/Sortie.StepSeconds);
                 if(ticks>0)
@@ -346,10 +353,16 @@ namespace Deathsend
                     {
                         cmd.Salvo=salvo; salvo=false;cmd.Repair=repair;repair=false;
                         cmd.Order=pendingOrder;pendingOrder=WingOrder.None;
+                        cmd.SlotA=slotA;cmd.SlotB=slotB;slotA=slotB=false;
                         cmd.Activate=activate;activate=false;
                         Game.Step(cmd);
                         remainder-=Sortie.StepSeconds;
                     }
+                }
+                if(ticks>0)
+                {
+                    Profile.Atlas.Visit(Game.Map.World,Game.P.Pos);
+                    if(Game.Free)Landscape=Game.Map.World;
                 }
                 boostFov+=((Game.P.Boosting?3:0)-boostFov)*(1-Exp(-7*f.Dt));
                 if(Game.Ended)

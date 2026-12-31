@@ -92,7 +92,7 @@ namespace Deathsend
                 for(int j=0;j<3;j++)Targets[j+1].Pos=MirrorAt(j);
             }
             bool ram=body.Type==Actor.Reaper;
-            if(!Ramming && (!Map.Visible(P.Pos,body.Pos) || Distance(body.Pos,P.Pos)>115))
+            if(!Ramming && (Hidden || !Map.Visible(P.Pos,body.Pos) || Distance(body.Pos,P.Pos)>115))
             {AttackClock=-30;extra=0;return;}
             if(++AttackClock<=0)
             {
@@ -102,7 +102,7 @@ namespace Deathsend
                     var goal=home+(ram?new Vector3(Cos(Time)*15,13*Sin(Time*2),8):
                         new Vector3(Cos(Time)*25,Sin(Time*.84f)*20,16*Sin(Time)));
                     var drift=Limit(2*(goal-body.Pos),ram?27:20);
-                    Map.Move(ref body.Pos,ref drift,body.Radius,StepSeconds);
+                    Map.Move(ref body.Pos,ref drift,body.Radius,StepSeconds*Gravity(body.Pos));
                 }
                 return;
             }
@@ -131,7 +131,7 @@ namespace Deathsend
             if(Ramming)
             {
                 var velocity=StrikeAxis*86;
-                Map.Move(ref body.Pos,ref velocity,body.Radius,StepSeconds);
+                Map.Move(ref body.Pos,ref velocity,body.Radius,StepSeconds*Gravity(body.Pos));
                 if(!collided && Distance(body.Pos,P.Pos)<Pilot.Radius+body.Radius && Map.Visible(body.Pos,P.Pos))
                 {
                     collided=true;

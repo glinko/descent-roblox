@@ -35,7 +35,7 @@ namespace Deathsend
         {
             if(!FoundSignal || !Listener.Alive)return;
             var body=Listener;
-            if(BehindStone || Distance(P.Pos,body.Pos)>105){Beat=0;return;}
+            if(Hidden || BehindStone || Distance(P.Pos,body.Pos)>105){Beat=0;return;}
             if(++Beat==CycleTicks) Beat=0;
             if(Beat<MarkAt)
             {
@@ -45,7 +45,7 @@ namespace Deathsend
                 var hover=Well+Z*27+X*(Sin(bearingAngle)*10)+Y*(Cos(bearingAngle*1.7f)*8)-offset;
                 if(Distance(hover,aim)<17)hover=Well-Z*26;
                 drift=Limit((hover-body.Pos)*2.6f,18);
-                Map.Move(ref body.Pos,ref drift,body.Radius,StepSeconds);
+                Map.Move(ref body.Pos,ref drift,body.Radius,StepSeconds*Gravity(body.Pos));
                 return;
             }
             if(Beat==MarkAt)

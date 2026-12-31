@@ -41,6 +41,7 @@ namespace Deathsend
                 L(p.X+r,p.Y,p.X,p.Y+r,color);L(p.X,p.Y+r,p.X-r,p.Y,color);
             }
             void Help() { s.Behind=s.Mode; s.Mode=ScreenMode.Help; }
+            if(s.ConsoleOpen){ConsolePanel(s,ui);return;}
             if(s.Mode==ScreenMode.Bay)
             {
                 var mind=s.Profile;
@@ -73,8 +74,10 @@ namespace Deathsend
                 R(0,0,w,80,Ink,.94f);R(0,80,w,1,0x34516b);
                 for(int i=0;i<3;i++)L(32+9*i,50-i*2,44+9*i,26+i*2,i==1?White:Cyan,5);
                 T("DEATHSEND",80,14,28,White,0,true);T("T H E   F R A C T U R E D   C O R E",81,48,11,Cyan,0,true);
-                Button("J    АРХИВ    /    "+mind.Code,m-224,18,265,44,()=>s.Mode=ScreenMode.Archive,false,15);
-                T(mind.Bugs+"   ЖУЧКОВ",m+175,30,16,Gold,1,true);
+                Button("F2    ВСЕЛЕННАЯ",m-350,18,171,44,()=>s.OpenConsole(false),false,15);
+                Button("F3    ОСНАЩЕНИЕ",m-171,18,174,44,()=>s.OpenConsole(true),false,15);
+                Button("J    АРХИВ",m+11,18,115,44,()=>s.Mode=ScreenMode.Archive,false,15);
+                T(mind.Bugs+"   ЖУЧКОВ",w-316,30,16,Gold,1,true);
                 Button("F1    ПОМОЩЬ",w-296,18,154,44,Help,false,15);
                 Button("ВЫХОД",w-132,18,100,44,()=>s.Quit=true,false,15);
                 Button("DEATHMATCH",m-300,97,190,46,()=>s.Choose(Activity.Deathmatch),duel,16);
@@ -157,7 +160,7 @@ namespace Deathsend
                     mind.Child>0?"Genesis    DS-"+mind.Child:mind.Gateway?"Портал HOLLOW открыт":"Портал обесточен"};
                 else if(race)info=new[]{s.Rift?"A-17   /   16 ворот в скале":"Орбита   /   10 ворот", $"Норматив   {(s.Rift?Continuity.RiftLimit:Continuity.RaceLimit)} с","Без оружия. Shift — форсаж.",s.TrackBest>0?$"Рекорд    {s.TrackBest/120f:F2} с":"Уложитесь и получите допуск."};
                 else if(duel)info=new[]{"Уничтожьте четыре машины.","Тревога — смените курс.","Луч стража — уйдите вбок.","ЛКМ — лазер, ПКМ — ракеты"};
-                else if(s.Free)info=new[]{s.Landscape==Region.Hollow?"HOLLOW   /   жилы и провалы":s.Landscape==Region.Nexus?"Литейная и обсерватория":"Сухой док и радиаторная","Без врагов и таймера","Tab — сменить ориентир","M — карта    /    R — к старту"};
+                else if(s.Free)info=new[]{s.Landscape==Region.Hollow?"HOLLOW   /   жилы и провалы":s.Landscape==Region.Nexus?"Литейная и обсерватория":"Сухой док и радиаторная","F    Тайники и порталы","Tab — сменить ориентир","M — карта    /    R — к старту"};
                 else info=new[]{"Уничтожьте узлы и реактор.","До выхода   45 секунд","Tab — забрать самописец","Рекорд    "+s.Record};
                 for(int i=0;i<info.Length;i++)T(info[i],x+20,y+99+i*33,16,i==0?White:Muted);
                 R(x+20,y+241,260,1,0x34516b);
@@ -387,7 +390,8 @@ namespace Deathsend
                 T("Z — «Тишина». F — импульс или груз. K — «Витраж». Y — свет Ириса. P — «Эхо в камне».",x,y+418,17);
                 T("B — «Разрыв». T — «Тихий ход». G — способность. J — архив. F — ремонт в рейсе.",x,y+445,17);
                 T("C — объём груза. M — карта. Tab — маршрут. L в ангаре — место или трасса.",x,y+472,17);
-                T("SciFi Reactor Core   /   iedalton, CC BY 4.0   /   Credits.txt",x,y+512,15,Muted);
+                T("F2   Вселенная     F3   Оснащение     3 / 4   Модули     1 / 2   В крыло / ждать",x,y+499,17,Cyan);
+                T("SciFi Reactor Core   /   iedalton, CC BY 4.0   /   Credits.txt",x,y+530,15,Muted);
                 Button("НАЗАД    /    ESC",x,y+559,760,55,()=>{s.Mode=s.Behind;s.Save();},true);
                 return;
             }
@@ -638,7 +642,7 @@ namespace Deathsend
                 T((warning.Guard.Aiming?"ЗАРЯД   /   ":"УГРОЗА   /   ")+side,m,h-111,16,Stage.Signal(warning.Guard.Role),.5f,true);
             }
             if(game.Escorting)EscortHud(s,ui);
-            if(game.SystemsEnabled)SystemsHud(s,ui);
+            if(game.SystemsEnabled){SystemsHud(s,ui);ExpeditionHud(s,ui);}
             if(game.IsDuel && game.Down>0)return;
             var cross=s.Pixel(game.Aim,out float depth);
             if(depth<.2f) cross=new Vector2(m,mid);

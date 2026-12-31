@@ -164,6 +164,9 @@ namespace Deathsend
             for(int i=1;i<alternative.Count;i++)
                 Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            foreach(var gate in game.Portals)Node(Project(gate.At),6,gate.Live?0xbb91ffu:Muted);
+            foreach(var bay in map.Secrets)if(bay.Open)Node(Project(bay.Cache),4,Green);
+            if(game.Partner)Node(Project(game.Friend),4,0x73a8ff);
             if(game.Silent && !game.AtGlass)
             {
                 void Mark(Vector3 point,string label,uint tone)
@@ -464,17 +467,23 @@ namespace Deathsend
                 one="Войдите со стороны стрелок.";
                 two="На обратном ходу нет зачёта.";
             }
+            else if(game.Free)
+            {
+                title="РАЗВЕДКА    /    F";
+                one="Фиолетовый   •   Портал";
+                two=game.Ferry?"Ведите напарника к шлюзу.":"Зелёный   •   Открытый тайник";
+            }
             else if(map.MainOnline || map.DockOnline)
             {
                 title=map.MainOnline?"МАГИСТРАЛЬ":"РЕМОНТНЫЙ ДОК";
                 one=map.DockOnline?"Сухой док на западе":map.World==Region.Sector?"Открыт коридор к кольцу":"От портала до Genesis";
                 two=map.DockOnline?(game.DockRepair>0?"Ремонт использован":"До +20 брони один раз"):"Питание из сектора 07";
             }
-            else if(game.Free || map.World==Region.Sector)
+            else if(map.World==Region.Sector)
             {
-                title=game.Free?"СВОБОДНЫЙ ПОЛЁТ":"СЕКТОР 07";
-                one=game.Free?"Tab в полёте меняет ориентир.":"Боковые пути ведут к кольцу.";
-                two=game.Free?"R вернёт к месту старта.":"Реактор на нижнем ярусе.";
+                title="СЕКТОР 07";
+                one="Боковые пути ведут к кольцу.";
+                two="Реактор на нижнем ярусе.";
             }
             else if(map.World==Region.Hollow)
             {

@@ -1,0 +1,139 @@
+DEATHSEND 0.16.0 | Windows x64 | Unity 6000.3.31f1
+DEATHSEND-0.16.0-win64.zip
+bytes 125606195
+SHA-256 5f5b859b79c182e17da38bdf7a79fa2d5302880a9233237d357069237b0edd12
+191 files verified by SHA-256 against Windows Player, Python and tar extractions, and staged output.
+
+Resources
+Striker 17000 triangles, 1 materials
+Obsidian_Warden 17000 triangles, 1 materials
+Aether_Sphere 16999 triangles, 1 materials
+Tideborne_Hunter 17975 triangles, 1 materials
+Venom_Crest 17889 triangles, 1 materials
+Brood_Talon 19500 triangles, 1 materials
+Reactor 61296 triangles, 6 materials
+Verified 50 runtime resources
+
+Editor cold import, control project without Library
+PASS layers 32/32 sorting default assets and Atlas scene Deathsend
+Clean build success and read-back of all runtime resources.
+
+Initial checks
+PASS: 1012744 checks
+
+Checks with full freight route suite
+PASS • Frontier / nine vaults, two slots, six devices, Genesis cargo, combat, backup
+PASS layouts 576 independent routes 864
+PASS upgraded kits 6/6 hulls and ships 3 and route choices 16
+PASS physical deliveries 54
+SILENCE Striker under=False Won 21.30s kills=1 shots=1 armor=100 ping=3 heard=True shaft=False <1.1452021E-19, -3.1416375E-20, 411.51434> hint=<0, 0, 420> copy=True
+SILENCE Striker under=True Won 27.93s kills=0 shots=0 armor=100 ping=5 heard=True shaft=True <-2.0926403E-19, 1.0481757E-18, 411.51434> hint=<0, 0, 420> copy=True
+SILENCE Brood_Talon under=False Won 22.22s kills=1 shots=1 armor=130 ping=3 heard=True shaft=False <3.795824E-21, -4.3803375E-20, 411.47952> hint=<0, 0, 420> copy=True
+SILENCE Brood_Talon under=True Won 29.38s kills=0 shots=0 armor=130 ping=5 heard=True shaft=True <-4.0068422E-19, 5.1060634E-19, 411.47952> hint=<0, 0, 420> copy=True
+SILENCE Tideborne_Hunter under=False Won 19.71s kills=1 shots=1 armor=80 ping=3 heard=True shaft=False <7.039933E-20, 2.0509168E-20, 411.50177> hint=<0, 0, 420> copy=True
+SILENCE Tideborne_Hunter under=True Won 25.67s kills=0 shots=0 armor=80 ping=4 heard=True shaft=True <-1.7169098E-19, 1.6841107E-18, 411.50177> hint=<0, 0, 420> copy=True
+SILENCE Venom_Crest under=False Won 20.70s kills=1 shots=1 armor=75 ping=3 heard=True shaft=False <7.299441E-20, 1.4114326E-19, 411.58356> hint=<0, 0, 420> copy=True
+SILENCE Venom_Crest under=True Won 27.13s kills=0 shots=0 armor=75 ping=5 heard=True shaft=True <3.3204643E-19, 5.593611E-19, 411.58356> hint=<0, 0, 420> copy=True
+SILENCE Aether_Sphere under=False Won 22.73s kills=1 shots=1 armor=95 ping=3 heard=True shaft=False <2.0231102E-19, -2.098128E-20, 411.56726> hint=<0, 0, 420> copy=True
+SILENCE Aether_Sphere under=True Won 30.13s kills=0 shots=0 armor=95 ping=5 heard=True shaft=True <-7.909498E-20, -4.2615815E-20, 411.56726> hint=<0, 0, 420> copy=True
+SILENCE Obsidian_Warden under=False Won 23.62s kills=1 shots=1 armor=165 ping=4 heard=True shaft=False <-5.7710194E-19, -1.3514103E-18, 411.35974> hint=<0, 0, 420> copy=True
+SILENCE Obsidian_Warden under=True Won 31.48s kills=0 shots=0 armor=165 ping=5 heard=True shaft=True <-7.124015E-20, 2.1340391E-19, 411.35974> hint=<0, 0, 420> copy=True
+PASS • survey, independent race records, recovery, persistent lift and fifth trip
+PASS • 50 runtime files verified, missing and damaged models and invalid indexes rejected
+PASS • duel, 35 damage, heat, wall and core occlusion, salvos, protection, mutual kills, time limit and strafe rays
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
+PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
+PASS • v1 migration, v3 backup, no free shield, missile refill, repeated cache or guardian respawn
+PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+58)
+PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
+PASS • chart controls and 8 passable variants, receiver to dock 700–820 m to 300 m
+PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses
+PASS • 1280x720 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, 13280 frame updates, 210 view states
+PASS • 960x720 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, 13280 frame updates, 210 view states
+PASS • 1920x1080 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, 13280 frame updates, 210 view states
+PASS • graph, gate, replay, cargo, recovery, isolation and corrupt-save cases
+PASS: 1012895 checks
+
+Play
+DEATHSEND SILENCE under=False kills=1 pulses=3 ticks=2556 guardShots=1 code=DS-416013
+DEATHSEND SILENCE under=True kills=0 pulses=5 ticks=3352 guardShots=0 code=DS-416013
+DEATHSEND STEP 34 Bay Explore • deliveries 4
+DEATHSEND SPATIAL 9/9 interiors and 3/3 positional voices
+DEATHSEND FLIGHT 640x480 frames 12708 p50 11.11 ms p95 17.42 ms
+DEATHSEND CUES 10/10 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Player
+DEATHSEND SILENCE under=False kills=1 pulses=3 ticks=2556 guardShots=1 code=DS-416013
+DEATHSEND SILENCE under=True kills=0 pulses=5 ticks=3352 guardShots=0 code=DS-416013
+DEATHSEND STEP 34 Bay Explore • deliveries 4
+DEATHSEND SPATIAL 9/9 interiors and 3/3 positional voices
+DEATHSEND FLIGHT 1280x720 frames 12708 p50 16.69 ms p95 33.34 ms
+DEATHSEND CUES 10/10 mixer peak 0.47121
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 210
+DEATHSEND VERIFY EXIT 0
+
+Portable
+DEATHSEND SILENCE under=False kills=1 pulses=3 ticks=2556 guardShots=1 code=DS-416013
+DEATHSEND SILENCE under=True kills=0 pulses=5 ticks=3352 guardShots=0 code=DS-416013
+DEATHSEND STEP 34 Bay Explore • deliveries 4
+DEATHSEND SPATIAL 9/9 interiors and 3/3 positional voices
+DEATHSEND FLIGHT 1280x720 frames 12708 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 10/10 mixer peak 0.48507
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 210
+DEATHSEND VERIFY EXIT 0
+
+210 of 210 PNG pairs byte-identical between Player and Portable. All image sizes 1280x720.
+Atlas | Portable
+91f13a0785fffc11648272ae4f94a6ec654f04196f739a8156efa4821a8f1b0a  atlas-bay.png
+389f9832d67e78cbe5560b3ae0f67e1a8590b152824590d57928488b989d2aa2  atlas-berth.png
+2769889d3b5d90a7e22c9d840f808efce894251f8e7b81084107a792b003f9be  atlas-cargo.png
+e220a52cb31d4183738ad6544ee6d6f96c458a1d4362a18397014ff94f0e990b  atlas-dock.png
+abf6be6e978747487e11ceb662de9381888e417af47e0fc7a4aec6a7c69e245b  atlas-flight.png
+ca681d9f712885259c00e42bf695c7ed04329c2448f232d4e05d5896b78d3424  atlas-map.png
+4a36aedb80f91083db79a2723df53fc069365a4f477fb1db95279de5299cfe4f  atlas-orbit.png
+15a041785b5946df535630b37706ecefb18b9739042b5f7ffab35bc999bc4bbc  atlas-portal.png
+dabc04b46c75c85fa6bb501be0b7581fa936f755be5c2e3ef65da3c0d8df6004  atlas-relic.png
+a25e11c53ea95cd498988fc8cbe4f0d1dd4ffa6fc20b609308d875a4874739fd  atlas-return.png
+aa638a00652614a7290f64a7af4c846d7fa1075f402a682ab830c10028891265  atlas-rig.png
+922736f6b825d76743d81894288d7361f8bf717503916e49e21220139ab89859  atlas-vault.png
+d9c244b02a5712f97c612f3ec6a2a6beda35863054b7a9463e085cfe681922d2  hush-local.png
+b342d88e6cb46467a6d009525a8a1376c610701a379e1843ba1e2d4a6a64de35  hush-under.png
+b321da306cae0709815389da984b134f3f7fdbc35b6dd065b33b524c500f5b09  hush-wave.png
+
+SpatialMix | generator checks before Unity attenuation and spatialization, 22050 Hz, mono PCM16, 5 s
+theme rms peak seamDelta sha256
+0 0.1714 0.6235 0.0125 4a2c80055d4d9ecb1dc962fc953cd27270bcfd323b9da9bf48da8864742b4dcd
+1 0.1568 0.5887 0.0417 48a257e52877ef5a1d4be042aa2532a00cf5ecf58342c8853176a6efc4671388
+2 0.1446 0.7877 0.038 8e0580a6202744568ba8a50404386f7308916ab337166ff0de9369c0b3458224
+3 0.134 0.5216 0.022 1b93334d2e5e2f003de843363b9819e3ef92a2987a899fe95e1f7344765ceccf
+4 0.2 0.7471 0.0937 f34f9a98e76a4e0741d49f7b5f126d8443d539f142ea0358460636ba41978395
+5 0.2069 0.89 0.0267 f916d31b4523bd525dfa30aff5e3320f1ec228217f36e41f980d45a3a7a1a85f
+6 0.1476 0.6238 0.0332 0b02b3bf70e99d035d93c57556f3f9f2c548df9e3be4051a8663ea735b00b31a
+7 0.1367 0.4409 0.0034 f83d5d73d3b017bad298e0e938efc1526f4f550e4a0825915b4b0d372dc005f7
+8 0.0239 0.1029 0.0002 018313f78fbfc29b8528f3468794e7d1007b571b715864e54a777bb891b1d219
+9 0.1824 0.7449 0.0148 db9ed1417ca581d9c4236e1da7dc984289bde9cf349506ec9715a133889bc9f2
+10 0.1847 0.6783 0.0376 1849bf02c6952b32678a48506cef408a6745c2813d5700b281e3b054f11a8c65
+11 0.0868 0.3864 0.0134 bf593882977466d63e651d13fa8973ab2bc5098c965d36d5c8c6891d147097b6
+
+Duel | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=2851 local=0 rival=5 corrections=23 frames=2428 shots=10 duel=True rift=False salvos=0 hits=2 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=2851 local=5 rival=0 corrections=7 frames=1655 shots=10 duel=True rift=False salvos=2 hits=20 formation=True imports=1
+
+Rift | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=5003 local=14 rival=16 corrections=0 frames=3501 shots=8 duel=False rift=True salvos=0 hits=0 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=5003 local=16 rival=14 corrections=0 frames=2760 shots=8 duel=False rift=True salvos=0 hits=0 formation=True imports=1
+
+Race | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=3082 local=7 rival=10 corrections=0 frames=2431 shots=8 duel=False rift=False salvos=0 hits=0 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=3082 local=10 rival=7 corrections=0 frames=1794 shots=8 duel=False rift=False salvos=0 hits=0 formation=True imports=1
+
+Probe notes
+In an earlier overlapping Editor and Windows session, the Editor reported a D3D11 texture failure (887a0005). Tested sequentially above.
+A preliminary Player session closed before completion and is excluded. Full runs listed here used isolated profiles.
+Automatic input and mixer checks. Human play, subjective sound balance and a remote connection remain untested.

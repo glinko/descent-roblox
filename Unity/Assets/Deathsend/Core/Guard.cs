@@ -63,9 +63,9 @@ namespace Deathsend
             if(s.Escorting)
             {
                 distractedUntil=s.Ticks+360;
-                if(s.Map.Visible(t.Pos,s.P.Pos))SwitchTrack(false);
+                if(!s.Hidden && s.Map.Visible(t.Pos,s.P.Pos))SwitchTrack(false);
             }
-            if(!contact && s.Map.Visible(t.Pos,s.P.Pos))
+            if(!contact && !s.Hidden && s.Map.Visible(t.Pos,s.P.Pos))
             {
                 Acquire(s,t);
             }
@@ -197,7 +197,7 @@ namespace Deathsend
 
         void Weapon(Sortie s,Target t)
         {
-            if(!contact)return;
+            if(!contact || s.Hidden && !wing)return;
             var delta=Tracked(s)-t.Pos;
             float range=delta.Length();
             // Tracking has a wider range than firing. Never bank a charge out of range.
@@ -239,7 +239,7 @@ namespace Deathsend
             {
                 float range=contact?126:Mobile?104:116;
                 float distance=Distance(s.P.Pos,t.Pos);
-                bool pilot=distance<range && s.Map.Visible(t.Pos,s.P.Pos);
+                bool pilot=!s.Hidden && distance<range && s.Map.Visible(t.Pos,s.P.Pos);
                 bool courier=false;
                 if(s.Escorting)
                 {
@@ -272,7 +272,7 @@ namespace Deathsend
                     if(away.LengthSquared()<space*space)avoid+=Unit(away)*(space-away.Length())*4;
                 }
                 velocity+=Limit(desired+avoid-velocity,128*Dt);
-                s.Map.Move(ref t.Pos,ref velocity,t.Radius,Dt);
+                s.Map.Move(ref t.Pos,ref velocity,t.Radius,Dt*s.Gravity(t.Pos));
             }
             Weapon(s,t);
             Vector3 direction=charging?Sight:look;
