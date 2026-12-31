@@ -49,6 +49,12 @@ partial class Run
         caster.Body.Hp=0;
         for(int n=0;n<100;n++)game.Step(default);
         Require(game.ForgeRepairs>0 && caster.Body.Alive,"salvage repair");
+        game=new Sortie(s.Hull,Activity.Furnace,s.Profile);
+        game.P.Pos=Level.FurnaceTap;game.P.Shield=0;game.AddHeat(1);
+        game.Step(new Command{Repair=true});
+        Require(game.StoryPoint==1 && game.Scorches==1 && game.Fault==Failure.Sound && game.HullHeat==0,"pump flush");
+        game.P.Pos=Level.Quench;game.AddHeat(.86f);game.Step(new Command{Repair=true});
+        Require(game.StoryPoint==3 && game.HullHeat==0,"quench flush");
         var draw=new DrawCheck();
         for(int ship=0;ship<6;ship++)
         foreach(bool cold in new[]{true,false})

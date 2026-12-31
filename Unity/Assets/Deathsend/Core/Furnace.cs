@@ -207,6 +207,14 @@ namespace Deathsend
             if(body.Type==Actor.Tick)foreach(var item in Smiths)
                 if(item.Body==body){item.Attached=false;break;}
         }
+        void ServiceValve()
+        {
+            // A pressure dump at a checkpoint must not leave the pilot slower
+            // and hotter than the same ship starting from that checkpoint.
+            HullHeat=0;
+            if(Fault!=Failure.Sound)RecoverModule();
+            Say("Контур промыт   /   Системы в норме");
+        }
         void AdvanceFurnace(Command cmd)
         {
             if(!cmd.Repair || !AtFurnace)return;
@@ -218,12 +226,18 @@ namespace Deathsend
             if(StoryPoint==0)
             {
                 if(RecordPoint(RadiatorOn?2:1,Level.FurnaceTap))
+                {
+                    ServiceValve();
                     Broadcast("Насос активен. Холодный канал наверху, короткий путь — внизу.");
+                }
             }
             else if(StoryPoint<3)
             {
                 if(Distance(P.Pos,Level.Quench)<13 && RecordPoint(3,Level.Quench))
+                {
+                    ServiceValve();
                     Broadcast("Ковш опустел. На дальней стороне что-то строит новый узел.");
+                }
             }
             else FinishChapter();
         }
