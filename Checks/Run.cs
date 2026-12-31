@@ -13,6 +13,9 @@ partial class Run
     }
     static void Main(string[] args)
     {
+        if(Array.IndexOf(args,"--path")>=0){CheckFullRoute();return;}
+        CheckSecondVoice();
+        if(Array.IndexOf(args,"--voice")>=0)return;
         CheckReturn();
         if(Array.IndexOf(args,"--return")>=0)return;
         CheckFrontier();

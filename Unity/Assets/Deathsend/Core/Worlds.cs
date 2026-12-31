@@ -5,8 +5,8 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence, Service }
-    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence, ReturnFlight }
+    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence, Service, Chorus }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence, ReturnFlight, SecondVoice }
     public sealed partial class Level
     {
         public readonly Region World;
@@ -25,6 +25,7 @@ namespace Deathsend
         {
             foreach(var bay in Secrets)if(Distance(bay.Cache,p)<33)
                 return bay.Open?"ХРАНИЛИЩЕ   /   ОТКРЫТО":bay.Wreck?"ЗАБЫТЫЙ АНГАР":"АРХИВНЫЙ ОТСЕК";
+            if(World==Region.Chorus)return ChoirSite(p);
             if(World==Region.Service)return ServiceArea(p);
             if(World==Region.Silence)return QuietArea(p);
             if(World==Region.Iris)return IrisArea(p);
@@ -62,6 +63,7 @@ namespace Deathsend
         }
         void Generate(bool open)
         {
+            if(World==Region.Chorus){CarveDuet();return;}
             if(World==Region.Service){CarveService();return;}
             if(World==Region.Silence){CarveQuiet();return;}
             if(World==Region.Iris){CarveIris(open);return;}

@@ -17,7 +17,10 @@ namespace Deathsend
         public static readonly FlightPage[] Pages={
             new FlightPage("Обратный рейс","NEXUS   /   ПЕРЕМЫЧКА","Станция отклонила стыковку. Под вашим кодом уже летит другой корабль.",
                 new[]{"Доставьте груз из «Тишины»","F    Подключиться к узлу","Tab    Выбрать привод","Идите за лиловым следом"},
-                new[]{"Шлюз   /   голубой свет — проход","У турбины держитесь оси.","X    Тормоз перед барьером","3 и 4    Установленные модули"})
+                new[]{"Шлюз   /   голубой свет — проход","У турбины держитесь оси.","X    Тормоз перед барьером","7 и 8    Установленные модули"}),
+            new FlightPage("Второй голос","GENESIS   /   БЛОК ПАМЯТИ","Два независимых ключа. Один хранит то, что вы забыли.",
+                new[]{"4    Разведать левую шахту","6    Занять парный привод","F    Подать питание справа","5    Прикрыть считыватель"},
+                new[]{"1    Вернуть в крыло    /    2    Ждать","3    Огонь по захваченной цели","6    Повторить приказ у привода","Без Genesis вылетит зонд 427"})
         };
         public static FlightPage BookFor(Activity mission)=>Pages[(int)mission-(int)Activity.ReturnFlight];
         public static string ChapterName(Activity mission)=>BookFor(mission).Name;
@@ -27,7 +30,7 @@ namespace Deathsend
         public int Page;
         public void OpenStories()
         {
-            Page=StoryChosen?(int)Choice-(int)Activity.ReturnFlight:Math.Min(Profile.Chapters,Pages.Length-1);
+            Page=Math.Min(Profile.Chapters,Pages.Length-1);
             Mode=ScreenMode.Stories;drag=false;MessageTime=0;
         }
         internal void ReadStories(Frame f)
@@ -128,6 +131,19 @@ namespace Deathsend
                 ui.Rect(x-358,s.Height-161,716,41,Ink,.94f);
                 ui.Rect(x-358,s.Height-161,3,41,0xca94ff);
                 ui.Text(g.StoryRadio,x,s.Height-152,16,White,.5f);
+            }
+            if(g.Duet)
+            {
+                if(g.StoryPoint==2 || g.StoryPoint==4)
+                {
+                    float k=g.StoryPoint==2?g.DataTicks/1200f:Sat(g.PrisonAge/8);
+                    ui.Rect(x-155,31,310,43,Ink,.94f);
+                    ui.Rect(x-155,71,310*k,3,Cyan);
+                    ui.Text(g.StoryPoint==2?"ЗАПИСЬ КАНАЛА":g.SavingPilot?"ДОСТУП ИЗВНЕ":"УДЕРЖАНИЕ",x,40,16,Gold,.5f,true);
+                }
+                ui.Rect(25,s.Height-293,279,68,Ink,.93f);
+                ui.Text("1  В крыло      2  Ждать     3  Огонь",38,s.Height-281,14,White);
+                ui.Text("4  Поиск         5  Охрана    6  Привод",38,s.Height-255,14,Cyan);
             }
             if(!g.ReturningHome)return;
             var m=g.LocalMachine;

@@ -382,6 +382,7 @@ namespace Deathsend
         {
             var s=session;
             bool was=s.InFlight;
+            bool wing=was && s.Game.Partner;
             var mouse=Input.mousePosition;
             var delta=mouse-lastMouse; lastMouse=mouse;
             var f=new Frame{
@@ -395,8 +396,13 @@ namespace Deathsend
                 Controls=new Command{Move=new N.Vector3(Axis(K.D,K.A),Axis(K.Space,K.LeftControl),Axis(K.W,K.S)),
                     Roll=Axis(K.Q,K.E),Fire=Input.GetMouseButton(0),Salvo=Input.GetMouseButtonDown(1),
                     Order=Press(K.Alpha1)||Press(K.Keypad1)?WingOrder.Follow:
-                        Press(K.Alpha2)||Press(K.Keypad2)?WingOrder.Wait:WingOrder.None,
-                    SlotA=Press(K.Alpha3)||Press(K.Keypad3),SlotB=Press(K.Alpha4)||Press(K.Keypad4),
+                        Press(K.Alpha2)||Press(K.Keypad2)?WingOrder.Wait:
+                        wing && (Press(K.Alpha3)||Press(K.Keypad3))?WingOrder.Attack:
+                        wing && (Press(K.Alpha4)||Press(K.Keypad4))?WingOrder.Scout:
+                        wing && (Press(K.Alpha5)||Press(K.Keypad5))?WingOrder.Protect:
+                        wing && (Press(K.Alpha6)||Press(K.Keypad6))?WingOrder.Operate:WingOrder.None,
+                    SlotA=Press(K.Alpha7)||Press(K.Keypad7)||!wing && (Press(K.Alpha3)||Press(K.Keypad3)),
+                    SlotB=Press(K.Alpha8)||Press(K.Keypad8)||!wing && (Press(K.Alpha4)||Press(K.Keypad4)),
                     Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
             };
             if(ignoreMouse) f.Delta=N.Vector2.Zero;

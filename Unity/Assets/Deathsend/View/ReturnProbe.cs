@@ -14,6 +14,7 @@ namespace Deathsend
             var s=session;int n=framesInStage;
             void Send(Frame f)=>s.Update(f,width,height);
             if(n==1)Send(new Frame{Stories=true});
+            if(n==2 && s.Page>0)Send(new Frame{Previous=true});
             if(n==3)Capture("return-journal");
             if(n==4)Send(new Frame{Action=true});
             if(n==6)Capture("return-bay");
@@ -87,8 +88,17 @@ namespace Deathsend
                 }
             }
             bool use=g.ReturningHome && g.ReadyReturn && (!g.AtReader || g.TrailIndex==11);
+            WingOrder order=WingOrder.None;
+            if(g.Duet)
+            {
+                float d=Distance(p.Pos,g.Goal);
+                if(g.StoryPoint==0 && d<46 && g.Formation!=WingOrder.Scout)order=WingOrder.Scout;
+                if(g.StoryPoint==1 && g.Formation!=WingOrder.Operate)order=WingOrder.Operate;
+                if(g.StoryPoint==2 && d<41 && g.Formation!=WingOrder.Protect)order=WingOrder.Protect;
+                use=g.StoryPoint==1 && g.PoweredByWing && d<10 || (g.StoryPoint==3 || g.StoryPoint==5) && d<10;
+            }
             return new Frame{Dt=Sortie.StepSeconds,Delta=turn/.0038f,Controls=new Command{
-                Move=q.Apply(move),Brake=wait || enemy!=null,
+                Move=q.Apply(move),Order=order,Brake=wait || enemy!=null,
                 Fire=enemy!=null && dLocal.Z>.996f,Repair=use,SlotB=g.Ticks==500}};
         }
     }

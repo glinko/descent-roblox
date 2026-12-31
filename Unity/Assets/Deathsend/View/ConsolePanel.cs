@@ -68,7 +68,7 @@ namespace Deathsend
                 for(int i=0;i<2;i++)
                 {
                     int j=i;var tool=a.Slot(s.Index,j);
-                    Key(ox+22,y+145+i*72,350,58,(3+i)+"      "+Devices.Name(tool)+(a.Upgrade(tool)?"   II":""),()=>s.Socket=j,s.Socket==j);
+                    Key(ox+22,y+145+i*72,350,58,(7+i)+"      "+Devices.Name(tool)+(a.Upgrade(tool)?"   II":""),()=>s.Socket=j,s.Socket==j);
                 }
                 Key(ox+22,y+300,350,40,"Снять из слота "+(s.Socket+1),()=>s.SetTool(Tool.None),false,s.RigLocked);
                 Label(s.RigLocked?"Корпус уже в рейсе":"Установки хранятся на корпусе",ox+22,y+373,17,Gold,true);
@@ -80,7 +80,7 @@ namespace Deathsend
                 for(int i=0;i<6;i++)
                 {
                     var t=(Tool)(i+1);int j=i;bool mark=s.ToolId==j;
-                    string here=t==a.Slot(s.Index,0)?"[3]   ":t==a.Slot(s.Index,1)?"[4]   ":"";
+                    string here=t==a.Slot(s.Index,0)?"[7]   ":t==a.Slot(s.Index,1)?"[8]   ":"";
                     Key(x,y+55+i*50,388,44,here+Devices.Name(t)+(a.Upgrade(t)?"   II":""),()=>s.ToolId=j,mark);
                 }
                 Tool value=(Tool)(s.ToolId+1);

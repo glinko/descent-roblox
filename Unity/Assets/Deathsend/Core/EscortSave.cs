@@ -4,7 +4,7 @@ using System.Numerics;
 namespace Deathsend
 {
     public enum EscortLeg { None, Depart, Mine, Return, Deliver, Complete }
-    public enum WingOrder { None, Follow, Wait, Sensor }
+    public enum WingOrder { None, Follow, Wait, Sensor, Attack, Scout, Protect, Operate }
 
     // This is a separate pair of Genesis loan craft. An ordinary freight ticket may
     // remain suspended throughout. Only the final credit shares the campaign ledger.

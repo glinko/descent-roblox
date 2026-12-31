@@ -208,12 +208,13 @@ namespace Deathsend
                 Button("Z   ТИШИНА",w-358,h-134,160,36,()=>s.Choose(Activity.Silence),hush,15);
                 Button("K   ВИТРАЖ",w-190,h-134,160,36,()=>s.Choose(Activity.Prism),iris,15);
                 if(campaign && mind.Power!=GridPower.Off)T(mind.Power==GridPower.Dock?"ДОК   /   +20 БРОНИ":mind.Gateway?"МАГИСТРАЛЬ   /   ПОЛНАЯ ТЯГА":"ЛИНИЯ ЖДЁТ ПОРТАЛ",w-42,h-164,14,Cyan,1,true);
-                if(s.MessageTime>0)T(s.Message,m,h-126,15,Gold,.5f);
-                else
+                if(s.MessageTime>0)
                 {
-                    Button("F4    СЮЖЕТ    /    ГЛАВА II",m-220,h-134,294,36,s.OpenStories,s.StoryChosen,15);
-                    Button("I    ОСМОТР",m+104,h-134,132,36,s.ToggleInspect,false,15);
+                    R(m-306,h-184,612,36,Ink,.94f);
+                    T(s.Message,m,h-177,15,Gold,.5f);
                 }
+                Button("F4    СЮЖЕТ    /    ГЛАВА II",m-220,h-134,294,36,s.OpenStories,s.StoryChosen,15);
+                Button("I    ОСМОТР",m+104,h-134,132,36,s.ToggleInspect,false,15);
                 Button("СВОБОДНЫЙ",30,h-86,122,54,()=>s.Choose(Activity.Explore),s.Free,14);
                 Button("MELTDOWN",160,h-86,116,54,()=>s.Choose(Activity.Meltdown),s.Choice==Activity.Meltdown,14);
                 Button("H   СДВИГ",284,h-86,120,54,()=>s.Choose(Activity.Shift),shift,15);
@@ -390,9 +391,9 @@ namespace Deathsend
                 Button(s.DimIris?"Y    ИРИС   /   ТИХИЙ СВЕТ":"Y    ИРИС   /   ПЕРЕЛИВЫ",r,y+374,306,33,()=>s.DimIris=!s.DimIris,false,14);
                 R(x,y+411,766,1,0x35546a);
                 T("Z — «Тишина». F — импульс или груз. K — «Витраж». Y — свет Ириса. P — «Эхо в камне».",x,y+418,17);
-                T("B — «Разрыв». T — «Тихий ход». G — способность. J — архив. F — ремонт в рейсе.",x,y+445,17);
+                T("Напарник     3   Атака     4   Разведка     5   Защита     6   Привод      /      G   Способность",x,y+445,17);
                 T("C — объём груза. M — карта. Tab — маршрут. L в ангаре — место или трасса.",x,y+472,17);
-                T("F2   Вселенная     F3   Оснащение     3 / 4   Модули     1 / 2   В крыло / ждать",x,y+499,17,Cyan);
+                T("F2   Вселенная     F3   Оснащение     F4   Сюжет     7 / 8   Модули     1 / 2   В крыло / ждать",x,y+499,17,Cyan);
                 T("SciFi Reactor Core   /   iedalton, CC BY 4.0   /   Credits.txt",x,y+530,15,Muted);
                 Button("НАЗАД    /    ESC",x,y+559,760,55,()=>{s.Mode=s.Behind;s.Save();},true);
                 return;

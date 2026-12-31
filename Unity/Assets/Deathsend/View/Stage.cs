@@ -54,6 +54,7 @@ namespace Deathsend
             if(game.Prism)InsideIris(game,view);
             if(game.Silent)InsideSilence(game,view);
             if(game.ReturningHome)ReturnFlight(s,view);
+            if(game.Duet)InsideDuet(s,view);
             if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);
             if(game.Escorting && game.CourierHP>0 && game.Separation<175 && Distance(s.Eye,game.Courier)>2.7f)DrawCourier(game,view);

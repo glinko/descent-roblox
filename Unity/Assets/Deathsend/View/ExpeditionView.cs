@@ -20,7 +20,7 @@ namespace Deathsend
                 var col=live>0?Gold:cd>0?Muted:Cyan;
                 ui.Rect(x,y,198,49,Ink,.95f);
                 ui.Rect(x+8,y+8,26,28,col);
-                ui.Text((3+i).ToString(),x+21,y+11,16,Ink,.5f,true);
+                ui.Text(((g.Partner?7:3)+i).ToString(),x+21,y+11,16,Ink,.5f,true);
                 ui.Text(t==Tool.Snare?"Грав. ловушка":t==Tool.Ward?"Энергощит":t==Tool.Menders?"Дроны":Devices.Name(t),x+43,y+11,14,White,0,true);
                 ui.Text(live>0&&t==Tool.Ward?$"+{g.FieldHP:F0}":cd>0?$"{Ceiling((live>0?live:cd)/120f)} с":"ОК",x+189,y+11,14,col,1,true);
                 ui.Rect(x,y+46,198*(1-cd/(120f*Devices.Delay(t))),3,col);
@@ -29,8 +29,8 @@ namespace Deathsend
             {
                 var a=g.Profile.Atlas;
                 ui.Rect(25,h-222,279,34,Ink,.94f);
-                ui.Text("DS-"+g.Profile.Child+"    /    "+a.Tier,38,h-215,15,Cyan,0,true);
-                ui.Text(g.StationKeeping?"ЖДУ":g.CarryingSample?"ГРУЗ    "+Devices.Origin(a.Cargo):$"{Distance(g.Friend,g.P.Pos):F0} м",289,h-215,15,Gold,1,true);
+                ui.Text(g.WingId+"   /   "+g.WingTier,38,h-215,15,Cyan,0,true);
+                ui.Text(g.FormationName+($"   {Distance(g.Friend,g.P.Pos):F0} м"),289,h-215,15,Gold,1,true);
             }
             void Tag(Vector3 point,string label,uint tint)
             {
@@ -57,6 +57,8 @@ namespace Deathsend
                 if(g.Mapped(v.Cache)||g.Mapped(v.Mouth))Tag(v.Cache,v.Open?"Склад":v.Wreck?"Корпус":"Чертёж",v.Open?Cyan:Gold);
                 else if(!v.Open && Distance(g.P.Pos,v.Cache)<48 && g.Map.Visible(g.P.Pos,v.Cache))Tag(v.Cache,"Тайник",Gold);
             }
+            if(g.WingPing)foreach(var t in g.Targets)
+                if(t.Alive && t.Hostile && Distance(t.Pos,g.WingPoint)<145 && !g.Map.Visible(g.P.Pos,t.Pos))Tag(t.Pos,"Контакт",Gold);
             if(g.SearchHint.Length>0 && g.ToastTime<=0)
             {
                 ui.Rect(m-230,h-158,460,37,Ink,.93f);
@@ -117,7 +119,7 @@ namespace Deathsend
             if(g.Partner && Distance(g.Friend,s.Eye)>2 && Distance(g.Friend,pilot.Pos)<171)
             {
                 var pos=g.Friend;var q=g.FriendPose;var a=g.Profile.Atlas;
-                if(a.Body==0)
+                if(a.Body==0 || g.LoanWing)
                 {
                     v.Mesh("courier",pos,q,new Vector3(.72f));v.Mesh("courier-light",pos,q,new Vector3(.72f));
                 }
