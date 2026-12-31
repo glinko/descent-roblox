@@ -93,7 +93,7 @@ partial class Run
         Require(heavy.P.Shield==10,"plates expired");
         Console.WriteLine("SYSTEMS 6/6, input, timing, snapshot, salvage, surge, lure, sweep, plates, competitive lockout");
 
-        foreach(var fit in new[]{(1,"mandible"),(2,"sweep"),(5,"bastion")})
+        foreach(var fit in new[]{(1,"mandible"),(2,"sweep"),(5,"shield-leaf")})
         {
             var cam=new Session(null,416013);
             cam.Choose(Activity.Explore);cam.Cycle(fit.Item1);cam.Launch();

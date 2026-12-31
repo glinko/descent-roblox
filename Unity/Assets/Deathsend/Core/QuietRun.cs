@@ -17,7 +17,7 @@ namespace Deathsend
         RunRecord record;
         public RunRecord Run=>record;
         public bool Drill=>Kind==Activity.Haul;
-        public bool RunSite=>Map.World==Region.Hollow && Map.Lift && (Drill || Kind==Activity.Campaign);
+        public bool RunSite=>Map.World==Region.Hollow && Map.Lift && (Drill || Escorting || Kind==Activity.Campaign);
         public bool LoadedRun=>RunSite && Hold>0 && !Ended;
         public bool Sleeping=>RunSite && !Run.Alert;
         public int LiftLength {get;private set;}
@@ -46,7 +46,7 @@ namespace Deathsend
             // A reserve pair waits behind the bend at the lower end of the shaft.
             Spawn(GuardRole.Flanker,Level.Spindle+X*24,Level.Spindle-X*18,Level.Spindle+Y*24);
             Spawn(GuardRole.Warden,Level.Spindle+Y*12-X*13);
-            Supplies.Add(new Supply(Level.Spindle-Y*10){Used=!Drill && Profile.CacheTaken});
+            Supplies.Add(new Supply(Level.Spindle-Y*10){Used=Kind==Activity.Campaign && Profile.CacheTaken});
             if(record.Alert)Dispatch();
         }
         void BeginReturn()
@@ -82,15 +82,19 @@ namespace Deathsend
             record.Ticks++;
             // Test the swept segment, including a full Aether jump. A long trip
             // through the other gallery at this Z is outside the sensor aperture.
-            var delta=P.Pos-before;
-            var along=Sat(Vector3.Dot(Level.Sill-before,delta)/MathF.Max(.0001f,delta.LengthSquared()));
-            Vector3 local=before+delta*along-Level.Sill;
-            if(record.UsedLift || MathF.Abs(local.Z)>7 || MathF.Abs(local.X)>10 || MathF.Abs(local.Y)>10)return;
+            if(record.UsedLift || (!InSensor(before,P.Pos) && !(Escorting && InSensor(previousCourier,Courier))))return;
             record.UsedLift=true;record.Bypass=false;
             WakePatrol(true);
             Hint=Map.Guide(P.Pos,Goal);
-            Say("Датчик   /   Охрана у выхода");
+            Say(Escorting?"Тревога   /   Отвлеките охрану огнём":"Датчик   /   Охрана у выхода");
             if(!Drill && !Suspend())Say(Profile.Status);
+        }
+        static bool InSensor(Vector3 before,Vector3 after)
+        {
+            var delta=after-before;
+            var along=Sat(Vector3.Dot(Level.Sill-before,delta)/MathF.Max(.0001f,delta.LengthSquared()));
+            Vector3 local=before+delta*along-Level.Sill;
+            return MathF.Abs(local.Z)<=7 && MathF.Abs(local.X)<=10 && MathF.Abs(local.Y)<=10;
         }
     }
 }

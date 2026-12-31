@@ -155,8 +155,8 @@ namespace Deathsend
                         var hinge=q*Rot(Z,i*60);
                         var mount=p.Pos+hinge.Apply(Y*(1.53f+rise*.95f))-p.Forward*.32f;
                         var tilt=hinge*Rot(X,17-12*rise);
-                        view.Mesh("bastion",mount,tilt,Vector3.One);
-                        view.Mesh("bastion-light",mount,tilt,Vector3.One);
+                        view.Mesh("shield-leaf",mount,tilt,Vector3.One);
+                        view.Mesh("shield-leaf-light",mount,tilt,Vector3.One);
                     }
                     break;
             }

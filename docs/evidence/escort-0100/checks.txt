@@ -1,0 +1,138 @@
+DEATHSEND 0.10.0 | Windows x64 | Unity 6000.3.31f1 | 2026-12-30 (local)
+DEATHSEND-0.10.0-win64.zip
+bytes 125509431
+SHA-256 16ee3787936524332028358f8f7c777f8076366ad1fa6e2f439f53f63dd758f1
+191 extracted files checked against the packaging inventory
+
+Simulation
+ESCORT guard chose transport, pilot broke charge, both loss paths retained Genesis
+ESCORT all six hulls, four layouts, both gates, lure, 3 reloads, credited=36, hp=110, double payment blocked
+SYSTEMS 6/6, input, timing, snapshot, salvage, surge, lure, sweep, plates, competitive lockout
+HAUL 1 quiet Won ticks=2687 damage=0 alarm=False shaft=False
+HAUL 1 lift Won ticks=1619 damage=15 alarm=True shaft=True
+HAUL 4 quiet Won ticks=3055 damage=0 alarm=False shaft=False
+HAUL 4 lift Won ticks=1828 damage=15 alarm=True shaft=True
+HAUL 48/48 at capacity, four layouts, both paths, six hulls
+HAUL campaign detector sweep and cooldown restored
+HAUL v2/2 to v3/2, rollback file, fifth trip, no double pay
+FLEET 18 batches, 10220 detail triangles, tail tip Y -0.67..0.60 m, idle amplitude 0.08 m
+FLEET isolated movement, banked dish, skinning, zoom, reset and mouse return
+SQUAD signal 80 from <0, 0, -94.69637>, wing Flanker Intercept via <0, 0, -20> hiding <23.8, 0, -14>
+SQUAD covered 164, ambush 204, fire 266, calls=1, ambushes=1
+SQUAD false trail: both hidden turns produced the same ambush, no blind fire, returned
+SQUAD dead and isolated guards, turret holds its post, no echo after reset
+SQUAD shaft exit <0, 0, 120>, wait 60 ticks, attacks 1, calls 1
+SQUAD Nexus freight alarm, no restored order or resurrected turret
+SQUAD missed intercept becomes investigation, early kill cancels call, Meltdown alert
+SQUAD pocket geometry in Sector, Nexus and Hollow, including shaft and closed door
+PASS • survey, independent race records, recovery, persistent lift and fifth trip
+PASS • 50 runtime files verified, missing and damaged models and invalid indexes rejected
+PASS • duel, 35 damage, heat, wall and core occlusion, salvos, protection, mutual kills, time limit and strafe rays
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
+PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
+PASS • v1 migration, v3 backup, no free shield, missile refill, repeated cache or guardian respawn
+PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+58)
+PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
+PASS • chart controls and 8 passable variants, receiver to dock 700–820 m to 300 m
+PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses
+PASS • 1280x720 input route through Genesis and Meltdown, 8234 frame updates, 105 view states
+PASS • 960x720 input route through Genesis and Meltdown, 8234 frame updates, 105 view states
+PASS • 1920x1080 input route through Genesis and Meltdown, 8234 frame updates, 105 view states
+DEATHSEND Striker race 29.4s • duel 7.6s • Genesis 1 • 132 bugs
+DEATHSEND Brood_Talon race 31.5s • duel 8.1s • Genesis 1 • 142 bugs
+DEATHSEND Tideborne_Hunter race 25.6s • duel 7.1s • Genesis 1 • 122 bugs
+DEATHSEND Venom_Crest race 27.9s • duel 7.3s • Genesis 1 • 122 bugs
+DEATHSEND Aether_Sphere race 32.7s • duel 8.4s • Genesis 1 • 132 bugs
+DEATHSEND Obsidian_Warden race 34.9s • duel 8.9s • Genesis 1 • 152 bugs
+PASS • graph, gate, replay, cargo, recovery, isolation and corrupt-save cases
+Sortie Striker: Won, t=22.8, armor=78 pos=<0.025143206, -6.8641963, -128.25797> goal=<0, 0, -132>
+Sortie Brood_Talon: Won, t=24.3, armor=115 pos=<0.029639421, -6.8651886, -128.25949> goal=<0, 0, -132>
+Sortie Tideborne_Hunter: Won, t=20.2, armor=80 pos=<0.020880852, -6.8286004, -128.33504> goal=<0, 0, -132>
+Sortie Venom_Crest: Won, t=21.8, armor=60 pos=<0.029017562, -6.8991933, -128.19797> goal=<0, 0, -132>
+Sortie Aether_Sphere: Won, t=25.1, armor=73 pos=<0.02663404, -6.815828, -128.25641> goal=<0, 0, -132>
+Sortie Obsidian_Warden: Won, t=26.7, armor=136 pos=<0.03095465, -6.9711366, -128.15933> goal=<0, 0, -132>
+Sortie Striker: Won, t=27.7, armor=23 pos=<-0.0004283704, 0.37455225, -124.26074> goal=<0, 0, -132>
+PASS: 490058 checks
+
+Extended simulation | same game assemblies, expanded escort checks
+ESCORT guard chose transport, pilot broke charge, both loss paths retained Genesis
+ESCORT 48/48, 6 hulls, 4 layouts, 2 routes, holds=24, lowest HP=90, three disk resumes, write retry, credited=36, repeated payment blocked
+PASS • 1280x720 input route through Genesis and Meltdown, 8234 frame updates, 105 view states
+PASS • 960x720 input route through Genesis and Meltdown, 8234 frame updates, 105 view states
+PASS • 1920x1080 input route through Genesis and Meltdown, 8234 frame updates, 105 view states
+PASS: 501459 checks
+
+Play
+DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND SQUAD radio=80 concealed=164 ambush=204 shots=2+2
+DEATHSEND ABILITY Radar active=333 cooldown=1053 echoes=3
+DEATHSEND ABILITY Claws active=453 cooldown=813 echoes=0
+DEATHSEND ABILITY Surge active=213 cooldown=933 echoes=0
+DEATHSEND ABILITY Decoy active=333 cooldown=933 echoes=0
+DEATHSEND ABILITY Blink active=15 cooldown=693 echoes=0
+DEATHSEND ABILITY Plates active=333 cooldown=1413 echoes=0
+DEATHSEND HAUL mass=1 lift=False alarm=False ticks=2687 damage=0 distances=780/460
+DEATHSEND HAUL mass=4 lift=True alarm=True ticks=1828 damage=15 distances=780/460
+DEATHSEND ESCORT partner=DS-548762 leg=Deliver lift=True hold=4 deferred=True armor=90 ticks=4879 reward=36 paired=True
+DEATHSEND ESCORT partner=SIM-01 leg=Deliver lift=False hold=0 deferred=False armor=110 ticks=5800 reward=0 paired=True
+DEATHSEND FLIGHT 640x480 frames 7881 p50 11.11 ms p95 11.23 ms
+DEATHSEND CUES 6/6 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Player
+DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND SQUAD radio=80 concealed=164 ambush=204 shots=2+2
+DEATHSEND ABILITY Radar active=333 cooldown=1053 echoes=3
+DEATHSEND ABILITY Claws active=453 cooldown=813 echoes=0
+DEATHSEND ABILITY Surge active=213 cooldown=933 echoes=0
+DEATHSEND ABILITY Decoy active=333 cooldown=933 echoes=0
+DEATHSEND ABILITY Blink active=15 cooldown=693 echoes=0
+DEATHSEND ABILITY Plates active=333 cooldown=1413 echoes=0
+DEATHSEND HAUL mass=1 lift=False alarm=False ticks=2687 damage=0 distances=780/460
+DEATHSEND HAUL mass=4 lift=True alarm=True ticks=1828 damage=15 distances=780/460
+DEATHSEND ESCORT partner=DS-548762 leg=Deliver lift=True hold=4 deferred=True armor=90 ticks=4879 reward=36 paired=True
+DEATHSEND ESCORT partner=SIM-01 leg=Deliver lift=False hold=0 deferred=False armor=110 ticks=5800 reward=0 paired=True
+DEATHSEND FLIGHT 1280x720 frames 7881 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 6/6 mixer peak 0.30036
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 105
+DEATHSEND VERIFY EXIT 0
+
+Portable
+DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND SQUAD radio=80 concealed=164 ambush=204 shots=2+2
+DEATHSEND ABILITY Radar active=333 cooldown=1053 echoes=3
+DEATHSEND ABILITY Claws active=453 cooldown=813 echoes=0
+DEATHSEND ABILITY Surge active=213 cooldown=933 echoes=0
+DEATHSEND ABILITY Decoy active=333 cooldown=933 echoes=0
+DEATHSEND ABILITY Blink active=15 cooldown=693 echoes=0
+DEATHSEND ABILITY Plates active=333 cooldown=1413 echoes=0
+DEATHSEND HAUL mass=1 lift=False alarm=False ticks=2687 damage=0 distances=780/460
+DEATHSEND HAUL mass=4 lift=True alarm=True ticks=1828 damage=15 distances=780/460
+DEATHSEND ESCORT partner=DS-548762 leg=Deliver lift=True hold=4 deferred=True armor=90 ticks=4879 reward=36 paired=True
+DEATHSEND ESCORT partner=SIM-01 leg=Deliver lift=False hold=0 deferred=False armor=110 ticks=5800 reward=0 paired=True
+DEATHSEND FLIGHT 1280x720 frames 7881 p50 16.69 ms p95 16.77 ms
+DEATHSEND CUES 6/6 mixer peak 0.29657
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 105
+DEATHSEND VERIFY EXIT 0
+
+Rift | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=5003 local=14 rival=16 corrections=0 frames=3227 shots=8 duel=False rift=True salvos=0 hits=0 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=5003 local=16 rival=14 corrections=0 frames=2744 shots=8 duel=False rift=True salvos=0 hits=0 formation=True imports=1
+
+Duel | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=2853 local=0 rival=5 corrections=23 frames=2785 shots=10 duel=True rift=False salvos=0 hits=2 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=2853 local=5 rival=0 corrections=8 frames=1640 shots=10 duel=True rift=False salvos=2 hits=20 formation=True imports=1
+
+Race | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=3082 local=7 rival=10 corrections=0 frames=2349 shots=8 duel=False rift=False salvos=0 hits=0 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=3082 local=10 rival=7 corrections=0 frames=1796 shots=8 duel=False rift=False salvos=0 hits=0 formation=True imports=1
+
+Automated flight controls. Human difficulty, physical inputs and two separate PCs untested.

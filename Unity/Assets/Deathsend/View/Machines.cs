@@ -146,14 +146,14 @@ namespace Deathsend
                 Ring(s.Goal,Rot(Y,t*22),5,0x7cfef5);
                 Ring(s.Goal,Rot(X,55)*Rot(Y,-t*17),4.2f,0x65bfee);
             }
-            if(s.Kind!=Activity.Campaign && !s.Drill)return;
+            if(s.Kind!=Activity.Campaign && !s.Drill && !s.Escorting)return;
             var state=s.Profile;
             bool hollow=s.Map.World==Region.Hollow;
             Vector3 portal=hollow?Level.Origin:Level.Portal;
             if(Distance(p.Pos,portal)<136)
             {
                 var q=hollow?I:Rot(Y,90);
-                bool open=s.Drill || state.Gateway;
+                bool open=s.Drill || s.Escorting || state.Gateway;
                 uint c=open?0xb385ffu:0x6a6077u;
                 Ring(portal,q,8.7f,c);Ring(portal+q.Apply(Z),q,8.1f,c);
                 for(int j=0;j<8;j++)
@@ -164,6 +164,29 @@ namespace Deathsend
                 }
             }
             if(s.Drill)return;
+            if(s.Escorting)
+            {
+                if(s.Leg==EscortLeg.Mine && Distance(p.Pos,Level.Mine)<140)
+                {
+                    Ring(Level.Mine,Rot(Y,t*25),6.5f,0xae8aff);
+                    Ring(Level.Mine,Rot(X,90),7.9f,0x6effdb);
+                    for(int j=-1;j<=1;j++)
+                        v.Mesh("orb",Level.Mine+X*(j*1.25f),Rot(Z,j*-24),new Vector3(.75f,2.7f-Abs(j),.75f),0xbd8dff);
+                }
+                if(!hollow && Distance(p.Pos,Level.Genesis)<150)
+                {
+                    Ring(Level.Genesis,Rot(Y,90),8,0x72ffcc);
+                    for(int j=0;j<3;j++)
+                    {
+                        var axis=Rot(X,120*j+t*30);
+                        var here=Level.Genesis+axis.Apply(Y*10);
+                        Beam(here-X*8,here+X*8,.45f,0x7095df);
+                        Ring(here,Rot(Y,90),1.9f,0x63ffd5);
+                    }
+                    Ring(Level.Genesis+X*8,Rot(Y,90),10,0x428ace);
+                }
+                return;
+            }
             if(!hollow)
             {
                 Ring(Level.Origin,I,8.45f,0x35f2cb);

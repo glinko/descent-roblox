@@ -105,7 +105,8 @@ namespace Deathsend
             A=new Target(Actor.Relay,Level.RelayA,140,3.8f);
             B=new Target(Actor.Relay,Level.RelayB,140,3.8f);
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
-            if(Drill)StartDrill(cargo);
+            if(Escorting)StartEscort();
+            else if(Drill)StartDrill(cargo);
             else if(Custom) StartMode(location);
             else if(Free)
             {
@@ -167,6 +168,7 @@ namespace Deathsend
             if(cmd.Activate && SystemsEnabled)Activate();
             P.Step(Map,cmd,dt,Thrust*(Using(Ability.Surge)?1.38f:1));
             if(DecoyLive)AdvanceDecoy();
+            if(Escorting)FlyCourier(cmd.Order);
             if(LoadedRun)CheckDetector(before);
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
@@ -190,6 +192,7 @@ namespace Deathsend
                 }
             }
             for(int i=Shots.Count-1;i>=0;i--) if(Advance(Shots[i])) Shots.RemoveAt(i);
+            if(Escorting && (P.Armor<=0 || CourierHP<=0)){LoseEscort();return;}
             if(P.Armor<=0)
             {
                 if(Kind==Activity.Campaign && !Profile.Recover(Ticket))Say(Profile.Status);
@@ -307,6 +310,8 @@ namespace Deathsend
                 Burst(next,shield>0?0x48ccffu:0xff5c38u,10,8);
                 return true;
             }
+            if(!rocket && Escorting && Distance(next,Courier)<CourierRadius+.38f)
+            { DamageCourier((int)shot.Damage,next);return true; }
             shot.Pos=next;
             return false;
         }

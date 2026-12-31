@@ -27,7 +27,17 @@ namespace Deathsend
         readonly int offset;
         Vector3 velocity,desired,look,last,side;
         int clock,known,lostAt,sweepUntil,ready,fireAt,burst,changeAt;
-        bool contact,charging;
+        bool contact,charging,wing;
+        int distractedUntil;
+        public bool OnCourier=>contact && wing;
+        Vector3 Tracked(Sortie s)=>wing?s.Courier:s.P.Pos;
+        Vector3 Motion(Sortie s)=>wing?s.CourierVelocity:s.P.Velocity;
+        void SwitchTrack(bool courier)
+        {
+            if(wing==courier)return;
+            wing=courier;
+            contact=charging=false;burst=0;reportAt=0;
+        }
         bool Mobile=>Role!=GuardRole.Warden;
         bool Hunter=>Role==GuardRole.Hunter;
         float WeaponRange=>Mobile?Hunter?64:84:116;
@@ -50,6 +60,11 @@ namespace Deathsend
         internal void Hit(Sortie s,Target t)
         {
             s.WakePatrol(false);
+            if(s.Escorting)
+            {
+                distractedUntil=s.Ticks+360;
+                if(s.Map.Visible(t.Pos,s.P.Pos))SwitchTrack(false);
+            }
             if(!contact && s.Map.Visible(t.Pos,s.P.Pos))
             {
                 Acquire(s,t);
@@ -70,7 +85,7 @@ namespace Deathsend
                 changeAt=0;
             }
             contact=true;
-            known=s.Ticks; last=s.P.Pos;
+            known=s.Ticks; last=Tracked(s);
             look=Unit(last-t.Pos);
             float range=Distance(t.Pos,last);
             State=s.Ticks<ready?Posture.Alert:Mobile && range>(Hunter?37:55)?Posture.Chase:Posture.Attack;
@@ -183,7 +198,7 @@ namespace Deathsend
         void Weapon(Sortie s,Target t)
         {
             if(!contact)return;
-            var delta=s.P.Pos-t.Pos;
+            var delta=Tracked(s)-t.Pos;
             float range=delta.Length();
             // Tracking has a wider range than firing. Never bank a charge out of range.
             if(range>WeaponRange || range<.01f)
@@ -192,13 +207,13 @@ namespace Deathsend
                 burst=0;
                 return;
             }
-            if(clock<ready || clock<fireAt || !s.Map.Visible(t.Pos,s.P.Pos))return;
+            if(clock<ready || clock<fireAt || !s.Map.Visible(t.Pos,Tracked(s)))return;
             if(!Mobile && !charging)
             {
-                Sight=Unit(delta+Limit(s.P.Velocity*.19f,7));
+                Sight=Unit(delta+Limit(Motion(s)*.19f,7));
                 charging=true; fireAt=clock+Windup; return;
             }
-            Vector3 dir=Mobile?Unit(delta+s.P.Velocity*Min(range/55,Hunter?.14f:.23f)):Sight;
+            Vector3 dir=Mobile?Unit(delta+Motion(s)*Min(range/55,Hunter?.14f:.23f)):Sight;
             float speed=Mobile?Hunter?47:51:68;
             if(s.Map.Ray(t.Pos,dir,range)>=range-Pilot.Radius)
             {
@@ -220,15 +235,27 @@ namespace Deathsend
             clock=s.Ticks;
             // Stagger sensors/steering at 12 Hz. Motion, windup cancellation and fire use 120 Hz.
             if((clock+offset)%ScanInterval==0 || (contact && charging &&
-                !s.Map.Visible(t.Pos,s.P.Pos)))
+                !s.Map.Visible(t.Pos,Tracked(s))))
             {
                 float range=contact?126:Mobile?104:116;
-                if(Distance(s.P.Pos,t.Pos)<range && s.Map.Visible(t.Pos,s.P.Pos))
+                float distance=Distance(s.P.Pos,t.Pos);
+                bool pilot=distance<range && s.Map.Visible(t.Pos,s.P.Pos);
+                bool courier=false;
+                if(s.Escorting)
+                {
+                    // Cover the freighter by getting between it and the guard, or
+                    // draw its fire for three seconds. Occluded targets stay hidden.
+                    float gap=Distance(s.Courier,t.Pos);
+                    courier=gap<range && (!pilot || (clock>=distractedUntil && distance>36 &&
+                        gap+(wing?0:9)<distance)) && s.Map.Visible(t.Pos,s.Courier);
+                    if(pilot || courier)SwitchTrack(courier);
+                }
+                if(pilot || courier)
                 {
                     Acquire(s,t);
                     if(reportAt>0 && clock>=reportAt)
                     {
-                        s.Report(t,new Sighting(last,s.P.Velocity,t.Pos,clock));
+                        s.Report(t,new Sighting(last,Motion(s),t.Pos,clock));
                         reportAt=0;
                     }
                 }

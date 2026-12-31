@@ -25,9 +25,10 @@ namespace Deathsend
             Engines(shell,lamps);
             Antenna(shell,Part("array"),Part("receiver",true));
             Caudal(Part("caudal"),Part("venom-veins",true));
-            ShieldLeaf(Part("bastion"),Part("bastion-light",true));
+            ShieldLeaf(Part("shield-leaf"),Part("shield-leaf-light",true));
             Grapple(Part("mandible"),Part("mandible-light",true));
             Foil(Part("sweep"),Part("sweep-light",true));
+            Tender(Part("courier"),Part("courier-light",true));
             var wave=Part("scan-wave",true);
             // Open fan on the bow side. Keep the near edge off the chase camera.
             for(int i=-21;i<21;i++)

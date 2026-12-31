@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Network, Erase, Location, Haul;
+        public bool Network, Erase, Location, Haul, Escort;
     }
     public sealed partial class Session
     {
@@ -61,6 +61,7 @@ namespace Deathsend
         public float Scale=1;
         double remainder;
         Vector2 pending;
+        WingOrder pendingOrder;
         bool salvo,repair,activate,drag,waitForRelease;
         readonly string settings;
         public Session(string file,int? identity=null)
@@ -102,6 +103,7 @@ namespace Deathsend
         }
         public void Cycle(int d)
         {
+            if(Choice==Activity.Escort && Profile.Escort.Active){Notice("Транспорт ждёт назначенный корабль.");return;}
             if(Choice==Activity.Campaign && Profile.Active){Notice("Скрим уже установлен. Продолжите рейс.");return;}
             Index=(Index+d+Hull.All.Length)%Hull.All.Length;Angle=-151; Pitch=-23;Zoom=1;reserved=0;
         }
@@ -110,6 +112,7 @@ namespace Deathsend
         {
             if(Choice!=a)reserved=0;
             Choice=a; MessageTime=0;
+            if(a==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
             if(a!=Activity.Campaign)return;
             if(Profile.Active)Index=Profile.Busy;
             else if(Profile.Integrity(Index)==0)Index=Profile.Home;
@@ -149,6 +152,7 @@ namespace Deathsend
                     Notice(Profile.Status.Length>0?Profile.Status:"Восстановите корпус или смените его");return;
                 }
             }
+            if(Choice==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
             Save(); Game=new Sortie(Hull,Choice,Profile,false,Free?Landscape:Rift?Region.Rift:Region.Circuit,Planned); boostFov=0;
             Game.Audio=cue=>{if(!Quiet)Play?.Invoke(cue);};
             Resume(); Camera();
@@ -156,7 +160,7 @@ namespace Deathsend
         internal void RefreshChart()=>Chart=new FlightChart(Game,Chart);
         public void Resume()
         {
-            Chart=null;
+            Chart=null;pendingOrder=WingOrder.None;
             Mode=ScreenMode.Flight; pending=Vector2.Zero; salvo=repair=activate=false; remainder=0; waitForRelease=Input.Held;
         }
         public void Dock()
@@ -251,8 +255,9 @@ namespace Deathsend
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
                 if(f.Cargo)CycleLoad();
                 if(f.Location)ChangeLocation();
+                if(f.Escort)Choose(Activity.Escort);
                 if(f.Haul)Choose(Activity.Haul);
-                if(f.Tab) Choose((Activity)(((int)Choice+1)%6));
+                if(f.Tab) Choose((Activity)(((int)Choice+1)%7));
                 if(f.Action)
                 {
                     if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);
@@ -267,11 +272,11 @@ namespace Deathsend
             {
                 if(f.Back||f.Action)Resume();
                 else if(f.Tab) Dock();
-                else if(f.Reset && Game.Kind!=Activity.Campaign)Launch();
+                else if(f.Reset && Game.Kind!=Activity.Campaign && (!Game.Escorting || Game.Practice))Launch();
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Trial && Game.State==Phase.Won)) Dock();
+                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || Game.Trial && Game.State==Phase.Won)) Dock();
                 else if(f.Action) Launch();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;
@@ -285,6 +290,7 @@ namespace Deathsend
                 waitForRelease&=f.Held;
                 if(waitForRelease)cmd.Fire=false;
                 pending+=new Vector2(f.Delta.X,f.Delta.Y*(Invert?1:-1))*(.0038f*Sensitivity);
+                if(cmd.Order!=WingOrder.None)pendingOrder=cmd.Order;
                 salvo|=cmd.Salvo;repair|=cmd.Repair;activate|=cmd.Activate;
                 remainder+=f.Dt;
                 int ticks=(int)(remainder/Sortie.StepSeconds);
@@ -294,6 +300,7 @@ namespace Deathsend
                     for(int i=0;i<ticks;i++)
                     {
                         cmd.Salvo=salvo; salvo=false;cmd.Repair=repair;repair=false;
+                        cmd.Order=pendingOrder;pendingOrder=WingOrder.None;
                         cmd.Activate=activate;activate=false;
                         Game.Step(cmd);
                         remainder-=Sortie.StepSeconds;

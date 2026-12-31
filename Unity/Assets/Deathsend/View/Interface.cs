@@ -55,7 +55,7 @@ namespace Deathsend
                     T("G     /     "+system.Name+"     •     "+system.Cooldown/120+" с",m,15,17,ship.Tint,.5f,true);
                     T(system.Help,m,45,16,Ice,.5f);
                     Button("ESC    В АНГАР",w-212,20,178,46,s.ToggleInspect,false,16);
-                    bool canChange=s.Choice!=Activity.Campaign || !mind.Active;
+                    bool canChange=s.Choice==Activity.Escort?!mind.Escort.Active:s.Choice!=Activity.Campaign || !mind.Active;
                     if(canChange)
                     {
                         Button("<",34,mid-28,54,56,()=>s.Cycle(-1),false,24);
@@ -82,7 +82,9 @@ namespace Deathsend
                 Button(mind.Unlocked?"CAMPAIGN":"CAMPAIGN   /   —",m+100,97,200,46,()=>s.Choose(Activity.Campaign),campaign,16);
                 Button("N    /    ИГРА ВДВОЁМ",w-312,97,282,46,s.Network,false,16);
                 bool haul=s.Choice==Activity.Haul;
-                Button("T     /     ТИХИЙ ХОД",30,97,282,46,()=>s.Choose(Activity.Haul),haul,16);
+                bool escort=s.Choice==Activity.Escort;
+                Button("T   ТИХИЙ ХОД",30,97,142,46,()=>s.Choose(Activity.Haul),haul,14);
+                Button("B   РАЗРЫВ",180,97,132,46,()=>s.Choose(Activity.Escort),escort,14);
                 if(s.Guest)T("ГОСТЬ    /    БЕЗ СОХРАНЕНИЯ",34,149,13,Gold,0,true);
                 R(30,y,300,334,Ink,.925f);R(30,y,3,334,ship.Tint);
                 T($"КОРПУС  0{s.Index+1}   /   06",51,y+18,15,ship.Tint,0,true);
@@ -92,17 +94,22 @@ namespace Deathsend
                 int speed=(int)Round(ship.Speed*(campaign && mind.HasBoost(s.Index)?1.12f:1));
                 Meter("СКОРОСТЬ",speed+" м/с",speed/70f,51,y+120,253,ship.Tint);
                 Meter("МАНЁВР",ship.Agility+"°/с",ship.Agility/200f,51,y+163,253,ship.Tint);
-                int hp=campaign?mind.Integrity(s.Index):ship.Armor;
+                int hp=escort && mind.Escort.Active?mind.Escort.Armor:campaign?mind.Integrity(s.Index):ship.Armor;
                 Meter("БРОНЯ",hp+" / "+ship.Armor,(float)hp/ship.Armor,51,y+206,253,ship.Tint);
                 T("ТРЮМ   /   "+ship.Hold+" ед.",51,y+251,16,White,0,true);
                 var spec=SystemSpec.For(ship);
                 T(race?"БЕЗ БОЕВЫХ СИСТЕМ":"G   /   "+spec.Name+"    •    "+spec.Cooldown/120+" с",51,y+278,15,race?Muted:ship.Tint,0,true);
                 T(race?"Откройте осмотр для подробностей":spec.Help,51,y+303,14,Ice);
                 R(x,y,300,334,Ink,.925f);R(x+297,y,3,334,campaign?Gold:Cyan);
-                T(haul?"A-17   /   ТРЕНИРОВКА":campaign?"СКРИМ   /   "+(mind.Completed+(mind.Returning>0?0:1)).ToString("D2"):s.Free?"СВОБОДНЫЙ ПОЛЁТ":race?s.Rift?"ТРАССА   /   02":"ТРАССА   /   01":duel?"БОЛЬШОЙ УЗЕЛ":"СЕКТОР   /   07",x+20,y+18,15,campaign?Gold:Cyan,0,true);
-                T(haul?"Тихий ход":campaign?mind.Title:s.Free?s.PlaceName:race?s.TrackName:duel?"Боевой допуск":"Meltdown",x+20,y+48,21,White,0,true);
+                T(escort?(mind.EscortAvailable?"GENESIS   /   СОПРОВОЖДЕНИЕ":"GENESIS   /   ТРЕНИРОВКА"):haul?"A-17   /   ТРЕНИРОВКА":campaign?"СКРИМ   /   "+(mind.Completed+(mind.Returning>0?0:1)).ToString("D2"):s.Free?"СВОБОДНЫЙ ПОЛЁТ":race?s.Rift?"ТРАССА   /   02":"ТРАССА   /   01":duel?"БОЛЬШОЙ УЗЕЛ":"СЕКТОР   /   07",x+20,y+18,15,campaign?Gold:Cyan,0,true);
+                T(escort?"Разрыв":haul?"Тихий ход":campaign?mind.Title:s.Free?s.PlaceName:race?s.TrackName:duel?"Боевой допуск":"Meltdown",x+20,y+48,21,White,0,true);
                 string[] info;
-                if(haul)info=new[]{
+                if(escort)info=new[]{
+                    mind.Escort.Active?"DS-"+mind.Child+" ждёт приказа":mind.EscortAvailable?"Первый рейс DS-"+mind.Child:"Проведите SIM-01 к кварцу",
+                    "Вернитесь в Genesis вдвоём",
+                    "1 — за мной, 2 — ждать",
+                    "M — карта, Tab — выбор пути"};
+                else if(haul)info=new[]{
                     $"К порталу   /   {s.Planned} ед. кварца",
                     "M — карта, Tab — смена пути",
                     "Подъёмник вызовет охрану",
@@ -125,6 +132,12 @@ namespace Deathsend
                 for(int i=0;i<info.Length;i++)T(info[i],x+20,y+99+i*33,16,i==0?White:Muted);
                 R(x+20,y+241,260,1,0x34516b);
                 if(s.Free || race)Button(race?"L    ДРУГАЯ ТРАССА    >":"L    СМЕНИТЬ МЕСТО    >",x+20,y+261,260,49,s.ChangeLocation,false,16);
+                else if(escort)
+                {
+                    T(mind.EscortAvailable?$"ЗА ДОСТАВКУ   +{Continuity.EscortFee} ЖУЧКОВ":mind.EscortPaid?"РЕЙС ВЫПОЛНЕН":"ПРОБНЫЙ ВЫЛЕТ",x+20,y+260,15,Gold,0,true);
+                    T(mind.Escort.Active?(mind.Escort.Loaded?"Кварц на борту":"Транспорт на связи"):
+                        mind.EscortAvailable?"Выданы резервные корпуса":mind.EscortPaid?"Повтор без награды":"Задание после запуска Genesis",x+20,y+288,15,Muted);
+                }
                 else if(haul && !s.CanPlan)
                 {
                     T("ТРЮМ ЗАПОЛНЕН",x+20,y+260,15,ship.Tint,0,true);
@@ -147,14 +160,14 @@ namespace Deathsend
                 }
                 Button("СВОБОДНЫЙ",30,h-86,155,54,()=>s.Choose(Activity.Explore),s.Free,15);
                 Button("MELTDOWN",197,h-86,156,54,()=>s.Choose(Activity.Meltdown),s.Choice==Activity.Meltdown,15);
-                Button(campaign&&!mind.Unlocked?"К ИСПЫТАНИЮ":campaign?(mind.Active?"ПРОДОЛЖИТЬ":"УСТАНОВИТЬ СКРИМ"):"ВЫЛЕТ    /    ENTER",
+                Button(escort && mind.Escort.Active?"ПРОДОЛЖИТЬ   /   ENTER":campaign&&!mind.Unlocked?"К ИСПЫТАНИЮ":campaign?(mind.Active?"ПРОДОЛЖИТЬ":"УСТАНОВИТЬ СКРИМ"):"ВЫЛЕТ    /    ENTER",
                     m-178,h-90,356,62,()=>{if(campaign&&!mind.Unlocked)s.Choose(Activity.Racing);else s.Launch();},true,19);
                 if(campaign && mind.Unlocked && !mind.Active)
                 {
                     Button("РЕМОНТ   "+mind.RepairPrice(s.Index),w-372,h-86,138,54,s.Service,false,15);
                     Button("U    МАСТЕРСКАЯ",w-222,h-86,192,54,s.Workshop,false,15);
                 }
-                else T("A / D     ВЫБОР КОРПУСА",w-42,h-70,16,Muted,1,true);
+                else T(escort && mind.Escort.Active?"КОРПУС В РЕЙСЕ":"A / D     ВЫБОР КОРПУСА",w-42,h-70,16,Muted,1,true);
                 return;
             }
             var room=s.Room;
@@ -266,17 +279,19 @@ namespace Deathsend
                 T("NEXUS     •     УЗЕЛ 01",x+764,y+24,15,Cyan,1,true);
                 T("После Раскола единого Разума ты стал самостоятельным фрагментом.",x,y+76,19);
                 T("Пока ты помнишь себя, любой исправный корпус может стать твоим.",x,y+107,19);
-                string[] names={"01     ДОПУСК","02     ПЕРЕМЫЧКА","03     ПОРТАЛ","04     GENESIS","05     ПРИЗМА"};
+                string[] names={"01     ДОПУСК","02     ПЕРЕМЫЧКА","03     ПОРТАЛ","04     GENESIS","05     ПРИЗМА","B      РАЗРЫВ"};
                 string[] lines={
                     a.Unlocked?((a.Qualification&3)==3?"Гонка и бой пройдены":(a.Qualification&1)!=0?"Охрана обезврежена":"Пройден тоннель"):"Победи в бою или уложись в норматив трассы",
                     a.Drive?"Привод установлен. Открыт прямой путь в док":"Доставь привод через обходную шахту",
                     a.Gateway?"Открыт проход в HOLLOW. Тяга в гроте ниже":"Доставь стабилизатор на западную станцию",
                     a.Child!=0?$"DS-{a.Child} активен. Материал доставил {a.Code}":"Доставь кварц из HOLLOW на площадку сборки",
-                    a.Lift?"Верхняя штольня открыта. Путь к кварцу короче":"Верни призму в литейную и запусти подъёмник"};
+                    a.Lift?"Верхняя штольня открыта. Путь к кварцу короче":"Верни призму в литейную и запусти подъёмник",
+                    a.EscortPaid?$"DS-{a.Child} завершил первый рейс":a.Escort.Active?"Транспорт ждёт. Продолжи рейс в ангаре":
+                        a.Child!=0?$"Проведи DS-{a.Child} через HOLLOW":"Пройди тренировку или создай разум в Genesis"};
                 for(int i=0;i<names.Length;i++)
                 {
-                    bool done=i==0?a.Unlocked:i==4?a.Lift:a.Completed>=i;
-                    float yy=y+165+i*52;
+                    bool done=i==5?a.EscortPaid:i==0?a.Unlocked:i==4?a.Lift:a.Completed>=i;
+                    float yy=y+157+i*45;
                     R(x,yy-11,764,1,0x294455);
                     T(names[i],x,yy+7,16,done?Cyan:Muted,0,true);
                     T(lines[i],x+202,yy+6,17,done?White:Muted);
@@ -307,7 +322,7 @@ namespace Deathsend
                 Button(s.Invert?"ИНВЕРСИЯ   ВКЛ":"ИНВЕРСИЯ   ВЫКЛ",r,y+269,306,44,()=>s.Invert=!s.Invert);
                 Button(s.Quiet?"ЗВУК   ВЫКЛ":"ЗВУК   ВКЛ",r,y+325,306,44,()=>s.Quiet=!s.Quiet);
                 R(x,y+407,766,1,0x35546a);
-                T("G — способность в одиночной игре. T в ангаре — тренировка «Тихий ход».",x,y+418,17);
+                T("B — «Разрыв».  1 — за мной, 2 — ждать.  T — «Тихий ход».  G — способность.",x,y+418,17);
                 T("J — архив в ангаре. F в рейсе восстанавливает до 20 брони за 4 жучка.",x,y+445,17);
                 T("C — объём груза. M — карта. Tab — маршрут. L в ангаре — место или трасса.",x,y+472,17);
                 T("SciFi Reactor Core   /   iedalton, CC BY 4.0   /   Credits.txt",x,y+512,15,Muted);
@@ -354,16 +369,22 @@ namespace Deathsend
                 R(0,0,w,h,Ink,.73f); R(m-242,mid-211,484,422,Ink,.99f); R(m-242,mid-211,484,3,pause||won?Cyan:Red);
                 T(pause?"ПАУЗА":won?"ВЫЛЕТ ЗАВЕРШЁН":"СИГНАЛ ПОТЕРЯН",m,mid-173,34,White,.5f,true);
                 bool expedition=game.Kind==Activity.Campaign;
-                bool home=expedition || game.Trial && won;
-                string result=game.Drill?$"Кварц    {game.Hold} ед.     /     {game.Run.Ticks/120f:F1} с     /     Урон    {game.Run.Damage}":expedition?(pause?game.Instruction:won?$"Скрим выполнен     +{game.Payout} жучков":
+                bool saveEscort=game.Escorting && !game.Practice;
+                bool home=game.Escorting || expedition || game.Trial && won;
+                string result=game.Escorting?(pause?game.Instruction:won?game.Callsign+"   /   Кварц доставлен"+
+                    (game.Practice?"":"   +"+game.Payout+" жучков"):game.CourierHP==0?"Транспорт потерян":"Корабль прикрытия уничтожен"):game.Drill?$"Кварц    {game.Hold} ед.     /     {game.Run.Ticks/120f:F1} с     /     Урон    {game.Run.Damage}":expedition?(pause?game.Instruction:won?$"Скрим выполнен     +{game.Payout} жучков":
                     game.Profile.Active?"Ошибка записи. Сохранён прошлый рейс":game.Payout>0?"Оплата сохранена. Корпус потерян":"Копия активна. Груз утерян"):
                     game.Kind==Activity.Racing?$"Ворота    {game.Gate} / {game.Map.Gates.Count}     •     {game.Time:F2} с":
                     $"{game.Kills} сбито     /     {game.Score} очков     /     {game.Time:F1} с";
                 T(result,m,mid-109,18,Ice,.5f);
                 if(won && game.Carrying)T("Самописец доставлен    +750",m,mid-84,16,Gold,.5f,true);
                 Button(pause?"ПРОДОЛЖИТЬ":home?"В АНГАР    /    ENTER":"ЕЩЁ ВЫЛЕТ",m-195,mid-56,390,50,()=>{if(pause)s.Resume();else if(home)s.Dock();else s.Launch();},true);
-                if(pause && !expedition) Button("ЗАНОВО   /   R",m-195,mid+6,390,48,s.Launch);
+                if(pause && saveEscort)T("Оба корабля останутся здесь до возвращения",m,mid+19,16,Muted,.5f);
+                else if(pause && !expedition) Button("ЗАНОВО   /   R",m-195,mid+6,390,48,s.Launch);
                 else if(pause)Button("ПОКИНУТЬ КОРПУС…",m-195,mid+6,390,48,()=>s.Mode=ScreenMode.ConfirmLoss,false,16);
+                else if(game.Escorting)T(won?(game.Run.Alert?"ТРЕВОГА":"ТИХАЯ ДОСТАВКА")+
+                    $"   /   {game.Time:F1} с   /   БРОНЯ   {game.CourierHP}":game.Practice?"ТРЕНИРОВКА   /   БЕЗ ПОТЕРЬ":"ПАМЯТЬ "+game.Callsign+" СОХРАНЕНА",
+                    m,mid+19,16,game.Run.Alert?Gold:Cyan,.5f,true);
                 else if(game.Drill || expedition && won && game.Run.Ticks>0)
                     T((game.Run.UsedLift?"ПОДЪЁМНИК":"ОБХОД")+"   /   "+(game.Run.Alert?"ТРЕВОГА":"БЕЗ ТРЕВОГИ")+
                         (game.Drill?"":$"   /   {game.Run.Ticks/120f:F1} с    −{game.Run.Damage}"),m,mid+19,16,game.Run.Alert?Gold:Cyan,.5f,true);
@@ -371,9 +392,9 @@ namespace Deathsend
                 else if(game.Trial && won)T(s.Profile.Unlocked?"ДОПУСК В КАМПАНИЮ ПОЛУЧЕН":"ОШИБКА ЗАПИСИ",m,mid+20,16,Gold,.5f,true);
                 else T(won ? "ЛУЧШИЙ СЧЁТ    "+Math.Max(s.Record,game.Score) :
                     (game.P.Armor<=0 ? "КОРПУС РАЗРУШЕН" : "ВРЕМЯ ВЫШЛО"),m,mid+22,16,Muted,.5f,true);
-                if(!home || pause) Button(expedition?"ОТЛОЖИТЬ РЕЙС   /   TAB":"В АНГАР   /   TAB",m-195,mid+66,390,48,s.Dock);
+                if(!home || pause) Button(expedition || saveEscort?"ОТЛОЖИТЬ РЕЙС   /   TAB":"В АНГАР   /   TAB",m-195,mid+66,390,48,s.Dock);
                 else T(game.Profile.Code+"     /     "+game.Profile.Bugs+" ЖУЧКОВ",m,mid+79,16,Muted,.5f);
-                if(pause && expedition && s.Profile.Status.Length>0)T(s.Profile.Status,m,mid-85,15,Red,.5f);
+                if(pause && (expedition || saveEscort) && s.Profile.Status.Length>0)T(s.Profile.Status,m,mid-85,15,Red,.5f);
                 Button("УПРАВЛЕНИЕ   /   F1",m-195,mid+126,390,48,Help);
                 return;
             }
@@ -388,7 +409,7 @@ namespace Deathsend
             R(25,24,357,75,Ink,.86f);
             R(25,24,3,75,exit?Gold:Cyan);
             T(game.Map.Area(p.Pos),44,34,15,Muted,0,true);
-            T(game.Objective,44,59,20,White,0,true);
+            T(game.Objective,44,59,game.Escorting?18:20,White,0,true);
             if(s.HasMap)
             {
                 R(w-246,76,220,32,Ink,.82f);
@@ -407,7 +428,7 @@ namespace Deathsend
             }
             R(w-246,24,220,48,Ink,.79f);
             int left=game.IsDuel?(PairMatch.Limit-room.Tick+119)/120:0;
-            T(game.IsDuel?$"ДУЭЛЬ     {left/60}:{left%60:D2}":room!=null?$"{game.Time:F1} с    /    180 с":game.Drill?$"КВАРЦ  {game.Hold}    /    {game.Time:F1} с":game.Kind==Activity.Campaign?$"ТРЮМ  {game.Hold}/{p.Ship.Hold}   •   {game.Profile.Bugs} Ж":game.Kind==Activity.Racing?$"{game.Time:F1} с    /    {game.Par} с":game.Free?"TAB    /    ОРИЕНТИР":$"{game.Score:D5}    /    {game.Kills} СБИТО",w-136,37,17,White,.5f,true);
+            T(game.IsDuel?$"ДУЭЛЬ     {left/60}:{left%60:D2}":room!=null?$"{game.Time:F1} с    /    180 с":game.Escorting?$"РАЗРЫВ   /   {(game.HasQuartz?"КВАРЦ":"К ЖИЛЕ")}":game.Drill?$"КВАРЦ  {game.Hold}    /    {game.Time:F1} с":game.Kind==Activity.Campaign?$"ТРЮМ  {game.Hold}/{p.Ship.Hold}   •   {game.Profile.Bugs} Ж":game.Kind==Activity.Racing?$"{game.Time:F1} с    /    {game.Par} с":game.Free?"TAB    /    ОРИЕНТИР":$"{game.Score:D5}    /    {game.Kills} СБИТО",w-136,37,17,White,.5f,true);
             if(room!=null)
             {
                 var enemy=room.Rival;
@@ -521,6 +542,7 @@ namespace Deathsend
                 R(m-106,h-116,212,29,Ink,.9f);
                 T((warning.Guard.Aiming?"ЗАРЯД   /   ":"УГРОЗА   /   ")+side,m,h-111,16,Stage.Signal(warning.Guard.Role),.5f,true);
             }
+            if(game.Escorting)EscortHud(s,ui);
             if(game.SystemsEnabled)SystemsHud(s,ui);
             if(game.IsDuel && game.Down>0)return;
             var cross=s.Pixel(game.Aim,out float depth);
@@ -580,7 +602,7 @@ namespace Deathsend
                 R(25,104,357,34,Ink,.91f);
                 T(game.Toast,42,111,16,Gold,0,true);
             }
-            if(room==null && !game.LoadedRun && game.Time<6 && p.Velocity.Length()<8 && !exit && !s.Input.Controls.Fire)
+            if(room==null && !game.Escorting && !game.LoadedRun && game.Time<6 && p.Velocity.Length()<8 && !exit && !s.Input.Controls.Fire)
             {
                 R(m-235,28,470,37,Ink,.82f);
                 T("WASD   ход     Q/E   крен     Shift   форсаж     F1   помощь",m,37,16,Ice,.5f);

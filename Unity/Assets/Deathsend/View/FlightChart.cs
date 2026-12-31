@@ -120,6 +120,14 @@ namespace Deathsend
                 Stroke(Corner(i),Corner(i+1),3,Gold);
             }
             var ship=Project(position);
+            if(game.Escorting)
+            {
+                var tender=Project(game.Courier);
+                // Keep the marker readable when both symbols meet at a portal.
+                var d=tender-ship;
+                if(d.Length()<17)tender=ship+(d.LengthSquared()>.001f?Vector2.Normalize(d):Vector2.UnitX)*17;
+                Node(tender,8,Ink);Node(tender,5,0xd297ff);
+            }
             var dir=Flat(heading);
             Node(ship,8,Ink);Node(ship,5,White);
             if(dir.LengthSquared()>.01f)
@@ -132,8 +140,8 @@ namespace Deathsend
             if(game.LoadedRun)
             {
                 bool bypass=game.Run.Bypass;
-                ui.Text("A-17     /     ТИХИЙ ХОД",r,y+7,15,Green,0,true);
-                ui.Text($"К порталу   •   {game.Hold} ед. кварца",r,y+46,22,White,0,true);
+                ui.Text(game.Escorting?"A-17     /     РАЗРЫВ":"A-17     /     ТИХИЙ ХОД",r,y+7,15,Green,0,true);
+                ui.Text(game.Escorting?"К порталу вдвоём":$"К порталу   •   {game.Hold} ед. кварца",r,y+46,22,White,0,true);
                 for(int i=0;i<2;i++)
                 {
                     float row=y+100+i*91;
@@ -149,12 +157,12 @@ namespace Deathsend
                 }
                 ui.Text(game.Run.Alert?"ТРЕВОГА   /   ОХРАНА АКТИВНА":"КРАСНОЕ КОЛЬЦО   /   ДАТЧИК",r,y+303,16,0xff8664,0,true);
                 ui.Text("Белая стрелка — ваш корабль",r,y+353,16,White);
-                ui.Text("Бирюзовый путь — выбранный",r,y+388,16,Green);
+                ui.Text(game.Escorting?$"Транспорт   /   {game.Separation:F0} м   •   {game.OrderText}":"Бирюзовый путь — выбранный",r,y+388,16,game.Escorting?0xd297ffu:Green);
                 ui.Text("ЛКМ    Повернуть     /     R    Исходный вид     /     Esc    Пауза",x,y+513,16,Muted);
                 return;
             }
             ui.Text("ТЕКУЩАЯ ЦЕЛЬ",r,y+7,15,Green,0,true);
-            ui.Text(game.Objective,r,y+51,20,White,0,true);
+            ui.Text(game.Objective,r,y+51,game.Escorting?17:20,White,0,true);
             ui.Text(Meters<0?"Маршрут недоступен":$"По коридорам   ≈ {Meters} м",r,y+90,17,Muted);
             string[] labels={"Ваш корабль","Следующий участок","Цель",race?"Оставшиеся ворота":map.World==Region.Sector?"Шлюз":"Портал"};
             uint[] colors={White,Green,Gold,race?Gold:0xb088ff};
@@ -176,7 +184,13 @@ namespace Deathsend
             }
             ui.Rect(r,y+313,308,1,0x35546a);
             string title,one,two;
-            if(race)
+            if(game.Escorting)
+            {
+                title="РАЗРЫВ   /   "+game.Callsign;
+                one=$"Транспорт   {game.Separation:F0} м   /   "+game.OrderText;
+                two="1   За мной       2   Ждать";
+            }
+            else if(race)
             {
                 title="ПОРЯДОК ВОРОТ";
                 one="Войдите со стороны стрелок.";
@@ -205,7 +219,7 @@ namespace Deathsend
                 two=game.Profile.Gateway?"Портал HOLLOW активен.":"Порталу нужен стабилизатор.";
             }
             ui.Text(title,r,y+344,16,map.World==Region.Nexus && !map.Open?Gold:Green,0,true);
-            ui.Text(one,r,y+385,16,White);ui.Text(two,r,y+416,16,Muted);
+            ui.Text(one,r,y+385,16,game.Escorting?0xd297ffu:White);ui.Text(two,r,y+416,16,Muted);
             ui.Text("ЛКМ    Повернуть     /     R    Исходный вид     /     Esc    Пауза",x,y+513,16,Muted);
         }
     }
