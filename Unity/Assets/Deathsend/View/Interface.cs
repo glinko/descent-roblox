@@ -214,8 +214,9 @@ namespace Deathsend
                     R(m-306,h-184,612,36,Ink,.94f);
                     T(s.Message,m,h-177,15,Gold,.5f);
                 }
-                Button("F4    СЮЖЕТ    /    ГЛАВА II",m-220,h-134,294,36,s.OpenStories,s.StoryChosen,15);
-                Button("I    ОСМОТР",m+104,h-134,132,36,s.ToggleInspect,false,15);
+                Button("F4   ГЛАВА II",m-225,h-134,137,36,s.OpenStories,s.StoryChosen && s.Choice!=Activity.SolarWake,15);
+                Button(mind.Atlas.SunstoneSaved?"F7   ОРБИТА   /   OK":"F7   ОРБИТА",m-81,h-134,158,36,()=>s.Choose(Activity.SolarWake),s.Choice==Activity.SolarWake,15);
+                Button("I    ОСМОТР",m+84,h-134,132,36,s.ToggleInspect,false,15);
                 Button("СВОБОДНЫЙ",30,h-86,122,54,()=>s.Choose(Activity.Explore),s.Free,14);
                 Button("MELTDOWN",160,h-86,116,54,()=>s.Choose(Activity.Meltdown),s.Choice==Activity.Meltdown,14);
                 Button("H   СДВИГ",284,h-86,120,54,()=>s.Choose(Activity.Shift),shift,15);
@@ -445,7 +446,7 @@ namespace Deathsend
                 bool expedition=game.Kind==Activity.Campaign;
                 bool saveEscort=game.Escorting && !game.Practice;
                 bool home=game.Escorting || expedition || (game.Trial || game.Cooling || game.Listening || game.Prism || game.Silent || game.Story) && won;
-                string result=game.Story?(pause?game.StoryObjective:won?game.StoryResult:"Корпус потерян. Сигнал сохранён."):game.Silent?(pause?game.QuietObjective:won?"На контейнере ваш код   /   "+game.Profile.Code:"Дозорный прервал сигнал"):
+                string result=game.Story?(pause?game.StoryObjective:won?game.StoryResult:game.LossMessage):game.Silent?(pause?game.QuietObjective:won?"На контейнере ваш код   /   "+game.Profile.Code:"Дозорный прервал сигнал"):
                     game.Prism?(pause?game.IrisObjective:won?"Ирис передал координаты второго сердца":game.Throne?"Возврат к сердцу Ириса":"Состояние хоров сохранено"):
                     game.Listening?(pause?game.SignalObjective:won?"Ловец передал ваш код ещё до первого запроса":$"Сигналы сохранены    {game.Readings} / 3"):game.Cooling?(pause?game.CoolingObjective:won?"Питание   /   "+game.Profile.GridName:game.Burnout?"Кольцо не выдержало перегрева":"Корабль потерян"):game.Sprint?$"Эвакуация    /    {game.Gate} из 11    /    {game.Time:F2} с":
                     game.Shifting?(pause?game.ShiftObjective:won?(game.Carrying?"Запись спасена":"Шлюз достигнут")+
@@ -461,6 +462,7 @@ namespace Deathsend
                 if(pause && saveEscort)T("Оба корабля останутся здесь до возвращения",m,mid+19,16,Muted,.5f);
                 else if(pause && !expedition) Button("ЗАНОВО   /   R",m-195,mid+6,390,48,s.Launch);
                 else if(pause)Button("ПОКИНУТЬ КОРПУС…",m-195,mid+6,390,48,()=>s.Mode=ScreenMode.ConfirmLoss,false,16);
+                else if(game.Raid)T(won?game.StoryWriteFailed?"ПРОВЕРЬТЕ ДОСТУП К ПРОФИЛЮ":"АРТЕФАКТ   /   A-17":game.Stolen?"ENTER   /   ОТ КАМНЯ":"ENTER   /   ПОВТОРИТЬ ВЫЛЕТ",m,mid+19,15,Cyan,.5f,true);
                 else if(game.Story)T(won?"F4    /    ЖУРНАЛ ГЛАВЫ":"ENTER    /    К КОНТРОЛЬНОЙ ТОЧКЕ",m,mid+19,15,Cyan,.5f,true);
                 else if(game.Silent)T(won?"F4    /    ОБРАТНЫЙ РЕЙС В NEXUS":"ENTER    /    ПОВТОРИТЬ ВЫЛЕТ",m,mid+19,15,won?Cyan:Muted,.5f,true);
                 else if(game.Prism)T(won?("МАТКА ПОВЕРЖЕНА   /   "+game.Time.ToString("F1")+" с"):
@@ -490,6 +492,7 @@ namespace Deathsend
                 return;
             }
             if(click) return;
+            if(game.BlastScene){BlastHud(s,ui);return;}
             if(game.FinaleScene){FinaleHud(s,ui);return;}
             if(game.ShowingRecord){RecordHud(s,ui);return;}
             Pilot p=game.P;
@@ -602,7 +605,7 @@ namespace Deathsend
             }
             if(game.Pulse>0)
                 R(25,96,357*game.Pulse,3,Cyan);
-            if(game.ShowCourse && (!game.Story || Distance(game.Goal,p.Pos)>13) && !game.HeartSilent && !(game.Prism && game.InCombat && game.Map.Visible(p.Pos,game.Goal) && Vector3.Dot(p.Forward,Unit(game.Goal-p.Pos))>.975f) && !(game.Listening && (game.FragmentReady || !game.FoundSignal) && game.WithinBand) &&
+            if(game.ShowCourse && (!game.Story || game.InRadiation || Distance(game.Goal,p.Pos)>13) && !game.HeartSilent && !(game.Prism && game.InCombat && game.Map.Visible(p.Pos,game.Goal) && Vector3.Dot(p.Forward,Unit(game.Goal-p.Pos))>.975f) && !(game.Listening && (game.FragmentReady || !game.FoundSignal) && game.WithinBand) &&
                 !(game.Cooling && game.Kills==Sortie.RepairDrones && game.InSocket) &&
                 (!game.Free || Distance(p.Pos,game.Goal)>9) && (!game.IsDuel || game.Down==0 && room.Enemy.Down==0))
             {
@@ -613,7 +616,7 @@ namespace Deathsend
                 if(stretch>1 || z<0)d/=Max(.0001f,stretch);
                 place=d+new Vector2(m,mid);
                 bool targetInView=(game.IsDuel && room.InSight ||
-                    !game.IsDuel && (game.Kind==Activity.Deathmatch || game.Cooling || game.Listening || game.Prism || game.Silent) && game.Lock!=null &&
+                    !game.IsDuel && (game.Kind==Activity.Deathmatch || game.Cooling || game.Listening || game.Prism || game.Silent || game.Raid) && game.Lock!=null &&
                     Distance(game.Lock.Pos,game.Goal)<1) && stretch<=1 && z>0;
                 if(!targetInView)Mark(place,15,exit||game.IsDuel?Gold:Cyan);
                 if(d.Length()>42 && !targetInView)
@@ -638,7 +641,7 @@ namespace Deathsend
                 }
                 float top=q.Y-Min(110, h*t.Radius/(d*Tan(s.Lens*.5f*Deg)*2)+13);
                 if(t.Alien)continue; // The receiver shows both charge and health.
-                uint c=t.Hostile?Stage.Signal(t.Guard.Role):Gold;
+                uint c=game.Raid?Red:t.Hostile?Stage.Signal(t.Guard.Role):Gold;
                 if(t.Guard!=null && top>142 && !(q.X<480 && top<198 && (game.RadioFlash || game.Crossfire)) && q.X>106 && q.X<w-106 &&
                     (game.Lock==t || t.Guard.Aiming || t.Guard.Breaking || d<60))
                 {

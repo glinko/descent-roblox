@@ -17,7 +17,6 @@ namespace Deathsend
         }
         public static bool Pier(Cell c)=>c.A==6 && c.B==6 && c.C==11 ||
             c.A==7 && c.B==5 && c.C==11 || c.A==5 && c.B==5 && c.C==11;
-        public static bool Beyond(Cell c)=>Abs(c.A)>12 || Abs(c.B)>10 || c.C>18 || c.C< -11;
         public static string OrbitArea(Vector3 p)=>p.Z< -211?"A-17   /   ВНЕШНИЙ ШЛЮЗ":Distance(p,Throne)<103?"A-17   /   ПЕРВЫЙ ГОЛОС":
             Distance(p,ReceiverDish)<65?"A-17   /   РЕТРАНСЛЯТОР":"A-17   /   ОРБИТА";
         void CarveOrbit()
@@ -29,11 +28,12 @@ namespace Deathsend
         {
             if(stage==1)
             {
-                for(int i=-12;i<=12;i++)
-                for(int j=-10;j<=10;j++)
-                for(int k=-11;k<=18;k++)
+                for(int i=-16;i<=16;i++)
+                for(int j=-16;j<=16;j++)
+                for(int k=-22;k<=22;k++)
                 {
                     var c=N(i,j,k);
+                    if(k>=-18 && k<=-12 && Abs(i)<=3 && Abs(j)<=3)continue;
                     if(!InCrag(c) && !Pier(c))Cells.Add(c);
                 }
                 // These are charted bearings, not additional tunnels through the asteroid.
@@ -52,7 +52,7 @@ namespace Deathsend
     }
     public sealed partial class Sortie
     {
-        public bool Orbit=>Kind==Activity.OriginMind;
+        public bool Orbit=>Kind==Activity.OriginMind || Raid;
         public bool SideBore {get;private set;}
         public bool InSky=>Orbit && P.Pos.Z> -210 && Distance(P.Pos,Level.Throne)>110;
         public string OrbitLabel=>StoryPoint>=4?"ИСТОК   /   "+(StoryPoint-3)+" ИЗ 3":"ОРБИТА   /   "+(StoryPoint+1)+" ИЗ 4";
@@ -81,11 +81,14 @@ namespace Deathsend
             if(StoryPoint==4)P.Rotation=Rot(Y,180);
             Broadcast(StoryPoint==0?"GENESIS   /   Выключаю свет в шлюзе. Смотри за створки.":"Первородный   /   Я жду тебя внутри камня.");
         }
+        bool windAnnounced;
         void StepOrbit()
         {
             Emergencies();
-            if(StoryPoint>0 && Ticks%150==0 && (Abs(P.Pos.X)>231 || Abs(P.Pos.Y)>191 || P.Pos.Z>351))
-                Say("За границей поля нет связи");
+            if(StoryPoint==1 && !windAnnounced && P.Pos.Z> -219)
+            {
+                windAnnounced=true;Broadcast(WindWarning,6);
+            }
         }
         void SelectBore()
         {

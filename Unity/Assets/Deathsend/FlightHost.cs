@@ -111,6 +111,9 @@ namespace Deathsend
                 Add(Stage.RelicKey(i,false),Stage.Relic(i,false));
                 Add(Stage.RelicKey(i,true),Stage.Relic(i,true));
             }
+            Add("wake",Geometry.Aurora(true));Add("polar",Geometry.Aurora(false));
+            Add("sun-hub",Geometry.Helios(false));Add("sun-wire",Geometry.Helios(true));
+            Add("sun-gun",Geometry.BatteryMount());
             Add("stars",Geometry.StarShell());Add("dish",Geometry.OrbitalArray());
             Add("giant6",Stage.Planet(0));Add("bands",Geometry.OrbitalBands());
             Add("ark",Geometry.Ark(false));Add("ark-lit",Geometry.Ark(true));
@@ -240,6 +243,7 @@ namespace Deathsend
                 bounds.Expand(new Vector3(0,2,1));
                 mesh.bounds=bounds;
             }
+            if(g.Texture=="wind")mesh.bounds=new Bounds(mesh.bounds.center,mesh.bounds.size+new Vector3(96,96,0));
             mesh.UploadMeshData(true);
             var mat=new Material(skin>0?fleetShader:shader){name=key};
             if(skin>0)
@@ -252,6 +256,13 @@ namespace Deathsend
                     mat.SetTexture("_Orm",Surface(g.Texture+"_orm",true));
                     mat.SetTexture("_Detail",Surface(g.Texture+"_normal",true));
                 }
+            }
+            else if(g.Texture=="wind")
+            {
+                var wake=Resources.Load<Shader>("SolarWind");
+                if(wake==null || !wake.isSupported)throw new InvalidOperationException("SolarWind unavailable");
+                mat.shader=wake;
+                mat.SetFloat("_Curve",key=="wake"?1:0);
             }
             else if(key=="mist")
             {
@@ -356,7 +367,7 @@ namespace Deathsend
             if(session.Game?.Orbit==true)props.SetVector("_Sector",new Vector4(0,0,0,3));
             if(session.Game?.Maker==true)
                 props.SetVector("_Sector",new Vector4(0,0,0,2));
-            if(key=="mist" || key=="cornea")props.SetFloat("_Clock",session.Game.Time);
+            if(key=="mist" || key=="cornea" || key=="wake" || key=="polar")props.SetFloat("_Clock",session.Game.Time);
             if(key=="station" && drawn?.World==Region.Silence)
             {
                 var g=session.Game;
@@ -401,7 +412,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Atlas=Press(K.F2),Rig=Press(K.F3),Stories=Press(K.F4),Notes=Press(K.F5),Mayday=Press(K.F6),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
+                Atlas=Press(K.F2),Rig=Press(K.F3),Stories=Press(K.F4),Notes=Press(K.F5),Mayday=Press(K.F6),Wind=Press(K.F7),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
                 Wing=Press(K.B),Body=Press(K.V),Silence=Press(K.Z),Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),

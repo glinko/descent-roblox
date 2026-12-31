@@ -110,12 +110,28 @@ namespace Deathsend
                 var n=-d.Center/20;
                 var u=Abs(n.Y)>.9f?X:Unit(Vector3.Cross(n,Y));var v=Vector3.Cross(n,u);
                 var pt=c.Center-n*10;
-                if(c.C<= -12)
+                if(l.Satellite && Level.SatelliteMetal(outside))
+                {
+                    if(gate.Vertices.Count>52500){gate=new Geometry{Texture="steel-panels-dark"};list.Add(gate);}
+                    if(lamps.Vertices.Count>52000){lamps=new Geometry{Glow=true};list.Add(lamps);}
+                    bool bay=Abs(c.A)<=1 && Abs(c.B)<=1 && c.C>=35 && c.C<=41;
+                    var tone=bay?0x739cafu:(outside.A+outside.B)%3==0?0xbc9470u:0x718498u;
+                    gate.Panel(pt,u*10,v*10,tone);
+                    gate.Panel(pt+n*.09f,u*9.3f,v*9.3f,tone);
+                    lamps.Panel(pt+n*.18f+v*8.8f,u*(bay?7:4),v*.18f,bay?0x60ebffu:0xffae54u);
+                    if(bay || (outside.A+outside.B)%3==0)
+                    {
+                        lamps.Panel(pt+n*.18f-v*8.8f,u*6,v*.14f,0xffb761);
+                        gate.Panel(pt+n*.23f,u*7,v*5,0x445772);
+                    }
+                }
+                else if(!l.Satellite && ((c.C<= -12 && c.C>=-17 && Abs(c.A)<=2 && Abs(c.B)<=2) ||
+                    (outside.C<=-12 && outside.C>=-18 && Abs(outside.A)<=3 && Abs(outside.B)<=3)))
                 {
                     gate.Panel(pt,u*10,v*10,0x56738f);gate.Panel(pt-n*.2f,u*10,-v*10,0x526076);
                     lamps.Panel(pt+n*.18f,u*9.4f,v*.17f,0xff9b3e);
                 }
-                else if(Level.Pier(outside))
+                else if(!l.Satellite && Level.Pier(outside))
                 {
                     gate.Panel(pt,u*10,v*10,0xb9c8ef);
                     lamps.Panel(pt+n*.15f,u*9,v*.37f,0x7cf4ff);
@@ -126,6 +142,7 @@ namespace Deathsend
                     StonePatch(skin,pt,n,u,v,rng);
                 }
             }
+            if(l.Satellite)return list;
             for(int i=0;i<18;i++)
             {
                 var p=Level.Sluice+Z*(i*3);
@@ -147,6 +164,8 @@ namespace Deathsend
             v.Mesh("giant6",giant,tilt*Rot(Y,t*.41f),new Vector3(284));
             v.Mesh("bands",giant,tilt,new Vector3(284));
             v.Mesh("planet3",s.Eye+new Vector3(580,120,-810),Rot(Y,t*.3f),new Vector3(139));
+            if(g.WindActive || g.BlastScene)DrawWind(s,v);
+            if(g.Raid){DrawSatellite(s,v);return;}
             for(int i=0;i<3;i++)
             {
                 if((g.Signals&(1<<i))==0 || g.Profile.Atlas.Rescued(i))continue;

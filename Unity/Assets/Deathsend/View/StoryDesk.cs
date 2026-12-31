@@ -35,16 +35,19 @@ namespace Deathsend
                 new[]{"На первом кольце остановитесь.","Услышите сигнал — летите.","Жёлтый портал ведёт назад.","Адрес меняется каждые 5 с."}),
             new FlightPage("Первородный","A-17   /   ОРБИТА","Выйдите через внешний шлюз. Отсюда видно, чего нам стоил Раскол.",
                 new[]{"F    Открыть створки","F    Считать буй и антенну","Tab    Выбрать вход в скалу","F    Ответить Первородному"},
-                new[]{"Летите вокруг чёрной породы.","Слева узкий запасной вход.","Три запроса помощи в эфире.","F6    Выбрать задание."}),
+                new[]{"Летите вокруг чёрной породы.","За потоком смертельная радиация.","Три запроса помощи в эфире.","F6    Выбрать задание."}),
             new FlightPage("Воссоединение","ЯДРО   /   ПОСЛЕДНИЙ ВЫБОР","Три сигнала претендуют на сеть. Решение останется в вашем мире.",
                 new[]{"F    Подключить оба ковчега","Tab    Выбрать будущее","F    Проверить линию связи","F    Подтвердить у ядра"},
                 new[]{"Единство    /    Общая память","Свобода    /    Личные маршруты","Наследие    /    Сеть Genesis","Повтор сохранит первый выбор."})
         };
-        public static FlightPage BookFor(Activity mission)=>Pages[(int)mission-(int)Activity.ReturnFlight];
+        static readonly FlightPage WakePage=new FlightPage("Солнечный след","A-17   /   СПУТНИК «ГЕЛИОС»","Солнечный ветер огибает поле астероида и оставляет в его тени безопасный след.",
+            new[]{"Вне потока губит радиация","Сбейте 3 батареи у шлюза","F    Забрать камень внутри","За 31 с вернитесь в шахту"},
+            new[]{"Голубая дымка гасит радиацию.","На разворот без урона есть 1,5 с.","Красный луч   /   Уйдите вбок.","Shift    Форсаж на прямой"});
+        public static FlightPage BookFor(Activity mission)=>mission==Activity.SolarWake?WakePage:Pages[(int)mission-(int)Activity.ReturnFlight];
         public static string ChapterName(Activity mission)=>BookFor(mission).Name;
         public FlightPage Book=>BookFor(Choice);
         public bool StoryChosen=>Choice>=Activity.ReturnFlight;
-        public bool ResumeStory=>StoryChosen && (int)Choice-(int)Activity.ReturnFlight==Profile.Chapters && Profile.ChapterPoint>0;
+        public bool ResumeStory=>StoryChosen && Choice!=Activity.SolarWake && (int)Choice-(int)Activity.ReturnFlight==Profile.Chapters && Profile.ChapterPoint>0;
         public int Page;
         public void OpenStories()
         {
@@ -146,7 +149,7 @@ namespace Deathsend
         {
             var g=s.Game;
             float x=s.Width*.5f;
-            if(g.Speaking && !(g.Orbit && g.StoryPoint>=4 && g.OrbitNear))
+            if(g.Speaking && !g.WindEdge && !(g.Orbit && g.StoryPoint>=4 && g.OrbitNear))
             {
                 ui.Rect(x-358,s.Height-161,716,41,Ink,.94f);
                 ui.Rect(x-358,s.Height-161,3,41,0xca94ff);
@@ -155,7 +158,8 @@ namespace Deathsend
             if(g.Maker)MakerHud(s,ui);
             if(g.MirrorRun)MirrorRunHud(s,ui);
             if(g.Split)SplitHud(s,ui);
-            if(g.Orbit)OrbitHud(s,ui);
+            if(g.Orbit && !g.Raid)OrbitHud(s,ui);
+            if(g.WindActive)WindHud(s,ui);
             if(g.Finale)FinaleHud(s,ui);
             if(g.Smelting)FurnaceHud(s,ui);
             if(g.Duet)

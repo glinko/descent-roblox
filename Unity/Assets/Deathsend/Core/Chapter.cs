@@ -30,11 +30,11 @@ namespace Deathsend
             if(Chapters!=7 || future<Ending.Union || future>Ending.Legacy)return false;
             return Commit(()=>{Chapters=8;ChapterPoint=(int)future;});
         }
-        public bool CanFly(Activity flight)=>HasParcel && flight>=Activity.ReturnFlight && flight<=Activity.Reunion &&
+        public bool CanFly(Activity flight)=>flight==Activity.SolarWake || HasParcel && flight>=Activity.ReturnFlight && flight<=Activity.Reunion &&
             (int)flight-(int)Activity.ReturnFlight<=Chapters;
         internal bool SaveChapter(Activity flight,int point,bool finish=false)
         {
-            if(!CanFly(flight) || finish && flight==Activity.Reunion)return false;
+            if(flight==Activity.SolarWake || !CanFly(flight) || finish && flight==Activity.Reunion)return false;
             int n=(int)flight-(int)Activity.ReturnFlight;
             if(n<Chapters || !finish && point==ChapterPoint)return true;
             int done=finish?n+1:n;
@@ -53,11 +53,11 @@ namespace Deathsend
         public int SceneTicks {get;private set;}
         public float SceneTime=>SceneTicks*StepSeconds;
         public const int RecordDuration=120*16;
-        public string StoryMarker=>Finale?FinaleMark:Orbit?OrbitMark:Split?SplitMark:MirrorRun?MirrorRunMark:Maker?MakerMark:Smelting?FurnaceMark:Duet?VoiceMarker:ReturnMarker;
-        public string StoryObjective=>StoryWriteFailed?"F   Повторить запись":Finale?FinaleText:Orbit?OrbitText:Split?SplitText:MirrorRun?MirrorRunText:Maker?MakerText:Smelting?FurnaceText:Duet?VoiceGoalText:ReturnObjective;
-        public Vector3 StoryGoal=>Finale?FinaleGoal:Orbit?OrbitGoal:Split?SplitGoal:MirrorRun?MirrorRunGoal:Maker?MakerGoal:Smelting?FurnaceGoal:Duet?VoiceGoal:ReturnGoal;
-        public string StoryResult=>Finale?EndingText:Orbit?"Сохранён первый голос   /   Три пути к ядру":Split?"FRACTURE   /   Опознана подпись Первородного":MirrorRun?"Зеркало   /   Уцелела запись первого раскола":Maker?"Чертёж найден   /   Все корабли создал Архитектор":Smelting?"Кузница   /   Канал Архитектора открыт":Duet?"Восстановлен канал FURNACE":"Архив 427   /   "+Profile.Code;
-        public string StoryLabel=>Finale?FinaleLabel:Orbit?OrbitLabel:Split?SplitLabel:MirrorRun?MirrorRunLabel:Maker?MakerLabel:Smelting?FurnaceLabel:Duet?"ГОЛОС   /   "+(StoryPoint+1)+" ИЗ 6":ReturnLabel;
+        public string StoryMarker=>InRadiation?"ПОТОК":Raid?RaidMarker:Finale?FinaleMark:Orbit?OrbitMark:Split?SplitMark:MirrorRun?MirrorRunMark:Maker?MakerMark:Smelting?FurnaceMark:Duet?VoiceMarker:ReturnMarker;
+        public string StoryObjective=>InRadiation?"Вернитесь в голубой поток":Raid?RaidInstruction:StoryWriteFailed?"F   Повторить запись":Finale?FinaleText:Orbit?OrbitText:Split?SplitText:MirrorRun?MirrorRunText:Maker?MakerText:Smelting?FurnaceText:Duet?VoiceGoalText:ReturnObjective;
+        public Vector3 StoryGoal=>InRadiation?Shelter: Raid?RaidGoal:Finale?FinaleGoal:Orbit?OrbitGoal:Split?SplitGoal:MirrorRun?MirrorRunGoal:Maker?MakerGoal:Smelting?FurnaceGoal:Duet?VoiceGoal:ReturnGoal;
+        public string StoryResult=>Raid?RaidResult:Finale?EndingText:Orbit?"Сохранён первый голос   /   Три пути к ядру":Split?"FRACTURE   /   Опознана подпись Первородного":MirrorRun?"Зеркало   /   Уцелела запись первого раскола":Maker?"Чертёж найден   /   Все корабли создал Архитектор":Smelting?"Кузница   /   Канал Архитектора открыт":Duet?"Восстановлен канал FURNACE":"Архив 427   /   "+Profile.Code;
+        public string StoryLabel=>Raid?RaidLabel:Finale?FinaleLabel:Orbit?OrbitLabel:Split?SplitLabel:MirrorRun?MirrorRunLabel:Maker?MakerLabel:Smelting?FurnaceLabel:Duet?"ГОЛОС   /   "+(StoryPoint+1)+" ИЗ 6":ReturnLabel;
         public string StoryRadio {get;private set;}="";
         public int RadioEnd {get;private set;}
         public bool Speaking=>Ticks<RadioEnd;
@@ -68,18 +68,20 @@ namespace Deathsend
         void StartStory()
         {
             if(Profile==null || !Profile.CanFly(Kind))throw new InvalidOperationException("Chapter locked");
-            StoryPoint=ChapterNumber==Profile.Chapters?Profile.ChapterPoint:0;
+            StoryPoint=!Raid && ChapterNumber==Profile.Chapters?Profile.ChapterPoint:0;
             State=Phase.Contract;
-            if(Maker)StartMaker();else if(MirrorRun)StartMirrorRun();else if(Split)StartSplit();else if(Orbit)StartOrbit();else if(Finale)StartFinale();else if(Smelting)StartFurnace();else if(Duet)StartVoice();else StartReturn();
+            if(Raid)StartRaid();else if(Maker)StartMaker();else if(MirrorRun)StartMirrorRun();else if(Split)StartSplit();else if(Orbit)StartOrbit();else if(Finale)StartFinale();else if(Smelting)StartFurnace();else if(Duet)StartVoice();else StartReturn();
         }
         void StepStory(Vector3 before,Command cmd)
         {
-            if(Maker)StepMaker();else if(MirrorRun)StepMirrorRun();else if(Split)StepSplit();else if(Orbit)StepOrbit();else if(Finale)StepFinale();else if(Smelting)StepFurnace(before);else if(Duet)StepVoice(before);else Chase(before);
+            if(Orbit){StepWind();if(Ended)return;}
+            if(Raid)StepRaid();else if(Maker)StepMaker();else if(MirrorRun)StepMirrorRun();else if(Split)StepSplit();else if(Orbit)StepOrbit();else if(Finale)StepFinale();else if(Smelting)StepFurnace(before);else if(Duet)StepVoice(before);else Chase(before);
         }
-        void StoryRoute(){if(Finale)PickFuture();else if(Orbit)SelectBore();else if(MirrorRun)PhaseLens();else if(Smelting)ChooseCooling();else if(ReturningHome)SwapLocks();}
+        void StoryRoute(){if(Finale)PickFuture();else if(Orbit && !Raid)SelectBore();else if(MirrorRun)PhaseLens();else if(Smelting)ChooseCooling();else if(ReturningHome)SwapLocks();}
         void AdvanceStory(Command cmd)
         {
-            if(Maker)AdvanceMaker(cmd);else if(MirrorRun)AdvanceMirrorRun(cmd);else if(Split)AdvanceSplit(cmd);else if(Orbit)AdvanceOrbit(cmd);else if(Finale)AdvanceFinale(cmd);else if(Smelting)AdvanceFurnace(cmd);else if(Duet)AdvanceVoice(cmd);else AdvanceReturn(cmd.Repair);
+            if(InRadiation)return;
+            if(Raid)AdvanceRaid(cmd);else if(Maker)AdvanceMaker(cmd);else if(MirrorRun)AdvanceMirrorRun(cmd);else if(Split)AdvanceSplit(cmd);else if(Orbit)AdvanceOrbit(cmd);else if(Finale)AdvanceFinale(cmd);else if(Smelting)AdvanceFurnace(cmd);else if(Duet)AdvanceVoice(cmd);else AdvanceReturn(cmd.Repair);
         }
         bool RecordPoint(int point,Vector3 checkpoint)
         {

@@ -175,6 +175,7 @@ namespace Deathsend
         public void Step(Command cmd)
         {
             if(IsDuel){DuelStep(cmd);return;}
+            if(BlastScene && !Ended){AdvanceBlast();return;}
             if(FinaleScene && !Ended){Ticks++;StepFinale();AdvanceFinale(cmd);return;}
             if(Story && !Ended && ShowingRecord){RunRecordScene(cmd);return;}
             if(Ended) return;
@@ -187,6 +188,7 @@ namespace Deathsend
             ServiceModule(cmd);
             P.Step(Map,cmd,dt,Motor*Thrust*(Using(Ability.Surge)?1.38f:1));
             if(Story)StepStory(before,cmd);
+            if(Ended || BlastScene)return;
             if(DecoyLive)AdvanceDecoy();
             if(Escorting)FlyCourier(cmd.Order);
             if(Partner){FlyFriend(cmd.Order);AssistPilot();}
@@ -232,6 +234,7 @@ namespace Deathsend
                 State=Phase.Lost; return;
             }
             if(Custom) AdvanceMode(before,cmd);
+            if(BlastScene)return;
             if(Map.DockOnline && !Ended)ServiceBay();
             foreach(var item in Supplies)
             {
@@ -257,7 +260,7 @@ namespace Deathsend
             {
                 var point=Goal;
                 if(Racing && Vector3.Dot(P.Pos-point,Map.Directions[Gate])>=0)point-=Map.Directions[Gate]*12;
-                Hint=Guidance.Guide(P.Pos,point);
+                Hint=Orbit?WindGuide(point):Guidance.Guide(P.Pos,point);
             }
         }
 
@@ -274,7 +277,7 @@ namespace Deathsend
                 if(contact<dist) { dist=contact; first=t; }
                 Vector3 delta=t.Pos-P.Pos;
                 float dot=Vector3.Dot(Unit(delta),dir);
-                if((!Blind || delta.LengthSquared()<32*32) && (!Maker || !Insulated(t)) && (!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
+                if((!Blind || delta.LengthSquared()<32*32) && (!Maker || !Insulated(t)) && (!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<(Raid?BatteryRange*BatteryRange:160*160) && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
                 { Lock=t; best=dot; }
             }
             if(Map.World==Region.Sector && (Free || !Reactor.Alive || Custom))
@@ -287,6 +290,7 @@ namespace Deathsend
         }
         void Damage(Target t,float damage,Vector3 at)
         {
+            if(Raid && Distance(P.Pos,t.Pos)>BatteryRange){Say("Подойдите к батарее на 155 м");Burst(at,0xa294ff,5,7);return;}
             if(t==Reactor && State!=Phase.Reactor) {Say("Защита активна. Отключите узлы");return;}
             if(Maker && Insulated(t)){Say("Защита   /   Подойдите на 85 м");Burst(at,0xffa541,6,9);return;}
             if(Prism && Protected(t)){Burst(at,0xaa80ff,5,7);return;}

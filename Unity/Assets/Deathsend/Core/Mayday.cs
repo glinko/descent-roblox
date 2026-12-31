@@ -52,7 +52,7 @@ namespace Deathsend
         public int MaydayTicks {get;private set;}
         public bool Diversion=>Orbit && JobIndex>=0;
         public Vector3 SignalAt=>Level.Beacons[JobIndex];
-        public bool OnAir=>Orbit && StoryPoint>=1 && StoryPoint<=3;
+        public bool OnAir=>Orbit && !Raid && StoryPoint>=1 && StoryPoint<=3;
         public static string JobTitle(int j)=>j==0?"Буксир":j==1?"Утечка":"Нападение";
         public string MaydayText=>Distance(P.Pos,SignalAt)>18?"SOS   /   "+JobTitle(JobIndex):
             JobIndex==2 && PatrolAlive?"Сбейте перехватчиков":JobIndex==1?"X + F   Закрыть клапан":"F   Подключить трос";

@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Atlas, Rig, Mayday, Notes, Stories, Next, Previous, Wing, Body;
+        public bool Atlas, Rig, Wind, Mayday, Notes, Stories, Next, Previous, Wing, Body;
         public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
@@ -195,7 +195,9 @@ namespace Deathsend
             if(StoryChosen && !Profile.CanFly(Choice)){OpenStories();return;}
             if(Choice==Activity.Evacuation && !Profile.RecorderSaved){Choose(Activity.Shift);return;}
             if(Choice==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
+            bool retry=Mode==ScreenMode.Report && Game?.Raid==true && Game.State==Phase.Lost && Game.Stolen;
             Save(); Game=new Sortie(Hull,Choice,Profile,false,Free?Landscape:Rift?Region.Rift:Region.Circuit,Planned); boostFov=0;
+            if(retry)Game.RetryExtraction();
             ApplyTuning();tuned=-1;
             Game.Audio=cue=>{if(!Quiet)Play?.Invoke(cue);};
             Resume(); Camera();
@@ -312,6 +314,7 @@ namespace Deathsend
                 if(f.Location)ChangeLocation();
                 if(f.Prism)Choose(Activity.Prism);
                 if(f.Silence)Choose(Activity.Silence);
+                if(f.Wind)Choose(Activity.SolarWake);
                 if(f.Signal)Choose(Activity.Resonance);
                 if(f.Cooling)Choose(Activity.Cooling);
                 if(f.Shift)Choose(Activity.Shift);
@@ -393,6 +396,13 @@ namespace Deathsend
                 Lens=38; Eye=Vector3.Zero; Forward=Z; Right=X; Up=Y;return;
             }
             if(Game==null) return;
+            if(Game.BlastScene)
+            {
+                var focus=Level.Sunstone-Z*48;
+                Eye=focus+new Vector3(145,77,-295-Game.BlastAge*37);
+                Forward=Unit(focus-Eye);
+                Right=Unit(Vector3.Cross(Y,Forward));Up=Vector3.Cross(Forward,Right);Lens=52;return;
+            }
             if(Game.ShowingRecord){ArchiveCamera();return;}
             if(Game.FinaleScene)
             {

@@ -48,7 +48,8 @@ namespace Deathsend
             if(game==null)return;
             var p=game.P;
             float t=game.Time;
-            view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
+            if(!game.Gone)view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
+            if(game.BlastScene){OrbitFlight(s,view);return;}
             if(game.WorldAfter!=Ending.None)Outpost(game,view);
             if(game.Custom || game.Free) Devices(game,view);
             if(game.Shifting)FaultEffects(game,view);
@@ -149,7 +150,7 @@ namespace Deathsend
                 if(!target.Alive || target.Type==Actor.Core || Distance(p.Pos,target.Pos)>160) continue;
                 var q=Face(p.Pos-target.Pos);
                 var a=target.Pos;
-                if(game.Prism || game.Silent || game.Smelting || target.Type>=Actor.Dynamo)continue;
+                if(game.Raid || game.Prism || game.Silent || game.Smelting || target.Type>=Actor.Dynamo)continue;
                 if(target.Type==Actor.Listener){DrawListener(game,view);continue;}
                 if(target.Hostile)
                 {

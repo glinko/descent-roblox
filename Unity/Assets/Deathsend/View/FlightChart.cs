@@ -26,6 +26,15 @@ namespace Deathsend
             if(previous!=null){Yaw=previous.Yaw;Pitch=previous.Pitch;}
             game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
             lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
+            if(g.Raid)
+            {
+                lines.Clear();
+                lines.Add((Level.Throne,Level.BoreNorth));
+                for(int z=200;z<680;z+=40)
+                    lines.Add((SolarWind.Spine(true,z,g.Time),SolarWind.Spine(true,z+40,g.Time)));
+                lines.Add((Level.IrisPort,Level.Sunstone));
+                foreach(var pos in Level.Hardpoints)lines.Add((Level.IrisPort,pos));
+            }
             if(g.MirrorRun)foreach(var pair in g.OtherLayer.Tunnels)lines.Add(pair);
             if(g.Silent)
             {
@@ -123,6 +132,9 @@ namespace Deathsend
                 lo=Vector2.Min(lo,q);hi=Vector2.Max(hi,q);
             }
             foreach(var e in lines){Include(e.A);Include(e.B);}
+            if(game.WindActive)
+                for(int j=0;j<=28;j++)
+                    for(int a=0;a<8;a++)Include(SolarWind.Surface(game.Raid,j/28f,a*PI*.25f,game.Time));
             if(game.Silent && !briefing && game.InSound(game.Buoy))Include(game.Buoy);
             if(game.Silent && !briefing && game.Watch?.Alive==true && game.InSound(game.Watch.Pos))Include(game.Watch.Pos);
             Include(position);Include(goal);
@@ -134,6 +146,18 @@ namespace Deathsend
                 if((a-b).LengthSquared()>.01f)ui.Line(a.X,a.Y,b.X,b.Y,width,color);
             }
             void Node(Vector2 a,float radius,uint color)=>ui.Rect(a.X-radius,a.Y-radius,2*radius,2*radius,color);
+            if(game.WindActive)
+            {
+                for(int j=0;j<=20;j++)
+                {
+                    var prev=Project(SolarWind.Surface(game.Raid,j/20f,0,game.Time));
+                    for(int i=1;i<=20;i++)
+                    {
+                        var q=Project(SolarWind.Surface(game.Raid,j/20f,i*PI*.1f,game.Time));
+                        Stroke(prev,q,1,0x245869);prev=q;
+                    }
+                }
+            }
             lines.Sort((a,b)=>rotation.Apply(b.A+b.B).Z.CompareTo(rotation.Apply(a.A+a.B).Z));
             foreach(var e in lines)
             {
@@ -176,7 +200,13 @@ namespace Deathsend
                 Node(Project(Level.ArkOne),5,White);Node(Project(Level.ArkTwo),5,White);
                 foreach(var a in Level.Lines)Node(Project(a),4,Gold);
             }
-            if(game.Orbit && game.StoryPoint>0)
+            if(game.Raid)
+            {
+                Node(Project(Level.Refuge),7,Green);
+                Node(Project(Level.Sunstone),7,Gold);
+                foreach(var gun in game.Batteries)if(gun.Gun.Alive)Node(Project(gun.Gun.Pos),5,0xff5a48);
+            }
+            else if(game.Orbit && game.StoryPoint>0)
             {
                 for(int i=0;i<3;i++)if((game.Signals&(1<<i))!=0 && !game.Profile.Atlas.Rescued(i))Node(Project(Level.Beacons[i]),6,0xff8643);
                 Node(Project(Level.BlackBox),5,Gold);Node(Project(Level.ReceiverDish),6,Green);
