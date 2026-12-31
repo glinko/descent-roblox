@@ -26,7 +26,43 @@ namespace Deathsend
             if(previous!=null){Yaw=previous.Yaw;Pitch=previous.Pitch;}
             game=g; goal=g.Goal;position=g.P.Pos;heading=g.P.Forward;
             lines=new List<(Vector3,Vector3)>(g.Map.Tunnels);
-            if(g.CanDivert)
+            if(g.Silent)
+            {
+                if(briefing)
+                {
+                    // The old plan survives only in the bay. In flight the receiver
+                    // reconstructs local sections without revealing distant junctions.
+                    if(g.AtGlass){lines.Clear();lines.Add((position,goal));}
+                    else
+                    {
+                        var top=g.Below?alternative:route;
+                        var bottom=g.Below?route:alternative;
+                        top.AddRange(new[]{position,Vector3.Zero,Level.ReturnArch,Level.Lookout});
+                        bottom.AddRange(new[]{position,Vector3.Zero,Level.ForkShaft,Level.Underpass,Level.Rise,
+                            Level.ReturnArch-V.Y*100,Level.ReturnArch,Level.Lookout});
+                        goal=Level.Lookout;
+                    }
+                    for(int j=1;j<route.Count;j++)Meters+=(int)Distance(route[j-1],route[j]);
+                }
+                else
+                {
+                    lines.Clear();
+                    bool Seen(Vector3 point)=>Distance(point,position)<60 || g.InSound(point);
+                    foreach(var t in g.Map.Tunnels)
+                    {
+                        int count=(int)Ceiling(Distance(t.A,t.B)/10);
+                        for(int j=0;j<count;j++)
+                        {
+                            var a=Vector3.Lerp(t.A,t.B,j/(float)count);
+                            var b=Vector3.Lerp(t.A,t.B,(j+1f)/count);
+                            if(Seen((a+b)*.5f))lines.Add((a,b));
+                        }
+                    }
+                    goal=g.ShowCourse && Seen(g.Hint)?g.Hint:position;
+                    if(goal!=position){route.Add(position);route.Add(goal);}
+                }
+            }
+            else if(g.CanDivert)
             {
                 int Via(Vector3 point,List<Vector3> path)
                 {
@@ -63,12 +99,12 @@ namespace Deathsend
             float x=m-512,y=mid-280,r=m+201;
             var map=game.Map;
             bool race=map.Course;
-            string world=game.Prism?"A-17    /    ИРИС":game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
+            string world=game.Silent?"SILENCE    /    ТИШИНА":game.Prism?"A-17    /    ИРИС":game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
             ui.Rect(0,0,2*m,2*mid,Ink,.86f);
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
             ui.Text(world,x,y,27,White,0,true);
-            ui.Text(briefing?(game.Prism?"ВИТРАЖ    /    ПЛАН ВЫЛЕТА":game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
+            ui.Text(game.Silent?(briefing?"СХЕМА ДО ПОТЕРИ СВЯЗИ":"БЛИЖНИЙ ПРИЁМ    /    ПАУЗА"):briefing?(game.Prism?"ВИТРАЖ    /    ПЛАН ВЫЛЕТА":game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
             ui.Rect(x,y+60,667,411,0x0b2031,1);
             for(int i=1;i<16;i++)ui.Rect(x+i*41.7f,y+60,1,411,0x17354b,.65f);
             for(int i=1;i<10;i++)ui.Rect(x,y+60+i*41,667,1,0x17354b,.65f);
@@ -86,6 +122,8 @@ namespace Deathsend
                 lo=Vector2.Min(lo,q);hi=Vector2.Max(hi,q);
             }
             foreach(var e in lines){Include(e.A);Include(e.B);}
+            if(game.Silent && !briefing && game.InSound(game.Buoy))Include(game.Buoy);
+            if(game.Silent && !briefing && game.Watch?.Alive==true && game.InSound(game.Watch.Pos))Include(game.Watch.Pos);
             Include(position);Include(goal);
             var scale=Min(589/Max(1,hi.X-lo.X),333/Max(1,hi.Y-lo.Y));
             var pivot=new Vector2(x+333,y+265)-(lo+hi)*(.5f*scale);
@@ -122,10 +160,32 @@ namespace Deathsend
                 Node(Project(Level.Origin),5,0xb088ff);
                 Node(Project(Level.Sill),4,map.Lift?Green:0xff6843);
             }
-            else if(!race && !game.Prism && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
+            else if(!race && !game.Silent && !game.Prism && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
             for(int i=1;i<alternative.Count;i++)
                 Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            if(game.Silent && !game.AtGlass)
+            {
+                void Mark(Vector3 point,string label,uint tone)
+                {
+                    var at=Project(point);
+                    float a=Math.Clamp(at.X,x+56,x+610),b=Math.Clamp(at.Y-32,y+63,y+445);
+                    ui.Rect(a-52,b,104,22,Ink,.94f);
+                    ui.Text(label,a,b+3,13,tone,.5f,true);
+                    Node(at,4,tone);
+                }
+                if(briefing)
+                {
+                    Mark(Level.Lookout,"СВЯЗЬ",Gold);
+                    Mark(Vector3.Zero,"РАЗВИЛКА",White);
+                    Mark(Level.Underpass,"ШАХТА",game.Below?Green:Gold);
+                }
+                else
+                {
+                    if(game.InSound(game.Buoy) && Distance(game.Buoy,position)>12)Mark(game.Buoy,"МАЯК",Green);
+                    if(game.Watch?.Alive==true && game.InSound(game.Watch.Pos))Mark(game.Watch.Pos,"ДОЗОРНЫЙ",0xff895f);
+                }
+            }
             if(game.Prism)
             {
                 for(int i=0;i<3;i++)
@@ -196,7 +256,7 @@ namespace Deathsend
                 }
             }
             var target=Project(goal);
-            for(int i=0;i<4;i++)
+            if(!game.Silent || goal!=position)for(int i=0;i<4;i++)
             {
                 Vector2 Corner(int n)=>target+new Vector2(Cos(n*PI/2),Sin(n*PI/2))*12;
                 Stroke(Corner(i),Corner(i+1),3,Gold);
@@ -218,6 +278,36 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.Silent)
+            {
+                ui.Text(briefing && Meters>0?$"ВЫБРАННЫЙ ПУТЬ    /    {Meters} м":game.AtGlass?"УЗЕЛ СВЯЗИ":"ДАЛЬНЯЯ СВЯЗЬ ПОТЕРЯНА",r,y+7,16,Green,0,true);
+                ui.Text(game.QuietObjective,r,y+43,17,White,0,true);
+                if(game.AtGlass)
+                {
+                    ui.Text("За стеклом есть сигнал.",r,y+102,16,White);
+                    ui.Text("Войдите в кольцо лицом к окну.",r,y+138,16,Muted);
+                    ui.Text("X    Затормозить и замереть",r,y+184,16,Green);
+                    ui.Text("F    Поднять контейнер",r,y+222,16,Green);
+                }
+                else
+                {
+                    for(int i=0;i<2;i++)
+                    {
+                        float row=y+88+i*82;
+                        bool selected=game.Below==(i==1);
+                        ui.Rect(r,row,308,70,selected?0x193948u:0x0d2231u);
+                        ui.Rect(r,row,3,70,selected?Green:Gold);
+                        ui.Text(i==0?"ВЕРХНИЙ ТОННЕЛЬ":"НИЖНЯЯ ШАХТА",r+14,row+9,16,selected?Green:Gold,0,true);
+                        ui.Text(i==0?"Короткий путь мимо Дозорного":"Обход под постом охраны",r+14,row+37,15,White);
+                    }
+                    ui.Text("F    Маяк и импульс",r,y+277,17,Green,0,true);
+                    ui.Text("У развилки подайте сигнал.",r,y+315,16,White);
+                    ui.Text("Дозорный полетит к маяку.",r,y+344,16,White);
+                    ui.Text("Нырните в шахту или атакуйте.",r,y+373,16,White);
+                }
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид",x,y+513,16,Muted);
+                return;
             }
             if(game.Prism)
             {

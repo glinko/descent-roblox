@@ -107,6 +107,7 @@ namespace Deathsend
         int[] StationValues()
         {
             int rescue=RecorderSaved?2:ShiftCleared?1:0;
+            if(QuietRecord>0)return new[]{rescue,BestEvacuation,(int)Power,BoreMask,LastBore,ContactLogged?1:0,ChoirMask,IrisCleared?1:0,QuietRecord};
             if(HasIrisData)return new[]{rescue,BestEvacuation,(int)Power,BoreMask,LastBore,ContactLogged?1:0,ChoirMask,IrisCleared?1:0};
             if(HasEchoData)return new[]{rescue,BestEvacuation,(int)Power,BoreMask,LastBore,ContactLogged?1:0};
             if(Power!=GridPower.Off)return new[]{rescue,BestEvacuation,(int)Power};
@@ -129,7 +130,8 @@ namespace Deathsend
             bool escort=a.Length>=tail+12+EscortSave.Size;
             int ext=tail+12+(escort?EscortSave.Size:0);
             Escort=escort?EscortSave.Decode(a,tail+12):default;
-            bool iris=a.Length==ext+8;
+            QuietRecord=a.Length==ext+9?a[ext+8]:0;
+            bool iris=QuietRecord>0 || a.Length==ext+8;
             ChoirMask=iris?a[ext+6]:0;IrisCleared=iris && a[ext+7]==1;
             bool signal=iris || a.Length==ext+6;
             BoreMask=signal?a[ext+3]:0;LastBore=signal?a[ext+4]:0;ContactLogged=signal && a[ext+5]==1;
@@ -161,7 +163,8 @@ namespace Deathsend
                 bool previous=lines[0]=="DEATHSEND/1/1";
                 bool legacy=lines[0]=="DEATHSEND/2/1";
                 bool oldLift=lines[0]=="DEATHSEND/2/2";
-                bool iris=lines[0]=="DEATHSEND/8/"+Level.Generator;
+                bool hush=lines[0]=="DEATHSEND/9/"+Level.Generator;
+                bool iris=hush || lines[0]=="DEATHSEND/8/"+Level.Generator;
                 bool signal=iris || lines[0]=="DEATHSEND/7/"+Level.Generator;
                 bool station=lines[0]=="DEATHSEND/6/"+Level.Generator;
                 bool shift=lines[0]=="DEATHSEND/5/"+Level.Generator;
@@ -172,17 +175,18 @@ namespace Deathsend
                 int tail=18+health.Length;
                 if(shift || station || signal)
                 {
-                    int ext=a.Length-(iris?8:signal?6:station?3:2);
+                    int ext=a.Length-(hush?9:iris?8:signal?6:station?3:2);
                     wing=ext==tail+12+EscortSave.Size;
                     if(!wing && ext!=tail+12)return false;
                     int unlock=a[ext],best=a[ext+1];
                     if(unlock<(shift?1:0) || unlock>2 || (unlock<2 && best!=0) || best>120*86400)return false;
                     if(station && (a[ext+2]<1 || a[ext+2]>2))return false;
-                    if(iris && (a[ext+6]>3 || a[ext+7]>1 || (a[ext+6]==0 && a[ext+7]==0)))return false;
+                    if(hush && (a[ext+8]<1 || a[ext+8]>2))return false;
+                    if(iris && (a[ext+6]>3 || a[ext+7]>1 || (!hush && a[ext+6]==0 && a[ext+7]==0)))return false;
                     bool noSurvey=iris && a[ext+3]==0 && a[ext+4]==0 && a[ext+5]==0;
                     if(signal && (a[ext+2]>2 || !noSurvey && !ValidSignal(a[ext+3],a[ext+4],a[ext+5])))return false;
                 }
-                if(a.Length!=tail+(previous?0:legacy?4:oldLift?6:wing?12+EscortSave.Size:12)+(iris?8:signal?6:station?3:shift?2:0) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
+                if(a.Length!=tail+(previous?0:legacy?4:oldLift?6:wing?12+EscortSave.Size:12)+(hush?9:iris?8:signal?6:station?3:shift?2:0) || a[0]<1 || a[0]>999999 || a[1]>3 || a[8]<-1 || a[8]>=health.Length
                     || a[9]>=health.Length || a[10]>=health.Length || a[11]>4 || a[12]>4 || a[13]>a[14] || a[17]>1
                     || a.Where((x,i)=>i!=8 && x<0).Any())return false;
                 if((a[15]>>(health.Length*3))!=0)return false;
@@ -215,7 +219,7 @@ namespace Deathsend
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
                 var data=string.Join(",",Values().Select(x=>x.ToString(CultureInfo.InvariantCulture)));
-                var content=(HasIrisData?"DEATHSEND/8/":HasEchoData?"DEATHSEND/7/":Power!=GridPower.Off?"DEATHSEND/6/":ShiftCleared?"DEATHSEND/5/":Escort.Present?"DEATHSEND/4/":"DEATHSEND/3/")+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
+                var content=(QuietRecord>0?"DEATHSEND/9/":HasIrisData?"DEATHSEND/8/":HasEchoData?"DEATHSEND/7/":Power!=GridPower.Off?"DEATHSEND/6/":ShiftCleared?"DEATHSEND/5/":Escort.Present?"DEATHSEND/4/":"DEATHSEND/3/")+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
                 using(var stream=new FileStream(file+".next",FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     byte[] b=Encoding.UTF8.GetBytes(content);
@@ -230,25 +234,31 @@ namespace Deathsend
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()=="DEATHSEND/3/"+Level.Generator)
                         File.Copy(original,file+".pre10");
                 }
-                if(HasIrisData && !File.Exists(file+".pre14"))
+                if(QuietRecord>0 && !File.Exists(file+".pre15"))
+                {
+                    string original=fromBackup?file+".bak":file;
+                    if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/9/"+Level.Generator)
+                        File.Copy(original,file+".pre15");
+                }
+                if(QuietRecord==0 && HasIrisData && !File.Exists(file+".pre14"))
                 {
                     string original=fromBackup?file+".bak":file;
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/8/"+Level.Generator)
                         File.Copy(original,file+".pre14");
                 }
-                if(!HasIrisData && HasEchoData && !File.Exists(file+".pre13"))
+                if(QuietRecord==0 && !HasIrisData && HasEchoData && !File.Exists(file+".pre13"))
                 {
                     string original=fromBackup?file+".bak":file;
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/7/"+Level.Generator)
                         File.Copy(original,file+".pre13");
                 }
-                if(!HasIrisData && !HasEchoData && Power!=GridPower.Off && !File.Exists(file+".pre12"))
+                if(QuietRecord==0 && !HasIrisData && !HasEchoData && Power!=GridPower.Off && !File.Exists(file+".pre12"))
                 {
                     string original=fromBackup?file+".bak":file;
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/6/"+Level.Generator)
                         File.Copy(original,file+".pre12");
                 }
-                if(!HasIrisData && !HasEchoData && ShiftCleared && Power==GridPower.Off && !File.Exists(file+".pre11"))
+                if(QuietRecord==0 && !HasIrisData && !HasEchoData && ShiftCleared && Power==GridPower.Off && !File.Exists(file+".pre11"))
                 {
                     string original=fromBackup?file+".bak":file;
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()!="DEATHSEND/5/"+Level.Generator)

@@ -8,7 +8,7 @@ namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
     public enum Cue { Laser, Hit, Shield, Hull, Radio, System, Fork, Crown, Spiral, Answer }
-    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent }
+    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent, Watcher }
     public sealed class Target
     {
         public Actor Type;
@@ -59,6 +59,7 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Silent){SelectShaft();return;}
             if(Prism){SwitchChoir();return;}
             if(Listening){TuneNext();return;}
             if(Cooling){SwitchFeed();return;}
@@ -112,7 +113,8 @@ namespace Deathsend
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
             if(Cooling || (Map?.World==Region.Sector && !Paired && Kind!=Activity.Deathmatch))
                 ConfigureSector();
-            if(Prism)StartIris();
+            if(Silent)StartQuiet();
+            else if(Prism)StartIris();
             else if(Listening)StartSignal();
             else if(Cooling)StartCooling();
             else if(Shifting || Sprint)StartShift();
@@ -184,6 +186,7 @@ namespace Deathsend
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
             if(Listening)StepListener();
+            if(Silent)StepQuiet(cmd);
             if(Prism)StepIris();
             Target hit=Inspect();
             if(P.Gun.Step(cmd.Fire && !Racing))

@@ -11,8 +11,10 @@ partial class Run
         checks++;
         if(!value) throw new Exception(error);
     }
-    static void Main()
+    static void Main(string[] args)
     {
+        CheckSilence();
+        if(Array.IndexOf(args,"--silence")>=0)return;
         CheckIris();
         CheckSignal();
         CheckCooling();

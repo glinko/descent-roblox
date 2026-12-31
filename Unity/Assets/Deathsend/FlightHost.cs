@@ -242,6 +242,12 @@ namespace Deathsend
                 mat.shader=vapor;
             }
             else if(g.Glow)mat.SetFloat("_Mode",3);
+            else if(g.Texture=="sonar" || g.Texture=="partition")
+            {
+                var shader=Resources.Load<Shader>(g.Texture=="sonar"?"Sonar":"Partition");
+                if(shader==null || !shader.isSupported)throw new InvalidOperationException(g.Texture+" shader unavailable");
+                mat.shader=shader;
+            }
             else if(g.Texture=="vitreous" || g.Texture=="cornea")
             {
                 var glass=Resources.Load<Shader>(g.Texture=="cornea"?"Cornea":"Vitreous");
@@ -318,6 +324,14 @@ namespace Deathsend
             props.Clear();
             props.SetColor("_Tint",C(tint));
             if(key=="mist" || key=="cornea")props.SetFloat("_Clock",session.Game.Time);
+            if(key=="station" && drawn?.World==Region.Silence)
+            {
+                var g=session.Game;
+                var b=g.Buoy;var p=g.P.Pos;
+                props.SetVector("_Sound",new Vector4(b.X,b.Y,b.Z,g.PingAge));
+                props.SetVector("_Pilot",new Vector4(p.X,p.Y,p.Z,g.Time));
+                props.SetVector("_Pulse",new Vector4(Sortie.WaveSpeed,Sortie.WaveLimit,g.Coupled,g.BreakAge));
+            }
             if(key=="station" && drawn?.World==Region.Iris)
             {
                 var g=session.Game;
@@ -353,7 +367,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Silence=Press(K.Z),Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,

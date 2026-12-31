@@ -5,8 +5,8 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris }
-    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism }
+    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence }
     public sealed partial class Level
     {
         public readonly Region World;
@@ -23,6 +23,7 @@ namespace Deathsend
         public bool Stone(Cell cell)=>World==Region.Seam || World==Region.Fault || World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
         public string Area(Vector3 p)
         {
+            if(World==Region.Silence)return QuietArea(p);
             if(World==Region.Iris)return IrisArea(p);
             if(World==Region.Seam)return SeamArea(p);
             if(World==Region.Fault)return FaultArea(p);
@@ -58,6 +59,7 @@ namespace Deathsend
         }
         void Generate(bool open)
         {
+            if(World==Region.Silence){CarveQuiet();return;}
             if(World==Region.Iris){CarveIris(open);return;}
             if(World==Region.Seam){CarveSeam();return;}
             if(World==Region.Fault){FaultDrifts(open,false);return;}

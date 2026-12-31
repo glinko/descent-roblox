@@ -30,7 +30,7 @@ namespace Deathsend.EditorTools
             string root=Path.GetFullPath(Path.Combine(Application.dataPath,"..",".."));
             var content=Path.Combine(Application.streamingAssetsPath,"Deathsend");
             VerifyContent(content);
-            foreach(string name in new[]{"Deathsend/FlightSurface","Deathsend/FleetSurface","Deathsend/Vitreous","Deathsend/Cornea"})
+            foreach(string name in new[]{"Deathsend/FlightSurface","Deathsend/FleetSurface","Deathsend/Vitreous","Deathsend/Cornea","Deathsend/Sonar","Deathsend/Partition"})
             {
                 var surface=Shader.Find(name);
                 if(surface==null)throw new InvalidOperationException("Missing "+name);

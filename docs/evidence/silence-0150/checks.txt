@@ -1,0 +1,248 @@
+DEATHSEND 0.15.0 | Windows x64 | Unity 6000.3.31f1 | 2026-12-31 (local)
+DEATHSEND-0.15.0-win64.zip
+bytes 125575846
+SHA-256 6843cc14d60d97f0a6d356546f0ed76f9985cb0ddf3d348fe78b224b2dfe9383
+191 files verified by SHA-256 against tested Player and independent ZIP extractions using Python zipfile and Windows tar. 198 pairs of screenshots at 1280x720, every PNG passed CRC validation. All 198 pairs were byte-identical, including 23 Silence views.
+
+Simulation
+SILENCE Striker under=False Won 21.30s kills=1 shots=1 armor=100 ping=3 heard=True shaft=False <1.1452021E-19, -3.1416375E-20, 411.51434> hint=<0, 0, 420> copy=True
+SILENCE Striker under=True Won 27.93s kills=0 shots=0 armor=100 ping=5 heard=True shaft=True <-2.0926403E-19, 1.0481757E-18, 411.51434> hint=<0, 0, 420> copy=True
+SILENCE Brood_Talon under=False Won 22.22s kills=1 shots=1 armor=130 ping=3 heard=True shaft=False <3.795824E-21, -4.3803375E-20, 411.47952> hint=<0, 0, 420> copy=True
+SILENCE Brood_Talon under=True Won 29.38s kills=0 shots=0 armor=130 ping=5 heard=True shaft=True <-4.0068422E-19, 5.1060634E-19, 411.47952> hint=<0, 0, 420> copy=True
+SILENCE Tideborne_Hunter under=False Won 19.71s kills=1 shots=1 armor=80 ping=3 heard=True shaft=False <7.039933E-20, 2.0509168E-20, 411.50177> hint=<0, 0, 420> copy=True
+SILENCE Tideborne_Hunter under=True Won 25.67s kills=0 shots=0 armor=80 ping=4 heard=True shaft=True <-1.7169098E-19, 1.6841107E-18, 411.50177> hint=<0, 0, 420> copy=True
+SILENCE Venom_Crest under=False Won 20.70s kills=1 shots=1 armor=75 ping=3 heard=True shaft=False <7.299441E-20, 1.4114326E-19, 411.58356> hint=<0, 0, 420> copy=True
+SILENCE Venom_Crest under=True Won 27.13s kills=0 shots=0 armor=75 ping=5 heard=True shaft=True <3.3204643E-19, 5.593611E-19, 411.58356> hint=<0, 0, 420> copy=True
+SILENCE Aether_Sphere under=False Won 22.73s kills=1 shots=1 armor=95 ping=3 heard=True shaft=False <2.0231102E-19, -2.098128E-20, 411.56726> hint=<0, 0, 420> copy=True
+SILENCE Aether_Sphere under=True Won 30.13s kills=0 shots=0 armor=95 ping=5 heard=True shaft=True <-7.909498E-20, -4.2615815E-20, 411.56726> hint=<0, 0, 420> copy=True
+SILENCE Obsidian_Warden under=False Won 23.62s kills=1 shots=1 armor=165 ping=4 heard=True shaft=False <-5.7710194E-19, -1.3514103E-18, 411.35974> hint=<0, 0, 420> copy=True
+SILENCE Obsidian_Warden under=True Won 31.48s kills=0 shots=0 armor=165 ping=5 heard=True shaft=True <-7.124015E-20, 2.1340391E-19, 411.35974> hint=<0, 0, 420> copy=True
+IRIS disk migration 3/2, 7/2, active trip, survey, retry, loss, replay passed
+IRIS both attacks, dodge, decoy, boss shield, range, chart and dim mode passed
+IRIS open=False cells=449 lower=680 upper=740
+IRIS open=True cells=800 lower=680 upper=740
+IRIS Striker reverse=False Won 47.86s kills=6 armor=100 waves=4 mask=0 phases=15 <5.365988E-06, 27.723639, 324.02576> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Striker reverse=True Won 45.12s kills=6 armor=100 waves=4 mask=0 phases=15 <7.4330217E-07, 27.723639, 324.02576> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Brood_Talon reverse=False Won 47.20s kills=6 armor=130 waves=4 mask=0 phases=15 <5.9059494E-06, 27.42118, 324.03186> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Brood_Talon reverse=True Won 45.53s kills=6 armor=130 waves=4 mask=0 phases=15 <-2.9310959E-06, 27.42118, 324.03186> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Tideborne_Hunter reverse=False Won 43.48s kills=6 armor=80 waves=4 mask=0 phases=15 <-3.093344E-06, 28.090973, 324.01584> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Tideborne_Hunter reverse=True Won 40.87s kills=6 armor=80 waves=4 mask=0 phases=15 <-3.3429128E-06, 28.090973, 324.01584> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Venom_Crest reverse=False Won 46.09s kills=6 armor=75 waves=4 mask=0 phases=15 <4.4762637E-06, 27.875135, 324.02252> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Venom_Crest reverse=True Won 43.09s kills=6 armor=75 waves=4 mask=0 phases=15 <-4.9844652E-06, 27.875135, 324.02252> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Aether_Sphere reverse=False Won 48.13s kills=6 armor=95 waves=4 mask=0 phases=15 <6.3262087E-06, 27.234463, 324.0347> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Aether_Sphere reverse=True Won 46.68s kills=6 armor=95 waves=4 mask=0 phases=15 <-2.7809888E-06, 27.234463, 324.0347> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Obsidian_Warden reverse=False Won 50.87s kills=6 armor=165 waves=4 mask=0 phases=15 <4.8895527E-06, 26.878204, 324.03897> target=<0, 0, 360> hp=0 <0, 0, 360>
+IRIS Obsidian_Warden reverse=True Won 48.67s kills=6 armor=165 waves=4 mask=0 phases=15 <-2.1531366E-06, 26.878204, 324.03897> target=<0, 0, 360> hp=0 <0, 0, 360>
+ECHO decoy, frozen bearings, cover, map pause, mute and glyphs passed
+ECHO ВИЛКА route 420m
+ECHO КОРОНА route 360m
+ECHO СПИРАЛЬ route 480m
+ECHO 36/36 all hulls and orders, slowest 53.62s
+ECHO disk resume 1/2/3, v3 and v6 migration, rollback, repeat, cargo and escort passed
+COOL line=False approach=600m
+COOL line=True approach=440m
+COOL v4 and v5 migrated with active escort and 4 cargo slots, interruption, late F, retry verified
+COOL 12/12 flights, slowest 22.88s, steam, timeout, service, shortcut, cargo and saves passed
+SHIFT 48/48 escapes, 24/24 timed courses, slowest caldera=27.74s recorder=41.02s
+SHIFT claws, blink, plates, deadline, v4 migration and write retry verified
+SHIFT verified sealed collision, map pause, timeout, vent damage, campaign and escort isolation
+ESCORT guard chose transport, pilot broke charge, both loss paths retained Genesis
+ESCORT 48/48, 6 hulls, 4 layouts, 2 routes, holds=24, lowest HP=90, three disk resumes, write retry, credited=36, repeated payment blocked
+SYSTEMS 6/6, input, timing, snapshot, salvage, surge, lure, sweep, plates, competitive lockout
+HAUL 1 quiet Won ticks=2687 damage=0 alarm=False shaft=False
+HAUL 1 lift Won ticks=1619 damage=15 alarm=True shaft=True
+HAUL 4 quiet Won ticks=3055 damage=0 alarm=False shaft=False
+HAUL 4 lift Won ticks=1828 damage=15 alarm=True shaft=True
+HAUL 48/48 at capacity, four layouts, both paths, six hulls
+HAUL campaign detector sweep and cooldown restored
+HAUL v2/2 to v3/2, rollback file, fifth trip, no double pay
+FLEET 18 batches, 10220 detail triangles, tail tip Y -0.67..0.60 m, idle amplitude 0.08 m
+FLEET isolated movement, banked dish, skinning, zoom, reset and mouse return
+SQUAD signal 80 from <0, 0, -94.69637>, wing Flanker Intercept via <0, 0, -20> hiding <23.8, 0, -14>
+SQUAD covered 164, ambush 204, fire 266, calls=1, ambushes=1
+SQUAD false trail: both hidden turns produced the same ambush, no blind fire, returned
+SQUAD dead and isolated guards, turret holds its post, no echo after reset
+SQUAD shaft exit <0, 0, 120>, wait 60 ticks, attacks 1, calls 1
+SQUAD Nexus freight alarm, no restored order or resurrected turret
+SQUAD missed intercept becomes investigation, early kill cancels call, Meltdown alert
+SQUAD pocket geometry in Sector, Nexus and Hollow, including shaft and closed door
+AI two full patrol sets, including vertical links, 75s each, no blocked fire
+AI bend hidden=274 reacquired=549 advanced=70.1m blocked shots=0
+AI shaft hidden=115 reacquired=309 advanced=36.5m blocked shots=0
+AI search, return, double shot, triple burst (19.6m strafe), warden 95 tick lock, dodge, cover and out-of-range reset
+WORLD Sector • 682–682 cells
+WORLD Nexus • 538–546 cells
+WORLD Hollow • 990–1004 cells
+WORLD Rift • 339–354 cells
+RIFT Striker 16 gates 47.6s
+RIFT Brood_Talon 16 gates 51.2s
+RIFT Tideborne_Hunter 16 gates 41.6s
+RIFT Venom_Crest 16 gates 45.4s
+RIFT Aether_Sphere 16 gates 53.2s
+RIFT Obsidian_Warden 16 gates 56.7s
+PASS • survey, independent race records, recovery, persistent lift and fifth trip
+PASS • 50 runtime files verified, missing and damaged models and invalid indexes rejected
+PASS • duel, 35 damage, heat, wall and core occlusion, salvos, protection, mutual kills, time limit and strafe rays
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+DUEL 1 • result 1/1, tick 2824/2824, score 5/0, launches 2/0, damage 18/2
+DUEL 2 • result 2/2, tick 2844/2844, score 0/5, launches 0/2, damage 2/20
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • validated input, time limit, forced correction with 50/100/150 ms delayed acknowledgements
+HEAT 1 • result 2/2, ticks 3074/3074, gates 7/10, corrections 0/0
+HEAT 2 • result 1/1, ticks 3533/3533, gates 10/3, corrections 0/0
+RIFT paired • 13/16 gates, winner 2 at 4994
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+Level: 682 cells, reachable 681
+Striker -> <-120, 0, 0>: 4.3s
+Striker -> <140, 60, 80>: 6.8s
+Striker -> <0, -80, 123>: 6.2s
+Striker -> <0, 0, -132>: 5.9s
+Brood_Talon -> <-120, 0, 0>: 4.6s
+Brood_Talon -> <140, 60, 80>: 7.3s
+Brood_Talon -> <0, -80, 123>: 6.7s
+Brood_Talon -> <0, 0, -132>: 6.4s
+Tideborne_Hunter -> <-120, 0, 0>: 3.7s
+Tideborne_Hunter -> <140, 60, 80>: 6.1s
+Tideborne_Hunter -> <0, -80, 123>: 5.6s
+Tideborne_Hunter -> <0, 0, -132>: 5.1s
+Venom_Crest -> <-120, 0, 0>: 4.1s
+Venom_Crest -> <140, 60, 80>: 6.6s
+Venom_Crest -> <0, -80, 123>: 6.0s
+Venom_Crest -> <0, 0, -132>: 5.6s
+Aether_Sphere -> <-120, 0, 0>: 4.8s
+Aether_Sphere -> <140, 60, 80>: 7.5s
+Aether_Sphere -> <0, -80, 123>: 6.9s
+Aether_Sphere -> <0, 0, -132>: 6.6s
+Obsidian_Warden -> <-120, 0, 0>: 5.1s
+Obsidian_Warden -> <140, 60, 80>: 8.0s
+Obsidian_Warden -> <0, -80, 123>: 7.3s
+Obsidian_Warden -> <0, 0, -132>: 7.1s
+PASS • inputs at 30, 60 and 120 FPS, scaled hangar controls, focus, archive and help
+PASS • portal resume with 4 cargo, Genesis, lost cargo, recovery and last ship
+PASS • v1 migration, v3 backup, no free shield, missile refill, repeated cache or guardian respawn
+PASS • 1–4 slots, failed save rolls back, 3 units restored and paid once (+58)
+PASS • deferred voyage, safe Enter/Esc/focus loss and deliberate abandonment after restart
+PASS • chart controls and 8 passable variants, receiver to dock 700–820 m to 300 m
+PASS • workshop buy / swap / sell, saved per ship, lost on destruction, no trial bonuses
+PASS • 1280x720 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, 12655 frame updates, 198 view states
+PASS • 960x720 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, 12655 frame updates, 198 view states
+PASS • 1920x1080 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo and Iris, 12655 frame updates, 198 view states
+DEATHSEND Striker race 29.4s • duel 7.6s • Genesis 1 • 132 bugs
+DEATHSEND Brood_Talon race 31.5s • duel 8.1s • Genesis 1 • 142 bugs
+DEATHSEND Tideborne_Hunter race 25.6s • duel 7.1s • Genesis 1 • 122 bugs
+DEATHSEND Venom_Crest race 27.9s • duel 7.3s • Genesis 1 • 122 bugs
+DEATHSEND Aether_Sphere race 32.7s • duel 8.4s • Genesis 1 • 132 bugs
+DEATHSEND Obsidian_Warden race 34.9s • duel 8.9s • Genesis 1 • 152 bugs
+PASS • graph, gate, replay, cargo, recovery, isolation and corrupt-save cases
+Sortie Striker: Won, t=22.8, armor=78 pos=<0.025143206, -6.8641963, -128.25797> goal=<0, 0, -132>
+Sortie Brood_Talon: Won, t=24.3, armor=115 pos=<0.029639421, -6.8651886, -128.25949> goal=<0, 0, -132>
+Sortie Tideborne_Hunter: Won, t=20.2, armor=80 pos=<0.020880852, -6.8286004, -128.33504> goal=<0, 0, -132>
+Sortie Venom_Crest: Won, t=21.8, armor=60 pos=<0.029017562, -6.8991933, -128.19797> goal=<0, 0, -132>
+Sortie Aether_Sphere: Won, t=25.1, armor=73 pos=<0.02663404, -6.815828, -128.25641> goal=<0, 0, -132>
+Sortie Obsidian_Warden: Won, t=26.7, armor=136 pos=<0.03095465, -6.9711366, -128.15933> goal=<0, 0, -132>
+Sortie Striker: Won, t=27.7, armor=23 pos=<-0.0004283704, 0.37455225, -124.26074> goal=<0, 0, -132>
+PASS: 993293 checks
+
+Play
+DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND SQUAD radio=80 concealed=164 ambush=204 shots=2+2
+DEATHSEND ABILITY Radar active=333 cooldown=1053 echoes=3
+DEATHSEND ABILITY Claws active=453 cooldown=813 echoes=0
+DEATHSEND ABILITY Surge active=213 cooldown=933 echoes=0
+DEATHSEND ABILITY Decoy active=333 cooldown=933 echoes=0
+DEATHSEND ABILITY Blink active=15 cooldown=693 echoes=0
+DEATHSEND ABILITY Plates active=333 cooldown=1413 echoes=0
+DEATHSEND HAUL mass=1 lift=False alarm=False ticks=2687 damage=0 distances=780/460
+DEATHSEND HAUL mass=4 lift=True alarm=True ticks=1828 damage=15 distances=780/460
+DEATHSEND ESCORT partner=DS-548762 leg=Deliver lift=True hold=4 deferred=True armor=90 ticks=4879 reward=36 paired=True
+DEATHSEND ESCORT partner=SIM-01 leg=Deliver lift=False hold=0 deferred=False armor=110 ticks=5800 reward=0 paired=True
+DEATHSEND SHIFT course=False caldera=True recorder=False hits=1 ticks=3470 gates=0 best=0
+DEATHSEND SHIFT course=False caldera=False recorder=True hits=0 ticks=4658 gates=0 best=0
+DEATHSEND SHIFT course=True caldera=False recorder=False hits=0 ticks=2956 gates=11 best=2956
+DEATHSEND COOL line=Main kills=3 scalds=1 ticks=2364 armor=100
+DEATHSEND COOL line=Dock kills=3 scalds=1 ticks=2055 armor=94
+DEATHSEND ECHO scanned=7 resume=2 shots=2 armor=100 shield=35 ticksAfterResume=2248
+DEATHSEND IRIS kills=6 waves=4 ticks=5743 armor=100 shield=68
+DEATHSEND SILENCE under=False kills=1 pulses=3 ticks=2556 guardShots=1 code=DS-416013
+DEATHSEND SILENCE under=True kills=0 pulses=5 ticks=3352 guardShots=0 code=DS-416013
+DEATHSEND FLIGHT 640x480 frames 12110 p50 11.11 ms p95 11.72 ms
+DEATHSEND CUES 10/10 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Build
+Windows Player build succeeded. Managed assembly, shaders and 50 resources checked.
+
+Player
+DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND SQUAD radio=80 concealed=164 ambush=204 shots=2+2
+DEATHSEND ABILITY Radar active=333 cooldown=1053 echoes=3
+DEATHSEND ABILITY Claws active=453 cooldown=813 echoes=0
+DEATHSEND ABILITY Surge active=213 cooldown=933 echoes=0
+DEATHSEND ABILITY Decoy active=333 cooldown=933 echoes=0
+DEATHSEND ABILITY Blink active=15 cooldown=693 echoes=0
+DEATHSEND ABILITY Plates active=333 cooldown=1413 echoes=0
+DEATHSEND HAUL mass=1 lift=False alarm=False ticks=2687 damage=0 distances=780/460
+DEATHSEND HAUL mass=4 lift=True alarm=True ticks=1828 damage=15 distances=780/460
+DEATHSEND ESCORT partner=DS-548762 leg=Deliver lift=True hold=4 deferred=True armor=90 ticks=4879 reward=36 paired=True
+DEATHSEND ESCORT partner=SIM-01 leg=Deliver lift=False hold=0 deferred=False armor=110 ticks=5800 reward=0 paired=True
+DEATHSEND SHIFT course=False caldera=True recorder=False hits=1 ticks=3470 gates=0 best=0
+DEATHSEND SHIFT course=False caldera=False recorder=True hits=0 ticks=4658 gates=0 best=0
+DEATHSEND SHIFT course=True caldera=False recorder=False hits=0 ticks=2956 gates=11 best=2956
+DEATHSEND COOL line=Main kills=3 scalds=1 ticks=2364 armor=100
+DEATHSEND COOL line=Dock kills=3 scalds=1 ticks=2055 armor=94
+DEATHSEND ECHO scanned=7 resume=2 shots=2 armor=100 shield=35 ticksAfterResume=2248
+DEATHSEND IRIS kills=6 waves=4 ticks=5743 armor=100 shield=68
+DEATHSEND SILENCE under=False kills=1 pulses=3 ticks=2556 guardShots=1 code=DS-416013
+DEATHSEND SILENCE under=True kills=0 pulses=5 ticks=3352 guardShots=0 code=DS-416013
+DEATHSEND FLIGHT 1280x720 frames 12110 p50 16.69 ms p95 29.18 ms
+DEATHSEND CUES 10/10 mixer peak 0.47351
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 198
+DEATHSEND VERIFY EXIT 0
+
+Portable
+DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost
+DEATHSEND AI corner reacquired at 5.10s, west 51m
+DEATHSEND SQUAD radio=80 concealed=164 ambush=204 shots=2+2
+DEATHSEND ABILITY Radar active=333 cooldown=1053 echoes=3
+DEATHSEND ABILITY Claws active=453 cooldown=813 echoes=0
+DEATHSEND ABILITY Surge active=213 cooldown=933 echoes=0
+DEATHSEND ABILITY Decoy active=333 cooldown=933 echoes=0
+DEATHSEND ABILITY Blink active=15 cooldown=693 echoes=0
+DEATHSEND ABILITY Plates active=333 cooldown=1413 echoes=0
+DEATHSEND HAUL mass=1 lift=False alarm=False ticks=2687 damage=0 distances=780/460
+DEATHSEND HAUL mass=4 lift=True alarm=True ticks=1828 damage=15 distances=780/460
+DEATHSEND ESCORT partner=DS-548762 leg=Deliver lift=True hold=4 deferred=True armor=90 ticks=4879 reward=36 paired=True
+DEATHSEND ESCORT partner=SIM-01 leg=Deliver lift=False hold=0 deferred=False armor=110 ticks=5800 reward=0 paired=True
+DEATHSEND SHIFT course=False caldera=True recorder=False hits=1 ticks=3470 gates=0 best=0
+DEATHSEND SHIFT course=False caldera=False recorder=True hits=0 ticks=4658 gates=0 best=0
+DEATHSEND SHIFT course=True caldera=False recorder=False hits=0 ticks=2956 gates=11 best=2956
+DEATHSEND COOL line=Main kills=3 scalds=1 ticks=2364 armor=100
+DEATHSEND COOL line=Dock kills=3 scalds=1 ticks=2055 armor=94
+DEATHSEND ECHO scanned=7 resume=2 shots=2 armor=100 shield=35 ticksAfterResume=2248
+DEATHSEND IRIS kills=6 waves=4 ticks=5743 armor=100 shield=68
+DEATHSEND SILENCE under=False kills=1 pulses=3 ticks=2556 guardShots=1 code=DS-416013
+DEATHSEND SILENCE under=True kills=0 pulses=5 ticks=3352 guardShots=0 code=DS-416013
+DEATHSEND FLIGHT 1280x720 frames 12110 p50 16.69 ms p95 25.86 ms
+DEATHSEND CUES 10/10 mixer peak 0.44814
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 198
+DEATHSEND VERIFY EXIT 0
+
+Reel
+DEATHSEND SILENCE REEL 512
+
+Duel | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=2860 local=0 rival=5 corrections=23 frames=2168 shots=10 duel=True rift=False salvos=0 hits=2 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=2860 local=5 rival=0 corrections=8 frames=1643 shots=10 duel=True rift=False salvos=2 hits=20 formation=True imports=1
+
+Rift | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=5002 local=14 rival=16 corrections=0 frames=3573 shots=8 duel=False rift=True salvos=0 hits=0 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=5002 local=16 rival=14 corrections=0 frames=2890 shots=8 duel=False rift=True salvos=0 hits=0 formation=True imports=1
+
+Race | two Windows processes on 127.0.0.1
+Host DEATHSEND PAIR PASS winner=2 tick=3077 local=7 rival=10 corrections=0 frames=2665 shots=8 duel=False rift=False salvos=0 hits=0 formation=True imports=1
+Guest DEATHSEND PAIR PASS winner=2 tick=3077 local=10 rival=7 corrections=0 frames=1821 shots=8 duel=False rift=False salvos=0 hits=0 formation=True imports=1
+
+Automated controls. Human difficulty, physical inputs, listening quality and two physical PCs untested.

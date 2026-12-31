@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim;
+        public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
     {
@@ -37,21 +37,24 @@ namespace Deathsend
         }
         public bool Briefing {get;private set;}
         int tuned=-1,firstChoir;
+        bool lowerShaft;
         void ApplyTuning()
         {
+            if(Game.CanSelectShaft && lowerShaft!=Game.Below)Game.ToggleRoute();
             if(Game.CanSwitchChoir && firstChoir!=Game.Choir)Game.ToggleRoute();
             if(!Game.CanTune || tuned<0 || Game.Logged(tuned))return;
             for(int j=0;j<3 && Game.Channel!=tuned;j++)Game.ToggleRoute();
         }
         public void Brief()
         {
-            if(Mode!=ScreenMode.Bay || (Choice!=Activity.Cooling && Choice!=Activity.Resonance && Choice!=Activity.Prism))return;
+            if(Mode!=ScreenMode.Bay || (Choice!=Activity.Cooling && Choice!=Activity.Resonance && Choice!=Activity.Prism && Choice!=Activity.Silence))return;
             Game=new Sortie(Hull,Choice,Profile);ApplyTuning();
             Briefing=true;Chart=new FlightChart(Game,null,true);Mode=ScreenMode.Map;
         }
         public void CloseMap()
         {
             if(!Briefing){Resume();return;}
+            if(Game.CanSelectShaft)lowerShaft=Game.Below;
             if(Game.Listening)tuned=Game.Channel;
             if(Game.CanSwitchChoir)firstChoir=Game.Choir;
             Briefing=false;Chart=null;Game=null;Mode=ScreenMode.Bay;
@@ -257,7 +260,7 @@ namespace Deathsend
                 if(Briefing && (f.Back || f.FocusLost || f.Chart || f.Action))CloseMap();
                 else if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
                 else if(f.Chart || f.Action)Resume();
-                else if(f.Tab && (Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
+                else if(f.Tab && (Game.CanSelectShaft || Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
                 else Chart.Turn(f);
             }
             else if(mode==ScreenMode.ConfirmLoss)
@@ -292,13 +295,14 @@ namespace Deathsend
                 if(f.Cargo)CycleLoad();
                 if(f.Location)ChangeLocation();
                 if(f.Prism)Choose(Activity.Prism);
+                if(f.Silence)Choose(Activity.Silence);
                 if(f.Signal)Choose(Activity.Resonance);
                 if(f.Cooling)Choose(Activity.Cooling);
                 if(f.Shift)Choose(Activity.Shift);
                 if(f.Escort)Choose(Activity.Escort);
                 if(f.Haul)Choose(Activity.Haul);
-                if(f.Tab) Choose(Choice==Activity.Prism?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
-                if(f.Chart && (Choice==Activity.Cooling || Choice==Activity.Resonance || Choice==Activity.Prism))Brief();
+                if(f.Tab) Choose(Choice==Activity.Silence?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
+                if(f.Chart && (Choice==Activity.Cooling || Choice==Activity.Resonance || Choice==Activity.Prism || Choice==Activity.Silence))Brief();
                 else if(f.Action)
                 {
                     if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);
@@ -317,7 +321,7 @@ namespace Deathsend
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Prism || Game.Trial) && Game.State==Phase.Won)) Dock();
+                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Prism || Game.Silent || Game.Trial) && Game.State==Phase.Won)) Dock();
                 else if(f.Action) Launch();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;

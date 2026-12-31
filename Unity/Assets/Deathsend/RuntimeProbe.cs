@@ -8,7 +8,7 @@ namespace Deathsend
     // Opt-in unattended Play + native Player test. Isolated profile, normal input and simulation.
     public sealed partial class FlightHost
     {
-        bool review, yardOnly, showcase, irisReel, irisOnly;
+        bool review, yardOnly, showcase, irisReel, irisOnly, quietOnly, quietReel;
         int reelFrame;
         int failures;
         Verification route;
@@ -23,7 +23,8 @@ namespace Deathsend
         {
             irisReel=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsIrisReel")>=0;
             showcase=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsShowcase")>=0;
-            reportPath=Path.Combine(irisReel || showcase || Environment.GetEnvironmentVariable("DS_QA_TEMP")=="1"?Path.GetTempPath():Application.persistentDataPath,"Validation",
+            quietReel=!Application.isEditor && !pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsSilenceReel")>=0;
+            reportPath=Path.Combine(quietReel || irisReel || showcase || Environment.GetEnvironmentVariable("DS_QA_TEMP")=="1"?Path.GetTempPath():Application.persistentDataPath,"Validation",
                 Application.isEditor?"Editor":pairProbe?(duelProbe?"Duel":"Race")+(pairHost?"Host":"Guest"):"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
@@ -32,7 +33,9 @@ namespace Deathsend
             session.Play=cue=>{observedCues|=1<<(int)cue;play(cue);};
             if(!pairProbe)route=new Verification(session,Capture,msg=>Debug.Log(msg));
             irisOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsIris")>=0;
-            if(irisOnly)route.StartIrisPreview();
+            quietOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsSilence")>=0;
+            if(quietOnly)route.StartQuietPreview();
+            else if(irisOnly)route.StartIrisPreview();
             Application.logMessageReceived+=WatchLog;
             Debug.Log("DEATHSEND VERIFY START "+reportPath);
         }
@@ -127,6 +130,26 @@ namespace Deathsend
             Capture("fleet-"+index.ToString("D4"));
         }
         // A single take. Use real flight input and a fixed five physics steps per frame.
+        void QuietReel()
+        {
+            int frame=reelFrame++;
+            void Step(Frame f)=>session.Update(f,Screen.width,Screen.height);
+            if(frame==0)
+            {
+                Step(new Frame{Silence=true});
+                Step(new Frame{Action=true});
+            }
+            if(!session.InFlight)
+            {
+                if(session.Game.State!=Phase.Won || Directory.GetFiles(reportPath,"hush-*.png").Length!=frame)
+                    throw new InvalidDataException("Incomplete Silence footage");
+                Debug.Log("DEATHSEND SILENCE REEL "+frame);
+                EndVerification(0);return;
+            }
+            if(frame>850)throw new InvalidDataException("Silence reel stalled");
+            for(int i=0;i<5 && session.InFlight;i++)Step(Verification.SteerQuiet(session.Game));
+            Capture("hush-"+frame.ToString("D4"));
+        }
         void IrisReel()
         {
             int frame=reelFrame++;
@@ -153,6 +176,7 @@ namespace Deathsend
         {
             if(failures>0)throw new InvalidOperationException("Engine errors in verification");
             if(pairProbe){VerifyRace();return;}
+            if(quietReel){QuietReel();return;}
             if(irisReel){IrisReel();return;}
             if(showcase){Showcase();return;}
             if(lastInFlight)flightMs.Add(Time.unscaledDeltaTime*1000);
@@ -163,6 +187,11 @@ namespace Deathsend
                 foreach(float sample in mixed)peak=Mathf.Max(peak,Mathf.Abs(sample));
             }
             route.Tick(Screen.width,Screen.height);
+            if(quietOnly && route.QuietFinished)
+            {
+                Debug.Log("DEATHSEND SILENCE PREVIEW "+frames.Count);
+                EndVerification(0);return;
+            }
             if(irisOnly && route.IrisFinished)
             {
                 Debug.Log("DEATHSEND IRIS PREVIEW "+frames.Count);

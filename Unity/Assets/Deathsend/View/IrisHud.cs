@@ -4,7 +4,7 @@ namespace Deathsend
 {
     public static partial class Interface
     {
-        static string IrisName(Actor type)=>type==Actor.Reaper?"Жнец":type==Actor.Weaver?"Ткач":
+        static string IrisName(Actor type)=>type==Actor.Watcher?"Дозорный":type==Actor.Reaper?"Жнец":type==Actor.Weaver?"Ткач":
             type==Actor.Mirror?"Зеркало":type==Actor.Regent?"Матка":"Ловец";
         static void IrisHud(Session s,IOverlay ui)
         {

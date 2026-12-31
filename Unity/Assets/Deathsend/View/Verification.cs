@@ -160,7 +160,7 @@ namespace Deathsend
         }
         public void Tick(int width,int height)
         {
-            if(++probeFrame>14500)throw new InvalidOperationException("Probe timeout in stage "+stage);
+            if(++probeFrame>18500)throw new InvalidOperationException("Probe timeout in stage "+stage);
             framesInStage++;
             var s=session;
             void PressFrame(Frame data)=>s.Update(data,width,height);
@@ -323,6 +323,7 @@ namespace Deathsend
             if(stage==28 || stage==29){CoolingTrial(width,height);return;}
             if(stage==30){SurveyTrial(width,height);return;}
             if(stage==31){FlyIris(width,height);return;}
+            if(stage==32 || stage==33){FlyQuiet(width,height);return;}
             if(stage>=25 && stage<=27){ShiftTrial(width,height);return;}
             if(stage==6)
             {
@@ -393,6 +394,8 @@ namespace Deathsend
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
                     "shift-bay","shift-drill","shift-fall","shift-short-map","shift-deep-map","shift-caldera","shift-gas",
                     "shift-recorder","shift-exit","shift-saved","shift-drill-bay","shift-course","shift-record",
+                    "hush-bay","hush-map","hush-local","hush-wave","hush-bridge","hush-charge","hush-shaft","hush-glass",
+                    "hush-copy","hush-roll","hush-turn","hush-parcel","hush-won","hush-echo","hush-code",
                     "iris-bay","iris-map","iris-cockpit","iris-dim","iris-cruise","iris-crossing","iris-reaper","iris-weaver",
                     "iris-heart-map","iris-regent","iris-eye","iris-rage","iris-break","iris-won",
                     "echo-bay","echo-chart","echo-mouth","echo-fork","echo-crown","echo-triangle","echo-resume",
