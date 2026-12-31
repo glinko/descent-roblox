@@ -106,11 +106,11 @@ namespace Deathsend
         internal int Cooldown=>cooldown;
         internal void Restore(int heat,int locked,int cooldownTicks)
         { HeatTicks=heat; LockTicks=locked; cooldown=cooldownTicks; }
-        public bool Step(bool held)
+        public bool Step(bool held,bool cool=true)
         {
             if(cooldown>0) cooldown--;
-            if(LockTicks>0) { LockTicks--; return false; }
-            if(!held) { if(HeatTicks>0) HeatTicks--; return false; }
+            if(LockTicks>0) { if(cool)LockTicks--; return false; }
+            if(!held) { if(cool && HeatTicks>0) HeatTicks--; return false; }
             bool shoot=cooldown==0;
             if(shoot) cooldown=Period;
             if(++HeatTicks>=Capacity) { HeatTicks=0; LockTicks=Recovery; }

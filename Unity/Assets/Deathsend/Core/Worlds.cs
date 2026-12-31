@@ -5,8 +5,8 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence, Service, Chorus }
-    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence, ReturnFlight, SecondVoice }
+    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence, Service, Chorus, Furnace }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence, ReturnFlight, SecondVoice, Furnace }
     public sealed partial class Level
     {
         public readonly Region World;
@@ -20,11 +20,12 @@ namespace Deathsend
         public readonly List<Vector3> Gates=new List<Vector3>();
         public readonly List<Vector3> Directions=new List<Vector3>();
         public readonly List<(Vector3 A,Vector3 B)> Tunnels=new List<(Vector3,Vector3)>();
-        public bool Stone(Cell cell)=>World==Region.Seam || World==Region.Fault || World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
+        public bool Stone(Cell cell)=>World==Region.Furnace && (cell.B<0 || cell.B==0 && cell.C%9!=0) || World==Region.Seam || World==Region.Fault || World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
         public string Area(Vector3 p)
         {
             foreach(var bay in Secrets)if(Distance(bay.Cache,p)<33)
                 return bay.Open?"ХРАНИЛИЩЕ   /   ОТКРЫТО":bay.Wreck?"ЗАБЫТЫЙ АНГАР":"АРХИВНЫЙ ОТСЕК";
+            if(World==Region.Furnace)return FurnaceArea(p);
             if(World==Region.Chorus)return ChoirSite(p);
             if(World==Region.Service)return ServiceArea(p);
             if(World==Region.Silence)return QuietArea(p);
@@ -63,6 +64,7 @@ namespace Deathsend
         }
         void Generate(bool open)
         {
+            if(World==Region.Furnace){CarveFurnace();return;}
             if(World==Region.Chorus){CarveDuet();return;}
             if(World==Region.Service){CarveService();return;}
             if(World==Region.Silence){CarveQuiet();return;}

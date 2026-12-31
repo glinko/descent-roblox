@@ -14,7 +14,7 @@ namespace Deathsend
             var s=session;int n=framesInStage;
             void Send(Frame f)=>s.Update(f,width,height);
             if(n==1)Send(new Frame{Stories=true});
-            if(n==2 && s.Page>0)Send(new Frame{Previous=true});
+            if(n==2)for(int i=0;s.Page>0 && i<Session.Pages.Length;i++)Send(new Frame{Previous=true});
             if(n==3)Capture("return-journal");
             if(n==4)Send(new Frame{Action=true});
             if(n==6)Capture("return-bay");
@@ -89,6 +89,15 @@ namespace Deathsend
             }
             bool use=g.ReturningHome && g.ReadyReturn && (!g.AtReader || g.TrailIndex==11);
             WingOrder order=WingOrder.None;
+            if(g.Smelting)
+            {
+                use=g.AtFurnace;
+                if(g.ClosestPress>=0)
+                {
+                    var offset=Level.Presses[g.ClosestPress]-p.Pos;
+                    wait=Abs(offset.Z)>4 && Abs(offset.Z)<18 && offset.Z*move.Z>0 && g.GapAtPress(g.ClosestPress)<5;
+                }
+            }
             if(g.Duet)
             {
                 float d=Distance(p.Pos,g.Goal);
@@ -98,7 +107,7 @@ namespace Deathsend
                 use=g.StoryPoint==1 && g.PoweredByWing && d<10 || (g.StoryPoint==3 || g.StoryPoint==5) && d<10;
             }
             return new Frame{Dt=Sortie.StepSeconds,Delta=turn/.0038f,Controls=new Command{
-                Move=q.Apply(move),Order=order,Brake=wait || enemy!=null,
+                Move=q.Apply(move),Roll=g.Leeching?1:0,Order=order,Brake=wait || enemy!=null,
                 Fire=enemy!=null && dLocal.Z>.996f,Repair=use,SlotB=g.Ticks==500}};
         }
     }

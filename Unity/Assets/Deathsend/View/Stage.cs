@@ -55,6 +55,7 @@ namespace Deathsend
             if(game.Silent)InsideSilence(game,view);
             if(game.ReturningHome)ReturnFlight(s,view);
             if(game.Duet)InsideDuet(s,view);
+            if(game.Smelting)FoundryFlight(s,view);
             if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);
             if(game.Escorting && game.CourierHP>0 && game.Separation<175 && Distance(s.Eye,game.Courier)>2.7f)DrawCourier(game,view);
@@ -135,7 +136,7 @@ namespace Deathsend
                 if(!target.Alive || target.Type==Actor.Core || Distance(p.Pos,target.Pos)>160) continue;
                 var q=Face(p.Pos-target.Pos);
                 var a=target.Pos;
-                if(game.Prism || game.Silent)continue;
+                if(game.Prism || game.Silent || game.Smelting)continue;
                 if(target.Type==Actor.Listener){DrawListener(game,view);continue;}
                 if(target.Hostile)
                 {

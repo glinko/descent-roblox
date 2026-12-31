@@ -111,7 +111,7 @@ namespace Deathsend
                 uint light=r>Pilot.Radius?0x5dfce9u:0xff502du;
                 if(unit.Kind==Mechanism.Rotor)
                 {
-                    v.Mesh("impeller",c,q,Vector3.One);
+                    v.Mesh("service-fan",c,q,Vector3.One);
                     v.Mesh("impeller-lit",c,q,Vector3.One);
                     Halo(c-Z*1.2f,origin,5.46f,0x25bfce);
                 }

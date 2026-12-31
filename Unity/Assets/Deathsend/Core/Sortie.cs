@@ -8,7 +8,7 @@ namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
     public enum Cue { Laser, Hit, Shield, Hull, Radio, System, Fork, Crown, Spiral, Answer }
-    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent, Watcher }
+    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent, Watcher, Stoker, Tick, Caster, Reclaimer }
     public sealed class Target
     {
         public Actor Type;
@@ -200,8 +200,9 @@ namespace Deathsend
             if(Silent)StepQuiet(cmd);
             if(Prism)StepIris();
             Target hit=Inspect();
-            if(P.Gun.Step(cmd.Fire && !Racing))
+            if(P.Gun.Step(cmd.Fire && !Racing, !HotMetal || Ticks%2==0))
             {
+                if(Smelting)AddHeat(.017f);
                 veilUntil=0;LaserEnd=Aim; Beam=.065f; Audio?.Invoke(Cue.Laser);
                 if(hit!=null) Damage(hit,Laser.Damage,Aim);
                 else Burst(Aim,0xffae53,5,6);
@@ -289,6 +290,7 @@ namespace Deathsend
             float previous=t.Hp;
             t.Hp=Max(0,t.Hp-damage); t.Flash=.095f; Confirm=.13f;
             if(Prism)IrisHit(t,previous);
+            if(Smelting && !t.Alive)ScrapHeat(t);
             Audio?.Invoke(Cue.Hit);
             Burst(at,0xff853e,t.Alive?7:48,t.Alive?11:28);
             if(t.Alive) return;
@@ -350,6 +352,7 @@ namespace Deathsend
             { Damage(shot.Lock,15,next); return true; }
             if(!rocket && Distance(next,P.Pos)<Pilot.Radius+.38f)
             {
+                if(Smelting && shot.Source==GuardRole.Warden)AddHeat(.13f);
                 HurtPilot(shot.Damage,next);
                 return true;
             }

@@ -149,6 +149,7 @@ namespace Deathsend
             }
             Landmarks(l,list);
             Utilities(l,list);
+            if(l.World==Region.Furnace)FoundryShell(l,list);
             if(l.World==Region.Service)ServiceWorks(list);
             if(l.World==Region.Fault)FaultWorks(l,list);
             if(l.World==Region.Seam)Resonators(list);

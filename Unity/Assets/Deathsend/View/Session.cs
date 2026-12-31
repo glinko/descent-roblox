@@ -38,9 +38,10 @@ namespace Deathsend
         }
         public bool Briefing {get;private set;}
         int tuned=-1,firstChoir;
-        bool lowerShaft;
+        bool lowerShaft,planCold;
         void ApplyTuning()
         {
+            if(Game.Smelting && Game.ColdCourse!=planCold)Game.ToggleRoute();
             if(Game.CanSelectShaft && lowerShaft!=Game.Below)Game.ToggleRoute();
             if(Game.CanSwitchChoir && firstChoir!=Game.Choir)Game.ToggleRoute();
             if(!Game.CanTune || tuned<0 || Game.Logged(tuned))return;
@@ -55,6 +56,7 @@ namespace Deathsend
         public void CloseMap()
         {
             if(!Briefing){Resume();return;}
+            if(Game.Smelting)planCold=Game.ColdCourse;
             if(Game.CanSelectShaft)lowerShaft=Game.Below;
             if(Game.Listening)tuned=Game.Channel;
             if(Game.CanSwitchChoir)firstChoir=Game.Choir;
@@ -271,7 +273,7 @@ namespace Deathsend
                 if(Briefing && (f.Back || f.FocusLost || f.Chart || f.Action))CloseMap();
                 else if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
                 else if(f.Chart || f.Action)Resume();
-                else if(f.Tab && (Game.CanSelectShaft || Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
+                else if(f.Tab && (Game.Smelting || Game.CanSelectShaft || Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
                 else Chart.Turn(f);
             }
             else if(mode==ScreenMode.ConfirmLoss)

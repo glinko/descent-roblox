@@ -13,7 +13,7 @@ namespace Deathsend
             void Input(Frame f)=>s.Update(f,w,h);
             int n=framesInStage;
             if(n==1)Input(new Frame{Stories=true});
-            if(n==2 && s.Page!=1)Input(new Frame{Next=true});
+            if(n==2)for(int i=0;s.Page!=1 && i<Session.Pages.Length;i++)Input(new Frame{Next=true});
             if(n==4)Capture("voice-journal");
             if(n==5)Input(new Frame{Action=true});
             if(n==6)Input(new Frame{Chart=true});

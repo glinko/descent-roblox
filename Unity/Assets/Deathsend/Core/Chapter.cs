@@ -13,7 +13,7 @@ namespace Deathsend
         bool ChapterStarted=>Chapters!=0 || ChapterPoint!=0;
         public bool DeliveredParcel=>Chapters>0 || ChapterPoint>0;
         static bool ValidChapter(int completed,int point)=>
-            completed==0?Sortie.ValidReturn(point):completed==1?point>=0 && point<=5:completed==2 && point==0;
+            completed==0?Sortie.ValidReturn(point):completed==1?point>=0 && point<=5:completed==2?point>=0 && point<=3:completed==3 && point==0;
         public bool CanFly(Activity flight)=>HasParcel && flight>=Activity.ReturnFlight &&
             (int)flight-(int)Activity.ReturnFlight<=Chapters;
         internal bool SaveChapter(Activity flight,int point,bool finish=false)
@@ -37,11 +37,11 @@ namespace Deathsend
         public int SceneTicks {get;private set;}
         public float SceneTime=>SceneTicks*StepSeconds;
         public const int RecordDuration=120*16;
-        public string StoryMarker=>Duet?VoiceMarker:ReturnMarker;
-        public string StoryObjective=>StoryWriteFailed?"F   Повторить запись":Duet?VoiceGoalText:ReturnObjective;
-        public Vector3 StoryGoal=>Duet?VoiceGoal:ReturnGoal;
-        public string StoryResult=>Duet?"Восстановлен канал FURNACE":"Архив 427   /   "+Profile.Code;
-        public string StoryLabel=>Duet?"ГОЛОС   /   "+(StoryPoint+1)+" ИЗ 6":ReturnLabel;
+        public string StoryMarker=>Smelting?FurnaceMark:Duet?VoiceMarker:ReturnMarker;
+        public string StoryObjective=>StoryWriteFailed?"F   Повторить запись":Smelting?FurnaceText:Duet?VoiceGoalText:ReturnObjective;
+        public Vector3 StoryGoal=>Smelting?FurnaceGoal:Duet?VoiceGoal:ReturnGoal;
+        public string StoryResult=>Smelting?"Кузница   /   Канал Архитектора открыт":Duet?"Восстановлен канал FURNACE":"Архив 427   /   "+Profile.Code;
+        public string StoryLabel=>Smelting?FurnaceLabel:Duet?"ГОЛОС   /   "+(StoryPoint+1)+" ИЗ 6":ReturnLabel;
         public string StoryRadio {get;private set;}="";
         public int RadioEnd {get;private set;}
         public bool Speaking=>Ticks<RadioEnd;
@@ -54,16 +54,16 @@ namespace Deathsend
             if(Profile==null || !Profile.CanFly(Kind))throw new InvalidOperationException("Chapter locked");
             StoryPoint=ChapterNumber==Profile.Chapters?Profile.ChapterPoint:0;
             State=Phase.Contract;
-            if(Duet)StartVoice();else StartReturn();
+            if(Smelting)StartFurnace();else if(Duet)StartVoice();else StartReturn();
         }
         void StepStory(Vector3 before,Command cmd)
         {
-            if(Duet)StepVoice(before);else Chase(before);
+            if(Smelting)StepFurnace(before);else if(Duet)StepVoice(before);else Chase(before);
         }
-        void StoryRoute(){if(ReturningHome)SwapLocks();}
+        void StoryRoute(){if(Smelting)ChooseCooling();else if(ReturningHome)SwapLocks();}
         void AdvanceStory(Command cmd)
         {
-            if(Duet)AdvanceVoice(cmd);else AdvanceReturn(cmd.Repair);
+            if(Smelting)AdvanceFurnace(cmd);else if(Duet)AdvanceVoice(cmd);else AdvanceReturn(cmd.Repair);
         }
         bool RecordPoint(int point,Vector3 checkpoint)
         {

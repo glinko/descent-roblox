@@ -111,7 +111,8 @@ namespace Deathsend
                 Add(Stage.RelicKey(i,false),Stage.Relic(i,false));
                 Add(Stage.RelicKey(i,true),Stage.Relic(i,true));
             }
-            Add("impeller",Geometry.Impeller(false));Add("impeller-lit",Geometry.Impeller(true));
+            Add("forge-ram",Geometry.Ram());
+            Add("service-fan",Geometry.Impeller(false));Add("impeller-lit",Geometry.Impeller(true));
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());
             foreach(var fit in Stage.Fittings())Add(fit.Key,fit.Value,fit.Key=="visor"?3:fit.Value.Glow?4:2);
             var plume=new Geometry();
