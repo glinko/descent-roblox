@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>DEATHSEND · По ту сторону ядра</title>
+<style>
+:root{--c:#69e4f0;--faint:#93a6b8;--edge:#263644;--ink:#070c13;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:#f5f8fa;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+body::before{position:fixed;content:"";pointer-events:none;inset:0;background:radial-gradient(ellipse 86% 68% at 80% -15%,var(--c),transparent);opacity:.12;z-index:-1}
+main{max-width:1540px;margin:0 auto;padding:0 clamp(16px,3vw,60px) 32px}
+button,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--c)}
+button{background:transparent;border:0;padding:0;transition:background .15s,color .15s}
+button:hover,button:focus-visible{color:var(--c);background:#ffffff0c}
+button:focus-visible,input:focus-visible,.screen:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+button:disabled{opacity:.25;cursor:default}
+header,.row,.actions,.idx,.top,.foot,.controls{display:flex;align-items:center}
+header{min-height:84px;justify-content:space-between;gap:15px;border-bottom:1px solid var(--edge)}
+.wordmark{font:900 clamp(19px,2.3vw,31px)/1 Arial,sans-serif;letter-spacing:.085em}
+.wordmark b{color:var(--c)}
+.mono,small,.index,button kbd{font:600 12px/1.35 Consolas,monospace;letter-spacing:.095em;text-transform:uppercase}
+.mono,small,.index,.foot{color:var(--faint)}
+.edition{white-space:nowrap}
+.row{gap:8px;flex-wrap:wrap}
+.top{justify-content:space-between;gap:12px;padding:22px 0 20px}
+h1,h2,p{margin:0}h1{font-weight:500;letter-spacing:-.025em;font-size:clamp(23px,2vw,32px)}
+.check{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#c0ccda;cursor:pointer;font-size:14px;min-height:40px}
+.check input{width:17px;height:17px}
+.layout{display:grid;grid-template-columns:clamp(180px,18vw,252px) minmax(0,1fr);gap:clamp(14px,2vw,32px);align-items:start}
+nav{display:flex;flex-direction:column;border-top:1px solid var(--edge)}
+nav button{display:flex;align-items:center;text-align:left;min-height:clamp(48px,6.3vh,76px);padding:9px 9px 9px 12px;gap:14px;border-bottom:1px solid var(--edge);color:#b7c5d3;font-size:clamp(14px,1.17vw,17px);line-height:1.22}
+nav button[aria-current=true]{background:linear-gradient(100deg,#83b9f01e,transparent);box-shadow:inset 3px 0 var(--c);color:white;font-weight:600}
+nav button[aria-current=true] small,.accent,button[aria-pressed=true],#sector{color:var(--c)}
+.screen{background:#010409;position:relative;aspect-ratio:16/9;cursor:zoom-in}
+.screen img{width:100%;height:100%;object-fit:contain;display:block}
+.screen:fullscreen{width:100vw;height:100vh;cursor:zoom-out}
+.actions{gap:8px}
+.controls{justify-content:space-between;padding:12px 0;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--edge)}
+.controls button{min-height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3d4b58;border-radius:4px;font-size:14px}
+.controls .arrow{width:44px;font-size:21px}
+.controls svg{height:17px;width:17px;stroke:currentColor;fill:none;stroke-width:1.7}
+.idx{gap:5px;min-width:74px;justify-content:center;color:var(--faint)}
+.idx span{font-family:Consolas,monospace;font-size:14px}
+#now{color:#fff}
+.caption{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,24%);gap:32px;padding:20px 0}
+h2{font-size:clamp(22px,2vw,32px);font-weight:600;letter-spacing:-.018em;margin:4px 0 6px;line-height:1.22}
+p{max-width:68ch;color:#b6c5d4;font-size:clamp(15px,1.2vw,18px)}
+aside{padding-left:20px;border-left:1px solid var(--edge);align-self:center}
+#key{display:block;font-size:25px;font-weight:600;letter-spacing:.02em}
+#tip{font-size:14px;color:#b6c5d4}
+.foot{margin-top:12px;border-top:1px solid var(--edge);padding:16px 0;gap:6px 20px;flex-wrap:wrap;justify-content:space-between;font-size:13px}
+#status{max-width:100%;color:#ffbc82}
+[hidden]{display:none!important}
+@media(max-width:900px){
+main{padding:0 15px 20px}header{min-height:61px}.top{padding:12px 0;flex-wrap:wrap;gap:0 15px}
+.layout{display:block}nav{flex-direction:row;overflow-x:auto;scrollbar-width:thin;margin:0 0 12px;padding:3px 0}
+nav button{min-width:max-content;gap:7px;min-height:41px;white-space:nowrap;padding:8px 12px}
+nav button[aria-current=true]{box-shadow:inset 0 -2px var(--c)}
+.foot{font-size:12px}.edition{font-size:11px}.controls button{min-height:44px}
+}
+@media(max-width:590px){
+main{padding:0 12px 10px}.controls button{padding:0 8px}.controls .arrow{width:41px}
+.actions{gap:5px}.idx{min-width:58px}.controls{gap:5px}.caption{grid-template-columns:1fr;padding:16px 0;gap:16px}
+aside{padding-left:12px;display:flex;gap:12px;align-items:center;border-left-color:var(--c)}
+#key{font-size:19px}.screen{margin:0 -12px}.edition span,#expand span,.foot span:last-child{display:none}
+.check{font-size:13px}.foot{margin-top:0}.controls #expand{width:42px}.mono,small{font-size:11px}
+}
+@media(max-width:372px){.controls #sound{width:41px}.controls #sound span{display:none}.idx{min-width:48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="wordmark">DEATH<b>SEND</b></div><div class="mono edition"><span>WINDOWS X64　 /　 </span>0.24.0</div></header>
+<div class="top">
+<h1>Глава II <span class="accent">/</span> По ту сторону ядра</h1>
+<label class="check"><input type="checkbox" id="spoilers" autocomplete="off">Показать развязки</label>
+</div>
+<div class="layout">
+<nav aria-label="Вылеты" id="chapters"></nav>
+<article>
+<div class="screen" id="screen" tabindex="0" aria-label="Кадр из игры. Двойной щелчок для полноэкранного режима."><img id="photo" alt="" draggable="false"></div>
+<div class="controls">
+<div class="actions">
+<button class="arrow" type="button" id="prev" aria-label="Предыдущий кадр">←</button>
+<div class="idx"><span id="now"></span><span>/</span><span id="count"></span></div>
+<button class="arrow" type="button" id="next" aria-label="Следующий кадр">→</button>
+</div>
+<div class="actions">
+<button type="button" id="sound" aria-label="Звук локации" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l6-5v16l-6-5H2Z M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg><span id="soundLabel">Звук</span></button>
+<button type="button" id="expand" aria-label="Во весь экран">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg><span>Во весь экран</span></button>
+</div>
+</div>
+<div id="status" role="status"></div>
+<div class="caption" aria-live="polite">
+<div><div class="mono" id="sector"></div><h2 id="scene"></h2><p id="text"></p></div>
+<aside><span id="key" class="accent"></span><span id="tip"></span></aside>
+</div>
+</article>
+</div>
+<div class="foot"><span>Кадры из игры · 1280 × 720 · Атмосфера каждой зоны без эффектов боя</span><span>← → кадры　 A D вылеты　 F полный экран</span></div>
+</main>
+<audio loop preload="none" id="loop"></audio>
+<script>
+"use strict";
+const [chapters,photos,loops]=__MEDIA__;
+const el=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const audio=el('loop'), panel=el('screen'), bar=el('chapters');
+audio.volume=.28;
+let visible=[],index=0,chapter=-1,playing=false,token=0;
+const buttons=chapters.map(([title],i)=>{
+ const b=document.createElement('button'), order=document.createElement('small');
+ order.textContent=pad(i+1);b.append(order,document.createTextNode(title));b.onclick=()=>choose(i);
+ bar.append(b);return b;
+});
+function sound(){
+ const request=++token;
+ el('status').textContent='';
+ el('sound').setAttribute('aria-pressed',String(playing));
+ el('soundLabel').textContent=playing?'Тишина':'Звук';
+ if(!playing){audio.pause();return;}
+ if(audio.dataset.id!==String(chapter)){
+  audio.src='data:audio/wav;base64,'+loops[chapter]; audio.dataset.id=String(chapter);
+ }
+ audio.play().catch(()=>{
+  if(token!==request)return;
+  playing=false;sound();el('status').textContent='Браузер не смог включить звук локации.';
+ });
+}
+function choose(i){show(visible.findIndex(f=>f.c===(i+chapters.length)%chapters.length))}
+function show(n){
+ index=(n+visible.length)%visible.length;
+ const {c,frame}=visible[index];
+ const [key,scene,desc,value,tip]=frame;
+ const [title,sector,accent]=chapters[c];
+ if(chapter!==c){
+  chapter=c;
+  document.documentElement.style.setProperty('--c',accent);
+  buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===c)));
+  if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=buttons[c].offsetLeft-bar.offsetLeft-8;
+  if(playing)sound();
+ }
+ for(const [id,line] of Object.entries({scene,text:desc,key:value,tip,sector:pad(c+1)+'　/　'+sector,now:pad(index+1),count:pad(visible.length)}))el(id).textContent=line;
+ el('photo').alt=title+' · '+scene;
+ el('photo').src='data:image/png;base64,'+photos[key];
+}
+function rebuild(){
+ const current=visible[index];
+ visible=chapters.flatMap((x,c)=>x[3].filter(f=>!f[5]||el('spoilers').checked).map(frame=>({c,frame})));
+ const kept=current?visible.findIndex(f=>f.frame===current.frame):0;
+ if(kept===-1)choose(chapter);else show(kept);
+}
+function full(){
+ if(document.fullscreenElement){document.exitFullscreen();return;}
+ if(panel.requestFullscreen)panel.requestFullscreen().catch(()=>{el('status').textContent='Браузер не открыл полный экран.'});
+}
+el('sound').onclick=()=>{playing=!playing;sound()};
+el('spoilers').onchange=rebuild;
+el('prev').onclick=()=>show(index-1);
+el('next').onclick=()=>show(index+1);
+el('expand').onclick=panel.ondblclick=full;
+if(!panel.requestFullscreen)el('expand').hidden=true;
+let start;
+panel.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+panel.addEventListener('touchend',e=>{
+ if(!start||e.touches.length)return;
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+ if(Math.abs(dx)>Math.max(42,Math.abs(dy)*1.4))show(index-Math.sign(dx));start=null;
+},{passive:true});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ switch(e.code){
+ case 'ArrowLeft':show(index-1);break;
+ case 'ArrowRight':show(index+1);break;
+ case 'KeyA':choose(chapter-1);break;
+ case 'KeyD':choose(chapter+1);break;
+ case 'KeyF':full();break;
+ default:return;
+ }
+ e.preventDefault();
+});
+el('spoilers').checked=false;rebuild();
+</script>
+</body></html>
