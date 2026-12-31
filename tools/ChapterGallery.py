@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 AREA = ROOT / "Unity/Assets/Deathsend"
-# One sound per mission, in Region order. The last item of a row marks a spoiler.
+# The eight chapter flights follow Region order. Solar Wake returns to OriginMind. The last item of a row marks a spoiler.
 CHAPTERS = [
     ("Обратный рейс", "NEXUS", "#69e4f0", [
         ("return-rotor", "Второй борт", "На запрос о стыковке станция отвечает, что корабль с вашим кодом уже внутри. Лиловая метка уходит в коллектор.", "M", "Открыть карту"),
@@ -48,6 +48,16 @@ CHAPTERS = [
         ("ending-line", "Три линии", "Кому доверить сеть? Перелетите к одной из трёх линий. Окончательное решение принимается у центрального ядра.", "Tab", "Выбрать линию", True),
         ("ending-vision", "Наследие", "В этом прохождении пилот передал сеть следующему поколению Genesis. При повторном вылете можно посмотреть две другие развязки.", "3", "Варианта финала", True),
         ("epilogue-haven", "После выбора", "Колыбель Genesis открылась на новом маршруте. В свободном полёте сюда можно вернуться за ракетами и энергией.", "L", "Выбрать мир в ангаре", True),
+    ]),
+    ("Солнечный след", "ОРБИТА A-17", "#70e9dc", [
+        ("wind-drift", "Под защитой A-17", "Выходите из шахты в голубую полосу. Магнитное поле скалы отклоняет солнечный ветер. В тени астероида можно подойти к спутнику.", "F7", "Выбрать вылет в ангаре"),
+        ("wind-plan", "Поворот в космосе", "Кольца на карте показывают сечения потока. Полоса изгибается, поэтому на прямом пути к «Гелиосу» корабль попадёт под облучение.", "M", "Карта и пауза"),
+        ("wind-edge", "Потеря защиты", "У кромки дымка теплеет. За ней маршрут переключится на обратный путь. Сразу летите к голубой метке, чтобы не потерять щит и броню.", "1,5 с", "До первого урона"),
+        ("wind-defence", "Под прицелом", "На спутнике три лазерные батареи. Уходите с красной линии в сторону. Захватите цель и откройте огонь.", "155 м", "Дальность поражения"),
+        ("wind-port", "Шлюз «Гелиоса»", "Когда погаснет последняя батарея, летите к голубому кольцу в центре спутника. За ним начинается коридор к реликварию.", "X", "Затормозить у входа"),
+        ("wind-stone", "Солнечный камень", "Извлечение запустит самоуничтожение. Пока камень в гнезде, можно спокойно развернуть корабль к шлюзу.", "F", "Забрать камень"),
+        ("wind-return", "Обратный курс", "Пройдите по изгибу потока к зелёным кольцам. Укрытие находится внутри камня, поэтому важно успеть влететь в шахту.", "31 с", "До взрыва", True),
+        ("wind-blast", "Последний свет «Гелиоса»", "Камень на борту. Пока волна расходится по орбите, порода A-17 защищает корабль.", "F7", "Повторить вылет", True),
     ]),
 ]
 
@@ -93,8 +103,11 @@ static class Mathf {
 def build(shots, output):
     if output.exists():
         raise FileExistsError(output)
+    # The earlier 0.24 capture set remains usable on its own.
+    wake = (shots / "wind-drift.png").exists()
+    chapters = CHAPTERS if wake else CHAPTERS[:-1]
     photos = {}
-    for _, _, _, frames in CHAPTERS:
+    for _, _, _, frames in chapters:
         for key, *_ in frames:
             file = shots / (key + ".png")
             with file.open("rb") as f:
@@ -105,11 +118,13 @@ def build(shots, output):
     with TemporaryDirectory(dir=output.parent) as tmp:
         sounds = ambience(Path(tmp))
     template = (TOOLS / "ChapterGallery.html").read_text("utf-8")
-    payload = json.dumps([CHAPTERS, photos, sounds], ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/")
+    if wake:
+        sounds.append(sounds[6])
+    payload = json.dumps([chapters, photos, sounds], ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/")
     if template.count("__MEDIA__") != 1:
         raise ValueError("Expected one gallery data slot")
     with output.open("x", encoding="utf-8") as f:
-        f.write(template.replace("__MEDIA__", payload))
+        f.write(template.replace("__MEDIA__", payload).replace("__VERSION__", "0.25.0" if wake else "0.24.0"))
     print(f"{len(photos)} captures and {len(sounds)} ambience loops in {output}")
 
 

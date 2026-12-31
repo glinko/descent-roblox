@@ -1,0 +1,97 @@
+DEATHSEND 0.25.0 | Windows x64 | Unity 6000.3.31f1
+Tested code 9a07142e9319df80f03b1d6f41c2ebec9748d01a
+DEATHSEND-0.25.0-win64.zip
+bytes 125678883
+SHA-256 40b22db04e491ced2e185f300a175a4a3555e5f28b7d910debc9e4045259545a
+191 files rechecked against the archive after launching both native players.
+1280x720, valid PNG checksums in both runs. Pairs 288, byte-identical 282.
+
+Assets
+Striker 17000 triangles, 1 materials
+Obsidian_Warden 17000 triangles, 1 materials
+Aether_Sphere 16999 triangles, 1 materials
+Tideborne_Hunter 17975 triangles, 1 materials
+Venom_Crest 17889 triangles, 1 materials
+Brood_Talon 19500 triangles, 1 materials
+Reactor 61296 triangles, 6 materials
+Verified 50 runtime resources
+
+Simulation
+PASS wind alignment, both caps, six directions, fast and heavy turn, damage, recovery, lethal dose
+PASS guns, strafe, interlock, timeout, retry, reward, SOS and profile reload
+WAKE Striker Won t=34.34 guns=3 escape=14.08s dose=0 hull=100 pos=<1.4407027, -0.21030751, 134.60971> point=3 hint=<0, 0, 120>
+WAKE Brood_Talon Won t=37.35 guns=3 escape=14.99s dose=0 hull=130 pos=<1.4472773, -0.2105154, 134.7169> point=3 hint=<0, 0, 120>
+WAKE Tideborne_Hunter Won t=30.22 guns=3 escape=12.06s dose=0 hull=80 pos=<1.4045633, -0.2597445, 134.6893> point=3 hint=<0, 0, 120>
+WAKE Venom_Crest Won t=33.62 guns=3 escape=13.37s dose=0 hull=75 pos=<1.4249675, -0.2155834, 134.58755> point=3 hint=<0, 0, 120>
+WAKE Aether_Sphere Won t=37.97 guns=3 escape=15.61s dose=0 hull=95 pos=<1.4273804, -0.21389852, 134.55579> point=3 hint=<0, 0, 120>
+WAKE Obsidian_Warden Won t=40.03 guns=3 escape=16.62s dose=0 hull=165 pos=<1.4335456, -0.24101144, 134.59026> point=3 hint=<0, 0, 120>
+PASS Furnace: four machines, cooling and 12 crossings
+PASS Voice: lock, rescue, six orders, 6 loan flights, replay protection
+PASS Return, 6 hulls, both feed orders, v9 migration, v10 rollback and recovery
+PASS layouts 576 independent routes 864
+PASS upgraded kits 6/6 hulls and ships 3 and route choices 17
+PASS physical deliveries 54
+PASS • duel kill and return with 50/100/150 ms delayed acknowledgements
+PASS • paired combat via TCP, both winners, rematch, damage, deaths, shields, score and isolation
+PASS • loopback TCP at 30/60 FPS, ready, two heats, rematch, disconnect, fresh join, isolated campaign
+PASS • 1280x720 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo, Iris, Silence, Atlas, Return, Second Voice, Furnace, Architect, Mirror, Fracture, Origin Mind, Reunion and Solar Wake, 21730 frame updates, 288 view states
+PASS • 960x720 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo, Iris, Silence, Atlas, Return, Second Voice, Furnace, Architect, Mirror, Fracture, Origin Mind, Reunion and Solar Wake, 21730 frame updates, 288 view states
+PASS • 1920x1080 input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo, Iris, Silence, Atlas, Return, Second Voice, Furnace, Architect, Mirror, Fracture, Origin Mind, Reunion and Solar Wake, 21730 frame updates, 288 view states
+PASS: 1174304 checks
+
+Play
+DEATHSEND RETURN 17528 ticks 24 copies kills=9 barriers=1 DS-416013
+DEATHSEND VOICE 7479 ticks loan=False DS-548762 rescue=856 attacks=5
+DEATHSEND FURNACE cold=False ticks=5459 kills=7 heat=1.00 stops=0 repairs=0
+DEATHSEND FURNACE cold=True ticks=6978 kills=8 heat=0.35 stops=0 repairs=1
+DEATHSEND STORY Architect ticks=6169 kills=10 armor=100 hits=2
+DEATHSEND STORY Reflection ticks=4636 kills=4 armor=100 hits=0
+DEATHSEND STORY Fracture ticks=4530 kills=0 armor=100 hits=0
+DEATHSEND STORY OriginMind ticks=2641 kills=0 armor=100 hits=0
+DEATHSEND STORY Reunion ticks=5641 kills=6 armor=100 hits=0
+DEATHSEND STEP 44 Bay Explore • deliveries 4
+DEATHSEND WAKE ticks=4469 turrets=3 hull=100 safe=True
+DEATHSEND STEP 45 Bay SolarWake • deliveries 4
+DEATHSEND SPATIAL 17/17 interiors and 3/3 positional voices
+DEATHSEND FLIGHT 640x480 frames 20961 p50 11.11 ms p95 11.22 ms
+DEATHSEND CUES 10/10 (mix checked in standalone player)
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 0
+DEATHSEND VERIFY EXIT 0
+
+Player
+DEATHSEND RETURN 17528 ticks 24 copies kills=9 barriers=1 DS-416013
+DEATHSEND VOICE 7479 ticks loan=False DS-548762 rescue=856 attacks=5
+DEATHSEND FURNACE cold=False ticks=5459 kills=7 heat=1.00 stops=0 repairs=0
+DEATHSEND FURNACE cold=True ticks=6978 kills=8 heat=0.35 stops=0 repairs=1
+DEATHSEND STORY Architect ticks=6169 kills=10 armor=100 hits=2
+DEATHSEND STORY Reflection ticks=4636 kills=4 armor=100 hits=0
+DEATHSEND STORY Fracture ticks=4530 kills=0 armor=100 hits=0
+DEATHSEND STORY OriginMind ticks=2641 kills=0 armor=100 hits=0
+DEATHSEND STORY Reunion ticks=5641 kills=6 armor=100 hits=0
+DEATHSEND STEP 44 Bay Explore • deliveries 4
+DEATHSEND WAKE ticks=4469 turrets=3 hull=100 safe=True
+DEATHSEND STEP 45 Bay SolarWake • deliveries 4
+DEATHSEND SPATIAL 17/17 interiors and 3/3 positional voices
+DEATHSEND FLIGHT 1280x720 frames 20961 p50 16.69 ms p95 16.78 ms
+DEATHSEND CUES 10/10 mixer peak 0.54661
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 288
+DEATHSEND VERIFY EXIT 0
+
+Portable
+DEATHSEND RETURN 17528 ticks 24 copies kills=9 barriers=1 DS-416013
+DEATHSEND VOICE 7479 ticks loan=False DS-548762 rescue=856 attacks=5
+DEATHSEND FURNACE cold=False ticks=5459 kills=7 heat=1.00 stops=0 repairs=0
+DEATHSEND FURNACE cold=True ticks=6978 kills=8 heat=0.35 stops=0 repairs=1
+DEATHSEND STORY Architect ticks=6169 kills=10 armor=100 hits=2
+DEATHSEND STORY Reflection ticks=4636 kills=4 armor=100 hits=0
+DEATHSEND STORY Fracture ticks=4530 kills=0 armor=100 hits=0
+DEATHSEND STORY OriginMind ticks=2641 kills=0 armor=100 hits=0
+DEATHSEND STORY Reunion ticks=5641 kills=6 armor=100 hits=0
+DEATHSEND STEP 44 Bay Explore • deliveries 4
+DEATHSEND WAKE ticks=4469 turrets=3 hull=100 safe=True
+DEATHSEND STEP 45 Bay SolarWake • deliveries 4
+DEATHSEND SPATIAL 17/17 interiors and 3/3 positional voices
+DEATHSEND FLIGHT 1280x720 frames 20961 p50 16.69 ms p95 16.78 ms
+DEATHSEND CUES 10/10 mixer peak 0.50845
+DEATHSEND VERIFY PASS Unity 6000.3.31f1 • Intel(R) HD Graphics 6000 • completed 4 • screenshots 288
+DEATHSEND VERIFY EXIT 0

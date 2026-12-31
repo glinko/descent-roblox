@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>DEATHSEND · По ту сторону ядра</title>
+<title>DEATHSEND · Журнал вылетов</title>
 <style>
 :root{--c:#69e4f0;--faint:#93a6b8;--edge:#263644;--ink:#070c13;color-scheme:dark}
 *{box-sizing:border-box}
@@ -73,9 +73,9 @@ aside{padding-left:12px;display:flex;gap:12px;align-items:center;border-left-col
 </head>
 <body>
 <main>
-<header><div class="wordmark">DEATH<b>SEND</b></div><div class="mono edition"><span>WINDOWS X64　 /　 </span>0.24.0</div></header>
+<header><div class="wordmark">DEATH<b>SEND</b></div><div class="mono edition"><span>WINDOWS X64　 /　 </span>__VERSION__</div></header>
 <div class="top">
-<h1>Глава II <span class="accent">/</span> По ту сторону ядра</h1>
+<h1>Журнал вылетов <span class="accent">/</span> Глава II и орбита</h1>
 <label class="check"><input type="checkbox" id="spoilers" autocomplete="off">Показать развязки</label>
 </div>
 <div class="layout">
@@ -112,9 +112,10 @@ const el=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
 const audio=el('loop'), panel=el('screen'), bar=el('chapters');
 audio.volume=.28;
 let visible=[],index=0,chapter=-1,playing=false,token=0;
+const missionCode=i=>i===8?'F7':pad(i+1);
 const buttons=chapters.map(([title],i)=>{
  const b=document.createElement('button'), order=document.createElement('small');
- order.textContent=pad(i+1);b.append(order,document.createTextNode(title));b.onclick=()=>choose(i);
+ order.textContent=missionCode(i);b.append(order,document.createTextNode(title));b.onclick=()=>choose(i);
  bar.append(b);return b;
 });
 function sound(){
@@ -144,7 +145,7 @@ function show(n){
   if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=buttons[c].offsetLeft-bar.offsetLeft-8;
   if(playing)sound();
  }
- for(const [id,line] of Object.entries({scene,text:desc,key:value,tip,sector:pad(c+1)+'　/　'+sector,now:pad(index+1),count:pad(visible.length)}))el(id).textContent=line;
+ for(const [id,line] of Object.entries({scene,text:desc,key:value,tip,sector:missionCode(c)+'　/　'+sector,now:pad(index+1),count:pad(visible.length)}))el(id).textContent=line;
  el('photo').alt=title+' · '+scene;
  el('photo').src='data:image/png;base64,'+photos[key];
 }
@@ -184,5 +185,6 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();
 });
 el('spoilers').checked=false;rebuild();
+if(chapters.length>8)choose(8);
 </script>
 </body></html>
