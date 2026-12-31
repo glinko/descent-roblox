@@ -7,7 +7,7 @@ namespace Deathsend
     public sealed partial class FlightHost
     {
         // Interior beds plus three independent positional voices. No per-frame clip creation.
-        const int InteriorCount=(int)Region.Reflection+1;
+        const int InteriorCount=(int)Region.Fracture+1;
         readonly AudioClip[] spaces=new AudioClip[InteriorCount+3];
         readonly AudioSource[] beds=new AudioSource[2], emitters=new AudioSource[3];
         readonly AudioLowPassFilter[] lowpass=new AudioLowPassFilter[3];
@@ -51,6 +51,7 @@ namespace Deathsend
                     11=>slow*6.3f+rust*.21f+Sin(36)*.71f+Sin(72)*.18f+grit*.27f+rattle*.18f,
                     12=>rotor*.74f+grit*.4f+Sin(34)*.55f+Sin(68)*rattle*.26f,
                     13=>ice*(.52f+.34f*pulse)+wind*.26f+Sin(121)*.44f+Sin(122)*.26f,
+                    14=>ice*.41f+wind*.18f+Sin(51)*.45f+Sin(52)*.36f+Sin(153)*.33f*pulse,
                     InteriorCount=>rotor*.65f+(rust+wind)*rattle*1.7f+Sin(373.2f)*.12f,
                     InteriorCount+1=>grit*.95f+MathF.Sin(tau*128*t+3*Sin(6.6f))*.55f+Sin(256.4f)*.12f,
                     _=>ice*.8f+rust*rattle+MathF.Sin(tau*411*t+Sin(2.6f))*pulse*.23f
@@ -148,7 +149,7 @@ namespace Deathsend
             float closing=engine==lastEngine?Mathf.Clamp((previousDistance-range)/Mathf.Max(dt,.008f),-45,45):0;
             lastEngine=engine;previousDistance=range;
             Place(1,engine?.Pos??p,engine==null?0:.20f+Mathf.Max(0,closing)*.0016f,(engine?.Alien==true?1.2f:.87f)+closing*.004f);
-            var node=g.MirrorRun?g.Goal:g.Maker?g.Goal:g.Smelting?Level.ColdTap:g.Duet?g.Friend:g.ReturningHome?g.DoubleAt:world==Region.Iris?Level.Crossing:world==Region.Silence?Level.Lookout:
+            var node=g.Split?g.Goal:g.MirrorRun?g.Goal:g.Maker?g.Goal:g.Smelting?Level.ColdTap:g.Duet?g.Friend:g.ReturningHome?g.DoubleAt:world==Region.Iris?Level.Crossing:world==Region.Silence?Level.Lookout:
                 world==Region.Seam?g.Well:world==Region.Nexus?Level.Portal:world==Region.Sector?Level.Core:Level.Lens;
             void Near(N.Vector3 pos){if(V.Distance(p,pos)<V.Distance(p,node))node=pos;}
             if(world==Region.Iris){Near(Level.Sanctum);Near(Level.Choirs[0]);Near(Level.Choirs[1]);}

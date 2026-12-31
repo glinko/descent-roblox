@@ -101,6 +101,14 @@ namespace Deathsend
                 foreach(var face in Cell.Axes)
                 {
                     if(l.Cells.Contains(cell+face)) continue;
+                    bool glass=l.World==Region.Fracture && (cell.A==2 && face.A==1 || cell.A==4 && face.A== -1) && cell.C>=0 && cell.C<=2 && Abs(cell.B)<=1;
+                    if(glass)
+                    {
+                        var edge=cell.Center+X*(face.A*9.8f);
+                        lit.Panel(edge+Y*9.9f,Z*10,Y*.11f,0x77aaff);
+                        lit.Panel(edge+Z*9.9f,Z*.11f,Y*10,0x77aaff);
+                        continue;
+                    }
                     Vector3 n=-face.Center/Level.Size, u=Abs(n.Y)>.8f?X:Unit(Vector3.Cross(Y,n)), v=Vector3.Cross(n,u);
                     var p=cell.Center-n*Level.Half;
                     if(l.Stone(cell))

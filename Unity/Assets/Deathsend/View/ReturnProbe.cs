@@ -72,6 +72,7 @@ namespace Deathsend
                 {enemy=t;range=d;}
             }
             var look=Unit((enemy==null?dest:enemy.Pos)-p.Pos);
+            if(g.Split && g.AtWindow && Distance(p.Pos,Level.TimeWindow)<17)look=g.HasShadow?Unit(g.Projection-p.Pos):X;
             if(look.LengthSquared()<.01f)look=p.Forward;
             var dLocal=q.Apply(look);
             var turn=new Vector2(Atan2(dLocal.X,dLocal.Z),-Asin(Math.Clamp(dLocal.Y,-1,1)))*.06f;
@@ -105,6 +106,11 @@ namespace Deathsend
                 if(g.StoryPoint==1 && g.Formation!=WingOrder.Operate)order=WingOrder.Operate;
                 if(g.StoryPoint==2 && d<41 && g.Formation!=WingOrder.Protect)order=WingOrder.Protect;
                 use=g.StoryPoint==1 && g.PoweredByWing && d<10 || (g.StoryPoint==3 || g.StoryPoint==5) && d<10;
+            }
+            if(g.Split)
+            {
+                wait=Distance(g.Goal,p.Pos)<6;
+                use=g.InReach && !g.Matching && (g.StoryPoint==4 || g.PortalBlue || g.StoryPoint==1 && g.Deviations==0);
             }
             if(g.MirrorRun)use=g.Aligned && Distance(g.ActiveRelay,g.P.Pos)<11;
             return new Frame{Tab=g.MirrorRun && !g.Aligned && g.CanSlip,Dt=Sortie.StepSeconds,Delta=turn/.0038f,Controls=new Command{

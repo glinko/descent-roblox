@@ -48,6 +48,7 @@ namespace Deathsend
             {
                 if(g.State!=Phase.Won || s.Profile.Chapters<=index)
                     throw new InvalidOperationException($"{g.Kind} failed {g.P.Pos} point={g.StoryPoint} armor={g.P.Armor} t={g.Time}");
+                if(g.Split && (g.Deviations<1 || g.Syncs<2))throw new InvalidOperationException("Missing echo path");
                 if(++reportFrames==2)Capture(g.Maker?"maker-finished":"story-finished-"+index);
                 if(reportFrames==7)
                 {
@@ -59,6 +60,15 @@ namespace Deathsend
             }
             if(n>=3200 || !s.InFlight)throw new InvalidOperationException($"{g.Kind} stalled {g.StoryPoint} {g.P.Pos} -> {g.Hint} {g.Goal} {g.Lock?.Type} t={g.Time}");
             for(int i=0;i<8 && s.InFlight;i++)Input(FlyStory(g));
+            if(g.Split)
+            {
+                if(g.AtWindow && g.ReadingWindow>94)Capture("split-window");
+                if(g.HoldProgress>.5f && !g.FirstRecorded)Capture("split-record");
+                if(g.FirstRecorded && g.HasShadow && Distance(g.Shadow.Pos,g.FirstPad)<10)Capture("split-echo");
+                if(g.InArchive)Capture("split-loop");
+                if(g.StoryPoint==2 && g.FirstRecorded && g.P.Pos.Y<10)Capture("split-vertical");
+                if(g.StoryPoint==4 && !s.Cockpit)Input(new Frame{Camera=true});
+            }
             if(g.MirrorRun)
             {
                 if(g.StoryPoint==0)Capture("mirror-dock");
