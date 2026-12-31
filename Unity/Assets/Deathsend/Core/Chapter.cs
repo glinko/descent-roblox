@@ -1,0 +1,83 @@
+using System;
+using System.Numerics;
+using static Deathsend.V;
+
+namespace Deathsend
+{
+    // Chapter progress shares the atomic pilot transaction. A replay cannot
+    // overwrite an in-progress later mission, an active contract or a wing load.
+    public sealed partial class Continuity
+    {
+        public int Chapters {get;private set;}
+        public int ChapterPoint {get;private set;}
+        bool ChapterStarted=>Chapters!=0 || ChapterPoint!=0;
+        public bool DeliveredParcel=>Chapters>0 || ChapterPoint>0;
+        static bool ValidChapter(int completed,int point)=>
+            completed==0?Sortie.ValidReturn(point):completed==1 && point==0;
+        public bool CanFly(Activity flight)=>HasParcel && flight>=Activity.ReturnFlight &&
+            (int)flight-(int)Activity.ReturnFlight<=Chapters;
+        internal bool SaveChapter(Activity flight,int point,bool finish=false)
+        {
+            if(!CanFly(flight))return false;
+            int n=(int)flight-(int)Activity.ReturnFlight;
+            if(n<Chapters || !finish && point==ChapterPoint)return true;
+            int done=finish?n+1:n;
+            int next=finish?0:point;
+            return ValidChapter(done,next) && Commit(()=>{Chapters=done;ChapterPoint=next;});
+        }
+    }
+
+    public sealed partial class Sortie
+    {
+        public bool Story=>Kind>=Activity.ReturnFlight;
+        public int ChapterNumber=>(int)Kind-(int)Activity.ReturnFlight;
+        public bool StoryWriteFailed {get;private set;}
+        public int StoryPoint {get;private set;}
+        public bool ShowingRecord {get;private set;}
+        public int SceneTicks {get;private set;}
+        public float SceneTime=>SceneTicks*StepSeconds;
+        public const int RecordDuration=120*16;
+        public string StoryMarker=>ReturnMarker;
+        public string StoryObjective=>StoryWriteFailed?"F   Повторить запись":ReturnObjective;
+        public Vector3 StoryGoal=>ReturnGoal;
+        public string StoryResult=>"Архив 427   /   "+Profile.Code;
+        public string StoryLabel=>ReturnLabel;
+        public string StoryRadio {get;private set;}="";
+        public int RadioEnd {get;private set;}
+        public bool Speaking=>Ticks<RadioEnd;
+        void Broadcast(string text,int seconds=5,Cue sound=Cue.Radio)
+        {
+            StoryRadio=text;RadioEnd=Ticks+120*seconds;Audio?.Invoke(sound);
+        }
+        void StartStory()
+        {
+            if(Profile==null || !Profile.CanFly(Kind))throw new InvalidOperationException("Chapter locked");
+            StoryPoint=ChapterNumber==Profile.Chapters?Profile.ChapterPoint:0;
+            State=Phase.Contract;
+            StartReturn();
+        }
+        void StepStory(Vector3 before,Command cmd)=>Chase(before);
+        void StoryRoute()=>SwapLocks();
+        void AdvanceStory(Command cmd)=>AdvanceReturn(cmd.Repair);
+        bool RecordPoint(int point,Vector3 checkpoint)
+        {
+            StoryWriteFailed=!Profile.SaveChapter(Kind,point);
+            if(StoryWriteFailed)return false;
+            StoryPoint=point;Checkpoint=checkpoint;
+            Hint=Map.Guide(P.Pos,Goal);
+            Pulse=1;Audio?.Invoke(Cue.System);
+            return true;
+        }
+        void RunRecordScene(Command cmd)
+        {
+            Ticks++;
+            if(SceneTicks==360 || SceneTicks==840 || SceneTicks==1440)Audio?.Invoke(Cue.Answer);
+            if(SceneTicks<RecordDuration)SceneTicks++;
+            if(SceneTicks>=RecordDuration && (!StoryWriteFailed || cmd.Repair))
+            {
+                StoryWriteFailed=!Profile.SaveChapter(Kind,0,true);
+                if(!StoryWriteFailed){State=Phase.Won;ShowingRecord=false;Audio?.Invoke(Cue.Spiral);}
+            }
+        }
+    }
+}

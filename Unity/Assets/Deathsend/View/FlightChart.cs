@@ -99,12 +99,12 @@ namespace Deathsend
             float x=m-512,y=mid-280,r=m+201;
             var map=game.Map;
             bool race=map.Course;
-            string world=game.Silent?"SILENCE    /    ТИШИНА":game.Prism?"A-17    /    ИРИС":game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
+            string world=game.Story?Session.ChapterName(game.Kind).ToUpperInvariant():game.Silent?"SILENCE    /    ТИШИНА":game.Prism?"A-17    /    ИРИС":game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
             ui.Rect(0,0,2*m,2*mid,Ink,.86f);
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
             ui.Text(world,x,y,27,White,0,true);
-            ui.Text(game.Silent?(briefing?"СХЕМА ДО ПОТЕРИ СВЯЗИ":"БЛИЖНИЙ ПРИЁМ    /    ПАУЗА"):briefing?(game.Prism?"ВИТРАЖ    /    ПЛАН ВЫЛЕТА":game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
+            ui.Text(game.Story?(briefing?"ПЛАН ВЫЛЕТА":"МАРШРУТ    /    ПАУЗА"):game.Silent?(briefing?"СХЕМА ДО ПОТЕРИ СВЯЗИ":"БЛИЖНИЙ ПРИЁМ    /    ПАУЗА"):briefing?(game.Prism?"ВИТРАЖ    /    ПЛАН ВЫЛЕТА":game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
             ui.Rect(x,y+60,667,411,0x0b2031,1);
             for(int i=1;i<16;i++)ui.Rect(x+i*41.7f,y+60,1,411,0x17354b,.65f);
             for(int i=1;i<10;i++)ui.Rect(x,y+60+i*41,667,1,0x17354b,.65f);
@@ -160,13 +160,21 @@ namespace Deathsend
                 Node(Project(Level.Origin),5,0xb088ff);
                 Node(Project(Level.Sill),4,map.Lift?Green:0xff6843);
             }
-            else if(!race && !game.Silent && !game.Prism && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
+            else if(!race && !game.Story && !game.Silent && !game.Prism && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
             for(int i=1;i<alternative.Count;i++)
                 Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
             foreach(var gate in game.Portals)Node(Project(gate.At),6,gate.Live?0xbb91ffu:Muted);
             foreach(var bay in map.Secrets)if(bay.Open)Node(Project(bay.Cache),4,Green);
             if(game.Partner)Node(Project(game.Friend),4,0x73a8ff);
+            if(game.ReturningHome)
+            {
+                foreach(var p in new[]{Level.NorthFuse,Level.SouthFuse})
+                    Node(Project(p),5,game.HasFuse(p.X<0)?Green:Gold);
+                Node(Project(Level.Clutch),4,White);
+                Node(Project(game.DoubleAt),6,0xd79bff);
+                foreach(var rotor in Sortie.Plant427)Node(Project(rotor.Center),2,0xfc7859);
+            }
             if(game.Silent && !game.AtGlass)
             {
                 void Mark(Vector3 point,string label,uint tone)
@@ -281,6 +289,18 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.Story)
+            {
+                ui.Text("ДО ЦЕЛИ    /    "+Meters+" м",r,y+7,16,Green,0,true);
+                ui.Text(game.StoryObjective,r,y+43,17,White,0,true);
+                var story=Session.BookFor(game.Kind);
+                for(int i=0;i<story.Directions.Length;i++)
+                    ui.Text(story.Directions[i],r,y+114+i*39,16,i==0?Gold:White);
+                for(int i=0;i<story.Tips.Length;i++)
+                    ui.Text(story.Tips[i],r,y+310+i*36,15,i==0?Green:Muted);
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид",x,y+513,16,Muted);
+                return;
             }
             if(game.Silent)
             {

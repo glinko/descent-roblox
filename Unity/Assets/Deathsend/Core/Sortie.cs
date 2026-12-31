@@ -59,6 +59,7 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Story){StoryRoute();return;}
             if(Silent){SelectShaft();return;}
             if(Prism){SwitchChoir();return;}
             if(Listening){TuneNext();return;}
@@ -114,7 +115,8 @@ namespace Deathsend
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
             if(Cooling || (Map?.World==Region.Sector && !Paired && Kind!=Activity.Deathmatch))
                 ConfigureSector();
-            if(Silent)StartQuiet();
+            if(Story)StartStory();
+            else if(Silent)StartQuiet();
             else if(Prism)StartIris();
             else if(Listening)StartSignal();
             else if(Cooling)StartCooling();
@@ -173,6 +175,7 @@ namespace Deathsend
         public void Step(Command cmd)
         {
             if(IsDuel){DuelStep(cmd);return;}
+            if(Story && !Ended && ShowingRecord){RunRecordScene(cmd);return;}
             if(Ended) return;
             Ticks++;
             const float dt=StepSeconds;
@@ -181,6 +184,7 @@ namespace Deathsend
             if(cmd.Activate && SystemsEnabled)Activate();
             if(SystemsEnabled)TickKit(cmd);
             P.Step(Map,cmd,dt,Thrust*(Using(Ability.Surge)?1.38f:1));
+            if(Story)StepStory(before,cmd);
             if(DecoyLive)AdvanceDecoy();
             if(Escorting)FlyCourier(cmd.Order);
             if(Partner)FlyFriend(cmd.Order);

@@ -19,7 +19,7 @@ namespace Deathsend
         }
         public static readonly Site[] Sites={
             new Site("Сектор 07",0x62caff,new Vector3(-10,2,1),Region.Sector,Activity.Explore,Activity.Meltdown,Activity.Cooling,Activity.Deathmatch,Activity.Racing),
-            new Site("NEXUS",0xffba66,new Vector3(-3,-1,-3),Region.Nexus,Activity.Campaign,Activity.Explore,Activity.Haul,Activity.Escort),
+            new Site("NEXUS",0xffba66,new Vector3(-3,-1,-3),Region.Nexus,Activity.Campaign,Activity.Explore,Activity.Haul,Activity.Escort,Activity.ReturnFlight),
             new Site("Астероид A-17",0x84edcc,new Vector3(2,5.8f,3),Region.Hollow,Activity.Explore,Activity.Shift,Activity.Evacuation,Activity.Racing),
             new Site("Разлом породы",0xdb9374,new Vector3(8.8f,1.4f,-3),Region.Seam,Activity.Resonance),
             new Site("Ирис",0xcc91ff,new Vector3(4.8f,-5.5f,1),Region.Iris,Activity.Prism),
@@ -31,10 +31,11 @@ namespace Deathsend
         bool turning;
         public Site Focus=>Sites[SiteId];
         public Activity Proposed=>Focus.Missions[JobId];
-        public bool Available(Activity a)=>a==Activity.Campaign?Profile.Unlocked:a!=Activity.Evacuation||Profile.RecorderSaved;
+        public bool Available(Activity a)=>a>=Activity.ReturnFlight?Profile.CanFly(a):a==Activity.Campaign?Profile.Unlocked:a!=Activity.Evacuation||Profile.RecorderSaved;
         public Region SurveyRegion=>Proposed==Activity.Shift || Proposed==Activity.Evacuation?Region.Fault:Focus.World;
         public string JobName(Activity a)
         {
+            if(a>=Activity.ReturnFlight)return ChapterName(a);
             switch(a)
             {
                 case Activity.Campaign:return Profile.Active?"Продолжить рейс":Profile.Title;
@@ -58,12 +59,13 @@ namespace Deathsend
             switch(SiteId)
             {
                 case 0:return row==0?"Сеть   /   "+p.GridName:p.Unlocked?"Допуск в NEXUS получен":"Допуск через гонку или бой";
-                case 1:return row==0?(p.Gateway?"Портал в A-17 стабилен":p.Drive?"Перемычка открыта":"Перемычка обесточена"):
+                case 1:if(row==0 && p.Chapters>0)return "Ангар 427   /   Архив открыт";
+                    return row==0?(p.Gateway?"Портал в A-17 стабилен":p.Drive?"Перемычка открыта":"Перемычка обесточена"):
                     p.Child!=0?"Genesis   /   DS-"+p.Child:"Genesis ждёт ядро";
                 case 2:return row==0?(p.ShiftCleared?"Обвал пройден":"Разлом нестабилен"):p.RecorderSaved?"Самописец спасён   •   трасса открыта":p.ShiftCleared?"Самописец остался под завалом":"Самописец не доставлен";
                 case 3:return row==0?(p.ContactLogged?"Ловец передал ваш код":"Ожидается ответ Ловца"):p.ContactLogged && p.BoreMask==0?"Колодцы   /   3 из 3":"Колодцы   /   "+CountMarks(p.BoreMask)+" из 3";
                 case 4:return row==0?(p.IrisCleared?"Матка уничтожена":"Матка охраняет престол"):p.IrisCleared && p.ChoirMask==0?"Хоры   /   2 из 2":"Хоры   /   "+CountMarks(p.ChoirMask)+" из 2";
-                default:return row==0?(p.HasParcel?"Получена посылка":p.QuietRecord==1?"Достигнуто стекло":"Сигнал за стеклом"):p.HasParcel?"Отражение вышло на связь":"Связь не установлена";
+                default:return row==0?(p.DeliveredParcel?"Контейнер передан в NEXUS":p.HasParcel?"Получена посылка":p.QuietRecord==1?"Достигнуто стекло":"Сигнал за стеклом"):p.HasParcel?"Отражение вышло на связь":"Связь не установлена";
             }
         }
         public static int CountMarks(int n){int c=0;for(;n>0;n>>=1)c+=n&1;return c;}

@@ -88,6 +88,7 @@ namespace Deathsend
         public bool Saw(Region region,int n)=>(Explored(region)&(1<<n))!=0;
         public void Visit(Region world,Vector3 pos)
         {
+            if((int)world>=Worlds)return; // Additional story maps keep their own checkpoints.
             var marks=Landmarks[(int)world];
             for(int i=0;i<marks.Length;i++)
                 if(!Saw(world,i) && Vector3.DistanceSquared(marks[i].At,pos)<32*32)

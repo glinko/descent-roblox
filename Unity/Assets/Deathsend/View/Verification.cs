@@ -160,7 +160,7 @@ namespace Deathsend
         }
         public void Tick(int width,int height)
         {
-            if(++probeFrame>18500)throw new InvalidOperationException("Probe timeout in stage "+stage);
+            if(++probeFrame>22500)throw new InvalidOperationException("Probe timeout in stage "+stage);
             framesInStage++;
             var s=session;
             void PressFrame(Frame data)=>s.Update(data,width,height);
@@ -324,6 +324,7 @@ namespace Deathsend
             if(stage==30){SurveyTrial(width,height);return;}
             if(stage==31){FlyIris(width,height);return;}
             if(stage==34){FlyAtlas(width,height);return;}
+            if(stage==35){FlyReturn(width,height);return;}
             if(stage==32 || stage==33){FlyQuiet(width,height);return;}
             if(stage>=25 && stage<=27){ShiftTrial(width,height);return;}
             if(stage==6)
@@ -391,7 +392,8 @@ namespace Deathsend
             {
                 if(!s.Bay || !s.Cockpit || s.Profile.Generation!=1)
                     throw new InvalidOperationException("Incomplete return to hangar");
-                foreach(string name in new[]{"atlas-map","atlas-rig","atlas-flight","atlas-vault","atlas-berth","atlas-relic","atlas-portal","pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
+                foreach(string name in new[]{"return-journal","return-bay","return-chart","return-transfer","return-rotor",
+                    "return-doors","return-vault","return-fleet","return-code","return-tape","return-won","atlas-map","atlas-rig","atlas-flight","atlas-vault","atlas-berth","atlas-relic","atlas-portal","pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
                     "shift-bay","shift-drill","shift-fall","shift-short-map","shift-deep-map","shift-caldera","shift-gas",
                     "shift-recorder","shift-exit","shift-saved","shift-drill-bay","shift-course","shift-record",

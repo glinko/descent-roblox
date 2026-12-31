@@ -41,6 +41,7 @@ namespace Deathsend
                 L(p.X+r,p.Y,p.X,p.Y+r,color);L(p.X,p.Y+r,p.X-r,p.Y,color);
             }
             void Help() { s.Behind=s.Mode; s.Mode=ScreenMode.Help; }
+            if(s.Mode==ScreenMode.Stories){StoryPanel(s,ui);return;}
             if(s.ConsoleOpen){ConsolePanel(s,ui);return;}
             if(s.Mode==ScreenMode.Bay)
             {
@@ -106,10 +107,11 @@ namespace Deathsend
                 T(race || sprint?"БЕЗ БОЕВЫХ СИСТЕМ":"G   /   "+spec.Name+"    •    "+spec.Cooldown/120+" с",51,y+278,15,race?Muted:ship.Tint,0,true);
                 T(race || sprint?"Откройте осмотр для подробностей":spec.Help,51,y+303,14,Ice);
                 R(x,y,300,334,Ink,.925f);R(x+297,y,3,334,campaign?Gold:Cyan);
-                T(hush?"SILENCE   /   УЗЕЛ 02":iris?"A-17   /   ЧУЖАЯ СТАНЦИЯ":signal?"A-17   /   РАЗВЕДКА":cool?"СЕКТОР 07   /   АВАРИЯ":shift?(sprint?"A-17   /   ТРЕНИРОВКА":"A-17   /   СИГНАЛ БЕДСТВИЯ"):escort?(mind.EscortAvailable?"GENESIS   /   СОПРОВОЖДЕНИЕ":"GENESIS   /   ТРЕНИРОВКА"):haul?"A-17   /   ТРЕНИРОВКА":campaign?"СКРИМ   /   "+(mind.Completed+(mind.Returning>0?0:1)).ToString("D2"):s.Free?"СВОБОДНЫЙ ПОЛЁТ":race?s.Rift?"ТРАССА   /   02":"ТРАССА   /   01":duel?"БОЛЬШОЙ УЗЕЛ":"СЕКТОР   /   07",x+20,y+18,15,campaign?Gold:Cyan,0,true);
-                T(hush?"Тишина":iris?"Витраж":signal?"Эхо в камне":cool?"Остывание":shift?(sprint?"Эвакуация":"Сдвиг"):escort?"Разрыв":haul?"Тихий ход":campaign?mind.Title:s.Free?s.PlaceName:race?s.TrackName:duel?"Боевой допуск":"Meltdown",x+20,y+48,21,White,0,true);
+                T(s.StoryChosen?s.Book.Region:hush?"SILENCE   /   УЗЕЛ 02":iris?"A-17   /   ЧУЖАЯ СТАНЦИЯ":signal?"A-17   /   РАЗВЕДКА":cool?"СЕКТОР 07   /   АВАРИЯ":shift?(sprint?"A-17   /   ТРЕНИРОВКА":"A-17   /   СИГНАЛ БЕДСТВИЯ"):escort?(mind.EscortAvailable?"GENESIS   /   СОПРОВОЖДЕНИЕ":"GENESIS   /   ТРЕНИРОВКА"):haul?"A-17   /   ТРЕНИРОВКА":campaign?"СКРИМ   /   "+(mind.Completed+(mind.Returning>0?0:1)).ToString("D2"):s.Free?"СВОБОДНЫЙ ПОЛЁТ":race?s.Rift?"ТРАССА   /   02":"ТРАССА   /   01":duel?"БОЛЬШОЙ УЗЕЛ":"СЕКТОР   /   07",x+20,y+18,15,campaign?Gold:Cyan,0,true);
+                T(s.StoryChosen?s.Book.Name:hush?"Тишина":iris?"Витраж":signal?"Эхо в камне":cool?"Остывание":shift?(sprint?"Эвакуация":"Сдвиг"):escort?"Разрыв":haul?"Тихий ход":campaign?mind.Title:s.Free?s.PlaceName:race?s.TrackName:duel?"Боевой допуск":"Meltdown",x+20,y+48,21,White,0,true);
                 string[] info;
-                if(hush)info=mind.QuietRecord==1?new[]{"Связь восстановлена","Войдите в кольцо у стекла","X    Тормоз","F    Поднять груз"}:new[]{
+                if(s.StoryChosen)info=s.Book.Directions;
+                else if(hush)info=mind.QuietRecord==1?new[]{"Связь восстановлена","Войдите в кольцо у стекла","X    Тормоз","F    Поднять груз"}:new[]{
                     mind.IrisCleared?"Ирис передал координаты":"За порталом гаснет карта",
                     "F    Импульс с маяком","Дозорный слышит сигнал","Tab    Тоннель или шахта"};
                 else if(iris)info=new[]{
@@ -164,7 +166,7 @@ namespace Deathsend
                 else info=new[]{"Уничтожьте узлы и реактор.","До выхода   45 секунд","Tab — забрать самописец","Рекорд    "+s.Record};
                 for(int i=0;i<info.Length;i++)T(info[i],x+20,y+99+i*33,16,i==0?White:Muted);
                 R(x+20,y+241,260,1,0x34516b);
-                if(hush)Button("M    ПЛАН ВЫЛЕТА    >",x+20,y+261,260,49,s.Brief,false,15);
+                if(s.StoryChosen || hush)Button("M    ПЛАН ВЫЛЕТА    >",x+20,y+261,260,49,s.Brief,false,15);
                 else if(iris)Button("M    СХЕМА ИРИСА    >",x+20,y+261,260,49,s.Brief,false,15);
                 else if(signal)Button("M    КАРТА СКВАЖИН   >",x+20,y+261,260,49,s.Brief,false,15);
                 else if(cool)Button("M    СХЕМА ПИТАНИЯ   >",x+20,y+261,260,49,s.Brief,false,15);
@@ -209,13 +211,13 @@ namespace Deathsend
                 if(s.MessageTime>0)T(s.Message,m,h-126,15,Gold,.5f);
                 else
                 {
-                    T("ЛКМ    Вращение     /     Колесо    Масштаб",m-63,h-125,13,Muted,.5f);
+                    Button("F4    СЮЖЕТ    /    ГЛАВА II",m-220,h-134,294,36,s.OpenStories,s.StoryChosen,15);
                     Button("I    ОСМОТР",m+104,h-134,132,36,s.ToggleInspect,false,15);
                 }
                 Button("СВОБОДНЫЙ",30,h-86,122,54,()=>s.Choose(Activity.Explore),s.Free,14);
                 Button("MELTDOWN",160,h-86,116,54,()=>s.Choose(Activity.Meltdown),s.Choice==Activity.Meltdown,14);
                 Button("H   СДВИГ",284,h-86,120,54,()=>s.Choose(Activity.Shift),shift,15);
-                Button(hush && mind.QuietRecord==1 || (iris && mind.ChoirMask!=0) || signal && mind.BoreMask!=0?"ПРОДОЛЖИТЬ   /   ENTER":escort && mind.Escort.Active?"ПРОДОЛЖИТЬ   /   ENTER":campaign&&!mind.Unlocked?"К ИСПЫТАНИЮ":campaign?(mind.Active?"ПРОДОЛЖИТЬ":"УСТАНОВИТЬ СКРИМ"):"ВЫЛЕТ    /    ENTER",
+                Button(s.ResumeStory || hush && mind.QuietRecord==1 || (iris && mind.ChoirMask!=0) || signal && mind.BoreMask!=0?"ПРОДОЛЖИТЬ   /   ENTER":escort && mind.Escort.Active?"ПРОДОЛЖИТЬ   /   ENTER":campaign&&!mind.Unlocked?"К ИСПЫТАНИЮ":campaign?(mind.Active?"ПРОДОЛЖИТЬ":"УСТАНОВИТЬ СКРИМ"):"ВЫЛЕТ    /    ENTER",
                     m-178,h-90,356,62,()=>{if(campaign&&!mind.Unlocked)s.Choose(Activity.Racing);else s.Launch();},true,19);
                 if(campaign && mind.Unlocked && !mind.Active)
                 {
@@ -440,8 +442,8 @@ namespace Deathsend
                 T(pause?"ПАУЗА":game.Burnout?"ПЕРЕГРЕВ":game.TimedOut?"ШЛЮЗ ЗАКРЫТ":won?"ВЫЛЕТ ЗАВЕРШЁН":"СИГНАЛ ПОТЕРЯН",m,mid-173,34,White,.5f,true);
                 bool expedition=game.Kind==Activity.Campaign;
                 bool saveEscort=game.Escorting && !game.Practice;
-                bool home=game.Escorting || expedition || (game.Trial || game.Cooling || game.Listening || game.Prism || game.Silent) && won;
-                string result=game.Silent?(pause?game.QuietObjective:won?"На контейнере ваш код   /   "+game.Profile.Code:"Дозорный прервал сигнал"):
+                bool home=game.Escorting || expedition || (game.Trial || game.Cooling || game.Listening || game.Prism || game.Silent || game.Story) && won;
+                string result=game.Story?(pause?game.StoryObjective:won?game.StoryResult:"Корпус потерян. Сигнал сохранён."):game.Silent?(pause?game.QuietObjective:won?"На контейнере ваш код   /   "+game.Profile.Code:"Дозорный прервал сигнал"):
                     game.Prism?(pause?game.IrisObjective:won?"Ирис передал координаты второго сердца":game.Throne?"Возврат к сердцу Ириса":"Состояние хоров сохранено"):
                     game.Listening?(pause?game.SignalObjective:won?"Ловец передал ваш код ещё до первого запроса":$"Сигналы сохранены    {game.Readings} / 3"):game.Cooling?(pause?game.CoolingObjective:won?"Питание   /   "+game.Profile.GridName:game.Burnout?"Кольцо не выдержало перегрева":"Корабль потерян"):game.Sprint?$"Эвакуация    /    {game.Gate} из 11    /    {game.Time:F2} с":
                     game.Shifting?(pause?game.ShiftObjective:won?(game.Carrying?"Запись спасена":"Шлюз достигнут")+
@@ -457,7 +459,8 @@ namespace Deathsend
                 if(pause && saveEscort)T("Оба корабля останутся здесь до возвращения",m,mid+19,16,Muted,.5f);
                 else if(pause && !expedition) Button("ЗАНОВО   /   R",m-195,mid+6,390,48,s.Launch);
                 else if(pause)Button("ПОКИНУТЬ КОРПУС…",m-195,mid+6,390,48,()=>s.Mode=ScreenMode.ConfirmLoss,false,16);
-                else if(game.Silent)T(won?"АДРЕС ДОСТАВКИ   /   ПЕРЕМЫЧКА NEXUS":"ENTER    /    ПОВТОРИТЬ ВЫЛЕТ",m,mid+19,15,won?Cyan:Muted,.5f,true);
+                else if(game.Story)T(won?"F4    /    ЖУРНАЛ ГЛАВЫ":"ENTER    /    К КОНТРОЛЬНОЙ ТОЧКЕ",m,mid+19,15,Cyan,.5f,true);
+                else if(game.Silent)T(won?"F4    /    ОБРАТНЫЙ РЕЙС В NEXUS":"ENTER    /    ПОВТОРИТЬ ВЫЛЕТ",m,mid+19,15,won?Cyan:Muted,.5f,true);
                 else if(game.Prism)T(won?("МАТКА ПОВЕРЖЕНА   /   "+game.Time.ToString("F1")+" с"):
                     "ENTER    /    К КОНТРОЛЬНОЙ ТОЧКЕ",m,mid+19,15,won?Cyan:Muted,.5f,true);
                 else if(game.Listening)T(won?("ОТВЕТ   /   "+game.Profile.Code+"   /   ИСТОЧНИК НЕИЗВЕСТЕН"):
@@ -485,6 +488,7 @@ namespace Deathsend
                 return;
             }
             if(click) return;
+            if(game.ShowingRecord){RecordHud(s,ui);return;}
             Pilot p=game.P;
             bool exit=game.State==Phase.Escape;
             if(game.Hurt>0)
@@ -495,7 +499,7 @@ namespace Deathsend
             R(25,24,357,75,Ink,.86f);
             R(25,24,3,75,exit?Gold:Cyan);
             T(game.Map.Area(p.Pos),44,34,15,Muted,0,true);
-            T(game.Objective,44,59,game.Escorting || game.Cooling || game.Listening || game.Prism || game.Silent?18:20,White,0,true);
+            T(game.Objective,44,59,game.Escorting || game.Cooling || game.Listening || game.Prism || game.Silent || game.Story?18:20,White,0,true);
             if(s.HasMap)
             {
                 R(w-246,76,220,32,Ink,.82f);
@@ -509,6 +513,7 @@ namespace Deathsend
             if(game.Rupture)ShiftHud(s,ui);
             if(game.Prism)IrisHud(s,ui);
             if(game.Silent)QuietHud(s,ui);
+            if(game.Story)StoryHud(s,ui);
             if(game.Listening)Receiver(s,ui);
             if(game.Cooling)CoolingHud(s,ui);
             if(game.FullThrust)
@@ -524,7 +529,7 @@ namespace Deathsend
             }
             R(w-246,24,220,48,Ink,.79f);
             int left=game.IsDuel?(PairMatch.Limit-room.Tick+119)/120:0;
-            T(game.IsDuel?$"ДУЭЛЬ     {left/60}:{left%60:D2}":room!=null?$"{game.Time:F1} с    /    180 с":game.Silent?(game.AtGlass?"УЗЕЛ   /   02":game.Below?"НИЖНИЙ ПУТЬ":"ВЕРХНИЙ ПУТЬ"):game.Prism?(game.Throne?"ИРИС   /   СЕРДЦЕ":$"ХОРЫ    /    {Continuity.Scans(game.Profile.ChoirMask)} ИЗ 2"):game.Listening?$"ЭХО    /    {game.Readings} ИЗ 3":game.Cooling?"ОСТЫВАНИЕ   /   07":game.Shifting?(game.Carrying?"ЗАПИСЬ НА БОРТУ":"СДВИГ   /   A-17"):game.Sprint?$"ЗАЕЗД   /   {game.Time:F2} с":game.Escorting?$"РАЗРЫВ   /   {(game.HasQuartz?"КВАРЦ":"К ЖИЛЕ")}":game.Drill?$"КВАРЦ  {game.Hold}    /    {game.Time:F1} с":game.Kind==Activity.Campaign?$"ТРЮМ  {game.Hold}/{p.Ship.Hold}   •   {game.Profile.Bugs} Ж":game.Kind==Activity.Racing?$"{game.Time:F1} с    /    {game.Par} с":game.Free?"TAB    /    ОРИЕНТИР":$"{game.Score:D5}    /    {game.Kills} СБИТО",w-136,37,17,White,.5f,true);
+            T(game.Story?game.StoryLabel:game.IsDuel?$"ДУЭЛЬ     {left/60}:{left%60:D2}":room!=null?$"{game.Time:F1} с    /    180 с":game.Silent?(game.AtGlass?"УЗЕЛ   /   02":game.Below?"НИЖНИЙ ПУТЬ":"ВЕРХНИЙ ПУТЬ"):game.Prism?(game.Throne?"ИРИС   /   СЕРДЦЕ":$"ХОРЫ    /    {Continuity.Scans(game.Profile.ChoirMask)} ИЗ 2"):game.Listening?$"ЭХО    /    {game.Readings} ИЗ 3":game.Cooling?"ОСТЫВАНИЕ   /   07":game.Shifting?(game.Carrying?"ЗАПИСЬ НА БОРТУ":"СДВИГ   /   A-17"):game.Sprint?$"ЗАЕЗД   /   {game.Time:F2} с":game.Escorting?$"РАЗРЫВ   /   {(game.HasQuartz?"КВАРЦ":"К ЖИЛЕ")}":game.Drill?$"КВАРЦ  {game.Hold}    /    {game.Time:F1} с":game.Kind==Activity.Campaign?$"ТРЮМ  {game.Hold}/{p.Ship.Hold}   •   {game.Profile.Bugs} Ж":game.Kind==Activity.Racing?$"{game.Time:F1} с    /    {game.Par} с":game.Free?"TAB    /    ОРИЕНТИР":$"{game.Score:D5}    /    {game.Kills} СБИТО",w-136,37,17,White,.5f,true);
             if(room!=null)
             {
                 var enemy=room.Rival;
@@ -581,7 +586,7 @@ namespace Deathsend
             }
             if(game.Pulse>0)
                 R(25,96,357*game.Pulse,3,Cyan);
-            if(game.ShowCourse && !game.HeartSilent && !(game.Prism && game.InCombat && game.Map.Visible(p.Pos,game.Goal) && Vector3.Dot(p.Forward,Unit(game.Goal-p.Pos))>.975f) && !(game.Listening && (game.FragmentReady || !game.FoundSignal) && game.WithinBand) &&
+            if(game.ShowCourse && (!game.Story || Distance(game.Goal,p.Pos)>13) && !game.HeartSilent && !(game.Prism && game.InCombat && game.Map.Visible(p.Pos,game.Goal) && Vector3.Dot(p.Forward,Unit(game.Goal-p.Pos))>.975f) && !(game.Listening && (game.FragmentReady || !game.FoundSignal) && game.WithinBand) &&
                 !(game.Cooling && game.Kills==Sortie.RepairDrones && game.InSocket) &&
                 (!game.Free || Distance(p.Pos,game.Goal)>9) && (!game.IsDuel || game.Down==0 && room.Enemy.Down==0))
             {
@@ -701,7 +706,7 @@ namespace Deathsend
                 R(25,104,357,34,Ink,.91f);
                 T(game.Toast,42,111,16,Gold,0,true);
             }
-            if(room==null && !game.Silent && !game.Prism && !game.Listening && !game.Cooling && !game.FullThrust && !game.Escorting && !game.Shifting && !game.LoadedRun && game.Time<6 && p.Velocity.Length()<8 && !exit && !s.Input.Controls.Fire)
+            if(room==null && !game.Story && !game.Silent && !game.Prism && !game.Listening && !game.Cooling && !game.FullThrust && !game.Escorting && !game.Shifting && !game.LoadedRun && game.Time<6 && p.Velocity.Length()<8 && !exit && !s.Input.Controls.Fire)
             {
                 R(m-235,28,470,37,Ink,.82f);
                 T("WASD   ход     Q/E   крен     Shift   форсаж     F1   помощь",m,37,16,Ice,.5f);

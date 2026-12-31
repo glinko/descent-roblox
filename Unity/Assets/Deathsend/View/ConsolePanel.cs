@@ -174,7 +174,7 @@ namespace Deathsend
                 if(a.Kept(id+2))Label(Devices.Memory[s.SiteId],l,cy+454,14,Gold);
             }
             bool ready=s.Available(s.Proposed);
-            Key(l,cy+486,362,46,ready?"ENTER    ПРОЛОЖИТЬ МАРШРУТ":s.Proposed==Activity.Evacuation?"Спасите самописец в «Сдвиге»":"Получите допуск в секторе 07",s.SetCourse,ready,!ready);
+            Key(l,cy+486,362,46,ready?"ENTER    ПРОЛОЖИТЬ МАРШРУТ":s.Proposed==Activity.ReturnFlight?"Поднимите груз в «Тишине»":s.Proposed==Activity.Evacuation?"Спасите самописец в «Сдвиге»":"Получите допуск в секторе 07",s.SetCourse,ready,!ready);
         }
     }
 }

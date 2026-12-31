@@ -6,8 +6,9 @@ namespace Deathsend
 {
     public sealed partial class FlightHost
     {
-        // Nine beds plus three independent positional voices. No per-frame clip creation.
-        readonly AudioClip[] spaces=new AudioClip[12];
+        // Interior beds plus three independent positional voices. No per-frame clip creation.
+        const int InteriorCount=(int)Region.Service+1;
+        readonly AudioClip[] spaces=new AudioClip[InteriorCount+3];
         readonly AudioSource[] beds=new AudioSource[2], emitters=new AudioSource[3];
         readonly AudioLowPassFilter[] lowpass=new AudioLowPassFilter[3];
         int currentBed,regionsHeard,positionsHeard;
@@ -45,8 +46,9 @@ namespace Deathsend
                     6=>ice*.58f+grit*(.3f+.65f*pulse)+Sin(51)*.43f,
                     7=>ice+Sin(103)*.4f+wind*(.5f+pulse),
                     8=>slow*2.1f+.12f*ice*pulse,
-                    9=>rotor*.65f+(rust+wind)*rattle*1.7f+Sin(373.2f)*.12f,
-                    10=>grit*.95f+MathF.Sin(tau*128*t+3*Sin(6.6f))*.55f+Sin(256.4f)*.12f,
+                    9=>grit*.44f+Sin(42)*.53f+rotor*(.32f+.34f*pulse)+rust*rattle*.5f,
+                    InteriorCount=>rotor*.65f+(rust+wind)*rattle*1.7f+Sin(373.2f)*.12f,
+                    InteriorCount+1=>grit*.95f+MathF.Sin(tau*128*t+3*Sin(6.6f))*.55f+Sin(256.4f)*.12f,
                     _=>ice*.8f+rust*rattle+MathF.Sin(tau*411*t+Sin(2.6f))*pulse*.23f
                 };
                 samples[i]=Mathf.Clamp(a*.32f,-.89f,.89f);
@@ -74,7 +76,7 @@ namespace Deathsend
                 var speaker=emitters[i]=Voice(child);
                 speaker.spatialBlend=1;speaker.spread=12;speaker.rolloffMode=AudioRolloffMode.Linear;
                 speaker.minDistance=6;speaker.maxDistance=i==1?107:93;
-                speaker.clip=spaces[9+i];lowpass[i]=child.AddComponent<AudioLowPassFilter>();
+                speaker.clip=spaces[InteriorCount+i];lowpass[i]=child.AddComponent<AudioLowPassFilter>();
             }
         }
         void Interior(Session s)
@@ -124,6 +126,7 @@ namespace Deathsend
             }
             N.Vector3 machine=world==Region.Sector?Level.Dock:Level.Origin;
             void Closer(N.Vector3 pos){if(V.Distance(p,pos)<V.Distance(p,machine))machine=pos;}
+            if(g.ReturningHome)foreach(var rotor in Sortie.Plant427)Closer(rotor.Center);
             if(world==Region.Sector){Closer(Level.Radiator);Closer(Level.DryDock);Closer(Level.Hub);}
             if(world==Region.Nexus){Closer(Level.Foundry);Closer(Level.Genesis);Closer(Level.Freight);}
             if(world==Region.Hollow)Closer(Level.Mine);
@@ -140,7 +143,7 @@ namespace Deathsend
             float closing=engine==lastEngine?Mathf.Clamp((previousDistance-range)/Mathf.Max(dt,.008f),-45,45):0;
             lastEngine=engine;previousDistance=range;
             Place(1,engine?.Pos??p,engine==null?0:.20f+Mathf.Max(0,closing)*.0016f,(engine?.Alien==true?1.2f:.87f)+closing*.004f);
-            var node=world==Region.Iris?Level.Crossing:world==Region.Silence?Level.Lookout:
+            var node=g.ReturningHome?g.DoubleAt:world==Region.Iris?Level.Crossing:world==Region.Silence?Level.Lookout:
                 world==Region.Seam?g.Well:world==Region.Nexus?Level.Portal:world==Region.Sector?Level.Core:Level.Lens;
             void Near(N.Vector3 pos){if(V.Distance(p,pos)<V.Distance(p,node))node=pos;}
             if(world==Region.Iris){Near(Level.Sanctum);Near(Level.Choirs[0]);Near(Level.Choirs[1]);}

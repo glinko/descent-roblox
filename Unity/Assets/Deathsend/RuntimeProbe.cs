@@ -215,9 +215,9 @@ namespace Deathsend
                 int pngs=Directory.GetFiles(reportPath,"*.png").Length;
                 if(!Application.isEditor && (pngs!=frames.Count || pngs<42))
                     throw new InvalidOperationException("Missing captures: "+pngs+" of "+frames.Count);
-                if(regionsHeard!=511 || positionsHeard!=7)
+                if(regionsHeard!=(1<<InteriorCount)-1 || positionsHeard!=7)
                     throw new InvalidOperationException($"Incomplete spaces {regionsHeard} / {positionsHeard}");
-                Debug.Log("DEATHSEND SPATIAL 9/9 interiors and 3/3 positional voices");
+                Debug.Log($"DEATHSEND SPATIAL {InteriorCount}/{InteriorCount} interiors and 3/3 positional voices");
                 if(airframes.Count>2)throw new InvalidOperationException("Airframe cache over budget");
                 if(flightMs.Count==0 || observedCues!=(1<<sounds.Length)-1)throw new InvalidOperationException("Missing flight or audio cues");
                 flightMs.Sort();

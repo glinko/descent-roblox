@@ -6,7 +6,7 @@ using static System.MathF;
 
 namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig, Stories }
     public struct Frame
     {
         public float Dt, Wheel;
@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Atlas, Rig, Next, Previous, Wing, Body;
+        public bool Atlas, Rig, Stories, Next, Previous, Wing, Body;
         public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
@@ -48,7 +48,7 @@ namespace Deathsend
         }
         public void Brief()
         {
-            if(Mode!=ScreenMode.Bay || (Choice!=Activity.Cooling && Choice!=Activity.Resonance && Choice!=Activity.Prism && Choice!=Activity.Silence))return;
+            if(Mode!=ScreenMode.Bay || (!StoryChosen && Choice!=Activity.Cooling && Choice!=Activity.Resonance && Choice!=Activity.Prism && Choice!=Activity.Silence))return;
             Game=new Sortie(Hull,Choice,Profile);ApplyTuning();
             Briefing=true;Chart=new FlightChart(Game,null,true);Mode=ScreenMode.Map;
         }
@@ -83,7 +83,7 @@ namespace Deathsend
             if(CanPlan)reserved=Planned%Hull.Hold+1;
         }
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => Mode==ScreenMode.Stories || ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -145,6 +145,7 @@ namespace Deathsend
         public void Notice(string text) { Message=text; MessageTime=4; }
         public void Choose(Activity a)
         {
+            if(a>=Activity.ReturnFlight && !Profile.CanFly(a)){Notice("Пройдите предыдущую главу");return;}
             if(a==Activity.Evacuation && !Profile.RecorderSaved)a=Activity.Shift;
             if(Choice!=a)reserved=0;
             Choice=a; MessageTime=0;
@@ -188,6 +189,7 @@ namespace Deathsend
                     Notice(Profile.Status.Length>0?Profile.Status:"Восстановите корпус или смените его");return;
                 }
             }
+            if(StoryChosen && !Profile.CanFly(Choice)){OpenStories();return;}
             if(Choice==Activity.Evacuation && !Profile.RecorderSaved){Choose(Activity.Shift);return;}
             if(Choice==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
             Save(); Game=new Sortie(Hull,Choice,Profile,false,Free?Landscape:Rift?Region.Rift:Region.Circuit,Planned); boostFov=0;
@@ -232,6 +234,8 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
+            if(mode==ScreenMode.Stories){ReadStories(f);Camera();return;}
+            if(mode==ScreenMode.Bay && !Inspect && f.Stories){OpenStories();Camera();return;}
             if(ConsoleOpen){ReadConsole(f);Camera();return;}
             if(mode==ScreenMode.Bay && !Inspect && (f.Atlas || f.Rig))
             {OpenConsole(f.Rig);Camera();return;}
@@ -308,8 +312,8 @@ namespace Deathsend
                 if(f.Shift)Choose(Activity.Shift);
                 if(f.Escort)Choose(Activity.Escort);
                 if(f.Haul)Choose(Activity.Haul);
-                if(f.Tab) Choose(Choice==Activity.Silence?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
-                if(f.Chart && (Choice==Activity.Cooling || Choice==Activity.Resonance || Choice==Activity.Prism || Choice==Activity.Silence))Brief();
+                if(f.Tab) Choose(StoryChosen || Choice==Activity.Silence?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
+                if(f.Chart && (StoryChosen || Choice==Activity.Cooling || Choice==Activity.Resonance || Choice==Activity.Prism || Choice==Activity.Silence))Brief();
                 else if(f.Action)
                 {
                     if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);
@@ -328,7 +332,7 @@ namespace Deathsend
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Prism || Game.Silent || Game.Trial) && Game.State==Phase.Won)) Dock();
+                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Prism || Game.Silent || Game.Story || Game.Trial) && Game.State==Phase.Won)) Dock();
                 else if(f.Action) Launch();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;
@@ -383,6 +387,7 @@ namespace Deathsend
                 Lens=38; Eye=Vector3.Zero; Forward=Z; Right=X; Up=Y;return;
             }
             if(Game==null) return;
+            if(Game.ShowingRecord){ArchiveCamera();return;}
             var p=Game.P;
             Eye=Cockpit ? p.Pos : Game.Map.Camera(p.Pos,p.Up*5.3f-p.Forward*11);
             Forward=Unit(p.Pos+p.Forward*32-Eye);
