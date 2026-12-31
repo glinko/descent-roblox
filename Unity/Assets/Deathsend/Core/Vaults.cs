@@ -94,6 +94,7 @@ namespace Deathsend
                     ?new[]{(Level.Foundry,"Литейная"),(Level.Genesis,"Площадка Genesis"),(Level.Portal,"Портал"),(Level.Origin,"Док NEXUS")}
                     :new[]{(Level.Radiator,"Радиаторная"),(Level.At(0,-4,11),"Кольцо охлаждения"),(Level.At(-11,0,-11),"Сухой док"),(Level.Dock,"Шлюз 01")};
             if(Profile==null)return;
+            Supplies.Clear();RebuildFlight();
             // Bidirectional travel uses the same gates and account permissions as the freight route.
             Portals=location==Region.Sector?new[]{
                 new Passage(Region.Nexus,Level.DryDock,"NEXUS",Profile.Unlocked)

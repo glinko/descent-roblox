@@ -365,7 +365,7 @@ namespace Deathsend
                     T(lines[i],x+202,yy+6,17,done?White:Muted);
                 }
                 T($"Доставки    {a.Completed}       /       Потеряно корпусов    {a.Losses}       /       Создано разумов    {a.Generation}",x,y+450,16,Gold);
-                T("L    Сканировать в полёте     /     F5    Бортовой журнал",x,y+473,15,Cyan);
+                T(a.Future!=Ending.None?"Итог главы II    /    "+Sortie.FutureName(a.Future)+"    •    F5    Бортовой журнал":"L    Сканировать в полёте     /     F5    Бортовой журнал",x,y+473,15,Cyan);
                 Button("В АНГАР     /     ESC",x,y+516,765,53,()=>s.Mode=ScreenMode.Bay,true);
                 return;
             }
@@ -490,6 +490,7 @@ namespace Deathsend
                 return;
             }
             if(click) return;
+            if(game.FinaleScene){FinaleHud(s,ui);return;}
             if(game.ShowingRecord){RecordHud(s,ui);return;}
             Pilot p=game.P;
             bool exit=game.State==Phase.Escape;
@@ -517,6 +518,11 @@ namespace Deathsend
             if(game.Silent)QuietHud(s,ui);
             if(game.Story)StoryHud(s,ui);
             if(game.Analysing)ScanHud(s,ui);
+            if(game.WorldAfter!=Ending.None)
+            {
+                R(w-246,114,220,32,Ink,.84f);
+                T(Sortie.FutureName(game.WorldAfter),w-136,121,15,Cyan,.5f,true);
+            }
             if(game.Fault!=Failure.Sound)
             {
                 R(w-305,123,279,66,Ink,.95f);

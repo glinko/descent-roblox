@@ -118,6 +118,11 @@ namespace Deathsend
                 if(g.StoryPoint>=4 && g.OrbitNear)wait=true;
                 if(g.Diversion){wait=Distance(p.Pos,g.SignalAt)<9;use=wait && g.MaydayTicks==0;}
             }
+            if(g.Finale)
+            {
+                wait|=Distance(g.Goal,p.Pos)<8;
+                use=wait && !g.HasHostiles && g.Ticks%95==0;
+            }
             if(g.MirrorRun)use=g.Aligned && Distance(g.ActiveRelay,g.P.Pos)<11;
             return new Frame{Tab=g.MirrorRun && !g.Aligned && g.CanSlip,Dt=Sortie.StepSeconds,Delta=turn/.0038f,Controls=new Command{
                 Move=q.Apply(move),Roll=g.Leeching?1:0,Order=order,Brake=wait || enemy!=null,

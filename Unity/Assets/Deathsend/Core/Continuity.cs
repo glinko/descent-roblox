@@ -166,7 +166,8 @@ namespace Deathsend
                 bool previous=lines[0]=="DEATHSEND/1/1";
                 bool legacy=lines[0]=="DEATHSEND/2/1";
                 bool oldLift=lines[0]=="DEATHSEND/2/2";
-                bool chapter=lines[0]=="DEATHSEND/10/"+Level.Generator;
+                bool epilogue=lines[0]=="DEATHSEND/11/"+Level.Generator;
+                bool chapter=epilogue || lines[0]=="DEATHSEND/10/"+Level.Generator;
                 bool hush=chapter || lines[0]=="DEATHSEND/9/"+Level.Generator;
                 bool iris=hush || lines[0]=="DEATHSEND/8/"+Level.Generator;
                 bool signal=iris || lines[0]=="DEATHSEND/7/"+Level.Generator;
@@ -185,7 +186,7 @@ namespace Deathsend
                     int unlock=a[ext],best=a[ext+1];
                     if(unlock<(shift?1:0) || unlock>2 || (unlock<2 && best!=0) || best>120*86400)return false;
                     if(station && (a[ext+2]<1 || a[ext+2]>2))return false;
-                    if(chapter && (a[ext+8]!=2 || !ValidChapter(a[ext+9],a[ext+10])))return false;
+                    if(chapter && (epilogue!=(a[ext+9]==8) || a[ext+8]!=2 || !ValidChapter(a[ext+9],a[ext+10])))return false;
                     if(hush && (a[ext+8]<1 || a[ext+8]>2))return false;
                     if(iris && (a[ext+6]>3 || a[ext+7]>1 || (!hush && a[ext+6]==0 && a[ext+7]==0)))return false;
                     bool noSurvey=iris && a[ext+3]==0 && a[ext+4]==0 && a[ext+5]==0;
@@ -224,7 +225,7 @@ namespace Deathsend
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file)));
                 var data=string.Join(",",Values().Select(x=>x.ToString(CultureInfo.InvariantCulture)));
-                var content=(ChapterStarted?"DEATHSEND/10/":QuietRecord>0?"DEATHSEND/9/":HasIrisData?"DEATHSEND/8/":HasEchoData?"DEATHSEND/7/":Power!=GridPower.Off?"DEATHSEND/6/":ShiftCleared?"DEATHSEND/5/":Escort.Present?"DEATHSEND/4/":"DEATHSEND/3/")+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
+                var content=(Future!=Ending.None?"DEATHSEND/11/":ChapterStarted?"DEATHSEND/10/":QuietRecord>0?"DEATHSEND/9/":HasIrisData?"DEATHSEND/8/":HasEchoData?"DEATHSEND/7/":Power!=GridPower.Off?"DEATHSEND/6/":ShiftCleared?"DEATHSEND/5/":Escort.Present?"DEATHSEND/4/":"DEATHSEND/3/")+Level.Generator+"\n"+data+"\n"+Check(Encoding.UTF8.GetBytes(data)).ToString("X8");
                 using(var stream=new FileStream(file+".next",FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     byte[] b=Encoding.UTF8.GetBytes(content);
@@ -238,6 +239,12 @@ namespace Deathsend
                     string original=fromBackup?file+".bak":file;
                     if(File.Exists(original) && File.ReadLines(original).FirstOrDefault()=="DEATHSEND/3/"+Level.Generator)
                         File.Copy(original,file+".pre10");
+                }
+                if(Future!=Ending.None && !File.Exists(file+".pre24"))
+                {
+                    string old=fromBackup?file+".bak":file;
+                    if(File.Exists(old) && File.ReadLines(old).FirstOrDefault()=="DEATHSEND/10/"+Level.Generator)
+                        File.Copy(old,file+".pre24");
                 }
                 if(ChapterStarted && !File.Exists(file+".pre17"))
                 {

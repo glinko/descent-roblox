@@ -4,8 +4,37 @@ namespace Deathsend
 {
     internal sealed partial class Verification
     {
+        internal Ending Preferred=Ending.Legacy;
         internal void PreviewChapter(int index)=>stage=36+index;
         internal bool FinishedChapter(int index)=>stage>36+index;
+        void FlyEpilogue(int w,int h)
+        {
+            var s=session;int n=framesInStage;
+            void Input(Frame f)=>s.Update(f,w,h);
+            if(n==1)
+            {
+                if(s.Profile.Future!=Preferred)throw new InvalidOperationException("Wrong branch");
+                Input(new Frame{Tab=true});Input(new Frame{Tab=true});
+                if(!s.Free)throw new InvalidOperationException("Missing free flight");
+                Input(new Frame{Action=true});if(s.Cockpit)Input(new Frame{Camera=true});
+            }
+            if(n==2)Input(new Frame{Chart=true});
+            if(n==4)Capture("epilogue-route");
+            if(n==6)Input(new Frame{Chart=true});
+            if(n<=6)return;
+            if(n>=1400)throw new InvalidOperationException("Epilogue stalled "+s.Game.P.Pos+" -> "+s.Game.Goal);
+            if(s.Game.NearOutpost)
+            {
+                if(++reportFrames==2)Capture("epilogue-haven");
+                if(reportFrames>6)
+                {
+                    if(!s.Cockpit)Input(new Frame{Camera=true});
+                    Input(new Frame{Back=true});Input(new Frame{Tab=true});Next();
+                }
+                return;
+            }
+            for(int i=0;i<8;i++)Input(FlyStory(s.Game));
+        }
         void FlyChapter(int w,int h)
         {
             int n=framesInStage,index=stage-36;
@@ -32,6 +61,7 @@ namespace Deathsend
                 return;
             }
             if(n==2)for(int i=0;s.Page!=index && i<Session.Pages.Length;i++)Input(new Frame{Next=true});
+            if(n==3 && index==7)Capture("chapter-index");
             if(n==4)Input(new Frame{Action=true});
             if(n==6)Input(new Frame{Chart=true});
             if(n==8)Capture("plan-"+index);
@@ -60,6 +90,20 @@ namespace Deathsend
             }
             if(n>=3200 || !s.InFlight)throw new InvalidOperationException($"{g.Kind} stalled {g.StoryPoint} {g.P.Pos} -> {g.Hint} {g.Goal} {g.Lock?.Type} t={g.Time}");
             for(int i=0;i<8 && s.InFlight;i++)Input(FlyStory(g));
+            if(g.Finale)
+            {
+                if(g.StoryPoint==0 && Distance(g.P.Pos,Level.ArkOne)<59)Capture("ending-ark");
+                if(g.StoryPoint==2)
+                {
+                    if(g.ChoiceMade!=Preferred)Input(new Frame{Tab=true});
+                    if(Distance(g.Goal,g.P.Pos)<56)Capture("ending-line");
+                }
+                if(g.Confirming && !g.FinaleScene)Capture("ending-check");
+                if(g.FinaleScene && g.VisionAge>5)
+                {
+                    Capture("ending-vision");if(!s.Cockpit)Input(new Frame{Camera=true});
+                }
+            }
             if(g.Orbit)
             {
                 if(g.StoryPoint==1 && g.P.Pos.Z> -218)Capture("orbit-sky");

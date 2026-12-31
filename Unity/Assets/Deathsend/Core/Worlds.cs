@@ -5,8 +5,8 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence, Service, Chorus, Furnace, Architect, Reflection, Fracture, OriginMind }
-    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence, ReturnFlight, SecondVoice, Furnace, Architect, Reflection, Fracture, OriginMind }
+    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam, Iris, Silence, Service, Chorus, Furnace, Architect, Reflection, Fracture, OriginMind, Reunion }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance, Prism, Silence, ReturnFlight, SecondVoice, Furnace, Architect, Reflection, Fracture, OriginMind, Reunion }
     public sealed partial class Level
     {
         public readonly Region World;
@@ -29,6 +29,7 @@ namespace Deathsend
             if(World==Region.Reflection)return Seed==1?"СЕКТОР 07   /   ОБЛОМКИ":"СЕКТОР 07   /   ДО РАСКОЛА";
             if(World==Region.Fracture)return p.X< -240?"РАСКОЛ   /   ЭХО":p.X>250?"РАСКОЛ   /   ГРАНЬ":"FRACTURE   /   ОКНО";
             if(World==Region.OriginMind)return OrbitArea(p);
+            if(World==Region.Reunion)return p.Z>310?"ЯДРО   /   СОГЛАСИЕ":"ЯДРО   /   ТРИ ЛИНИИ";
             if(World==Region.Furnace)return FurnaceArea(p);
             if(World==Region.Chorus)return ChoirSite(p);
             if(World==Region.Service)return ServiceArea(p);
@@ -72,6 +73,7 @@ namespace Deathsend
             if(World==Region.Reflection){CarveMirrorRun();return;}
             if(World==Region.Fracture){CarveSplit();return;}
             if(World==Region.OriginMind){CarveOrbit();return;}
+            if(World==Region.Reunion){CarveFinale();return;}
             if(World==Region.Furnace){CarveFurnace();return;}
             if(World==Region.Chorus){CarveDuet();return;}
             if(World==Region.Service){CarveService();return;}

@@ -326,7 +326,8 @@ namespace Deathsend
             if(stage==34){FlyAtlas(width,height);return;}
             if(stage==35){FlyReturn(width,height);return;}
             if(stage==36){FlyVoice(width,height);return;}
-            if(stage>=39 && stage<=42){FlyChapter(width,height);return;}
+            if(stage==44){FlyEpilogue(width,height);return;}
+            if(stage>=39 && stage<=43){FlyChapter(width,height);return;}
             if(stage==37 || stage==38){FlyFurnace(width,height);return;}
             if(stage==32 || stage==33){FlyQuiet(width,height);return;}
             if(stage>=25 && stage<=27){ShiftTrial(width,height);return;}
@@ -395,7 +396,7 @@ namespace Deathsend
             {
                 if(!s.Bay || !s.Cockpit || s.Profile.Generation!=1)
                     throw new InvalidOperationException("Incomplete return to hangar");
-                foreach(string name in new[]{"orbit-sky","orbit-rock","orbit-array","orbit-first","split-record","split-window","split-echo","split-loop","split-vertical","field-log","mirror-scan","mirror-dock","mirror-ruins","mirror-home","maker-approach","maker-drive","maker-heart","maker-escape","maker-finished","forge-hot","forge-cold","forge-press","forge-sink","forge-gate","forge-finished","voice-journal","voice-map","voice-scout","voice-drive","voice-cover","voice-cage","voice-rescue","voice-recall","voice-won","return-journal","return-bay","return-chart","return-transfer","return-rotor",
+                foreach(string name in new[]{"epilogue-route","epilogue-haven","chapter-index","ending-ark","ending-line","ending-check","ending-vision","orbit-sky","orbit-rock","orbit-array","orbit-first","split-record","split-window","split-echo","split-loop","split-vertical","field-log","mirror-scan","mirror-dock","mirror-ruins","mirror-home","maker-approach","maker-drive","maker-heart","maker-escape","maker-finished","forge-hot","forge-cold","forge-press","forge-sink","forge-gate","forge-finished","voice-journal","voice-map","voice-scout","voice-drive","voice-cover","voice-cage","voice-rescue","voice-recall","voice-won","return-journal","return-bay","return-chart","return-transfer","return-rotor",
                     "return-doors","return-vault","return-fleet","return-code","return-tape","return-won","atlas-map","atlas-rig","atlas-flight","atlas-vault","atlas-berth","atlas-relic","atlas-portal","pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
                     "shift-bay","shift-drill","shift-fall","shift-short-map","shift-deep-map","shift-caldera","shift-gas",

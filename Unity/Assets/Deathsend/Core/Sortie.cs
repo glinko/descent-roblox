@@ -175,6 +175,7 @@ namespace Deathsend
         public void Step(Command cmd)
         {
             if(IsDuel){DuelStep(cmd);return;}
+            if(FinaleScene && !Ended){Ticks++;StepFinale();AdvanceFinale(cmd);return;}
             if(Story && !Ended && ShowingRecord){RunRecordScene(cmd);return;}
             if(Ended) return;
             Ticks++;
@@ -191,6 +192,7 @@ namespace Deathsend
             if(Partner){FlyFriend(cmd.Order);AssistPilot();}
             if(Free && Profile!=null)
             {
+                VisitOutpost();
                 SalvageRoom(cmd.Repair);
                 if(cmd.Repair && Nearby==null && PortalNearby!=null)Transit(PortalNearby);
             }

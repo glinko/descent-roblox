@@ -35,7 +35,10 @@ namespace Deathsend
                 new[]{"На первом кольце остановитесь.","Услышите сигнал — летите.","Жёлтый портал ведёт назад.","Адрес меняется каждые 5 с."}),
             new FlightPage("Первородный","A-17   /   ОРБИТА","Выйдите через внешний шлюз. Отсюда видно, чего нам стоил Раскол.",
                 new[]{"F    Открыть створки","F    Считать буй и антенну","Tab    Выбрать вход в скалу","F    Ответить Первородному"},
-                new[]{"Летите вокруг чёрной породы.","Слева узкий запасной вход.","Три запроса помощи в эфире.","F6    Выбрать задание."})
+                new[]{"Летите вокруг чёрной породы.","Слева узкий запасной вход.","Три запроса помощи в эфире.","F6    Выбрать задание."}),
+            new FlightPage("Воссоединение","ЯДРО   /   ПОСЛЕДНИЙ ВЫБОР","Три сигнала претендуют на сеть. Решение останется в вашем мире.",
+                new[]{"F    Подключить оба ковчега","Tab    Выбрать будущее","F    Проверить линию связи","F    Подтвердить у ядра"},
+                new[]{"Единство    /    Общая память","Свобода    /    Личные маршруты","Наследие    /    Сеть Genesis","Повтор сохранит первый выбор."})
         };
         public static FlightPage BookFor(Activity mission)=>Pages[(int)mission-(int)Activity.ReturnFlight];
         public static string ChapterName(Activity mission)=>BookFor(mission).Name;
@@ -143,7 +146,7 @@ namespace Deathsend
         {
             var g=s.Game;
             float x=s.Width*.5f;
-            if(g.Speaking)
+            if(g.Speaking && !(g.Orbit && g.StoryPoint>=4 && g.OrbitNear))
             {
                 ui.Rect(x-358,s.Height-161,716,41,Ink,.94f);
                 ui.Rect(x-358,s.Height-161,3,41,0xca94ff);
@@ -153,6 +156,7 @@ namespace Deathsend
             if(g.MirrorRun)MirrorRunHud(s,ui);
             if(g.Split)SplitHud(s,ui);
             if(g.Orbit)OrbitHud(s,ui);
+            if(g.Finale)FinaleHud(s,ui);
             if(g.Smelting)FurnaceHud(s,ui);
             if(g.Duet)
             {

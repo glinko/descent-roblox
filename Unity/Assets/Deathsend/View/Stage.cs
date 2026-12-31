@@ -49,6 +49,7 @@ namespace Deathsend
             var p=game.P;
             float t=game.Time;
             view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
+            if(game.WorldAfter!=Ending.None)Outpost(game,view);
             if(game.Custom || game.Free) Devices(game,view);
             if(game.Shifting)FaultEffects(game,view);
             if(game.Prism)InsideIris(game,view);
@@ -59,6 +60,7 @@ namespace Deathsend
             if(game.MirrorRun)MirrorRunFlight(s,view);
             if(game.Split)SplitFlight(s,view);
             if(game.Orbit)OrbitFlight(s,view);
+            if(game.Finale)FinaleFlight(s,view);
             if(game.Smelting)FoundryFlight(s,view);
             if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);

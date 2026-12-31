@@ -394,6 +394,12 @@ namespace Deathsend
             }
             if(Game==null) return;
             if(Game.ShowingRecord){ArchiveCamera();return;}
+            if(Game.FinaleScene)
+            {
+                var q=Rot(Y,Game.VisionAge*19)*Rot(X,17);
+                Eye=Level.Council+q.Apply(Z*46);Forward=Unit(Level.Council-Eye);
+                Right=Unit(Vector3.Cross(Y,Forward));Up=Vector3.Cross(Forward,Right);Lens=54;return;
+            }
             var p=Game.P;
             Eye=Cockpit ? p.Pos : Game.Map.Camera(p.Pos,p.Up*5.3f-p.Forward*11);
             Forward=Unit(p.Pos+p.Forward*32-Eye);
