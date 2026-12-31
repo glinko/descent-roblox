@@ -62,6 +62,8 @@ namespace Deathsend
                 for(int i=Worlds;i<Finds;i+=2)if(values[i]!=0 && values[i]==values[i+1])return false;
                 if(values[Salvage]!=0 && (values[Finds]&(1<<(values[Salvage]*3-1)))==0)return false;
                 if(values[Hold]!=0 && (values[Finds]&(1<<(values[Hold]-1)))==0)return false;
+                int model=values[Prototype];
+                if(model!=0 && (values[Finds]&(1<<(model*3-1)))==0)return false;
                 Array.Copy(values,data,Fields);return true;
             }
             catch(Exception e) when(e is IOException || e is UnauthorizedAccessException){return false;}

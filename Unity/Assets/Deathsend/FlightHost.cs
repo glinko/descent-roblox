@@ -111,6 +111,7 @@ namespace Deathsend
                 Add(Stage.RelicKey(i,false),Stage.Relic(i,false));
                 Add(Stage.RelicKey(i,true),Stage.Relic(i,true));
             }
+            Add("stars",Geometry.StarShell());Add("dish",Geometry.OrbitalArray());
             Add("die",Geometry.CrownWheel(false));Add("die-lit",Geometry.CrownWheel(true));
             Add("forge-ram",Geometry.Ram());
             Add("service-fan",Geometry.Impeller(false));Add("impeller-lit",Geometry.Impeller(true));
@@ -350,6 +351,7 @@ namespace Deathsend
             var matrix=Matrix4x4.TRS(U(pos),new Quaternion(rotation.X,rotation.Y,rotation.Z,rotation.W),U(scale));
             props.Clear();
             props.SetColor("_Tint",C(tint));
+            if(session.Game?.Orbit==true)props.SetVector("_Sector",new Vector4(0,0,0,3));
             if(session.Game?.Maker==true)
                 props.SetVector("_Sector",new Vector4(0,0,0,2));
             if(key=="mist" || key=="cornea")props.SetFloat("_Clock",session.Game.Time);
@@ -397,7 +399,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Atlas=Press(K.F2),Rig=Press(K.F3),Stories=Press(K.F4),Notes=Press(K.F5),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
+                Atlas=Press(K.F2),Rig=Press(K.F3),Stories=Press(K.F4),Notes=Press(K.F5),Mayday=Press(K.F6),Next=Press(K.S)||Press(K.DownArrow),Previous=Press(K.W)||Press(K.UpArrow),
                 Wing=Press(K.B),Body=Press(K.V),Silence=Press(K.Z),Prism=Press(K.K),Dim=Press(K.Y),Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
@@ -412,7 +414,7 @@ namespace Deathsend
                         wing && (Press(K.Alpha6)||Press(K.Keypad6))?WingOrder.Operate:WingOrder.None,
                     SlotA=Press(K.Alpha7)||Press(K.Keypad7)||!wing && (Press(K.Alpha3)||Press(K.Keypad3)),
                     SlotB=Press(K.Alpha8)||Press(K.Keypad8)||!wing && (Press(K.Alpha4)||Press(K.Keypad4)),
-                    Scan=Input.GetKey(K.L),Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
+                    Fix=Input.GetKey(K.U),Scan=Input.GetKey(K.L),Activate=Press(K.G),Repair=Press(K.F),Brake=Input.GetKey(K.X),Boost=Input.GetKey(K.LeftShift)}
             };
             if(ignoreMouse) f.Delta=N.Vector2.Zero;
             if(review)
@@ -431,6 +433,7 @@ namespace Deathsend
                 return;
             }
             lens.transform.SetPositionAndRotation(U(s.Eye),Quaternion.LookRotation(U(s.Forward),U(s.Up)));
+            lens.farClipPlane=s.Game?.Orbit==true?2600:620;
             lens.fieldOfView=s.Lens;Interior(s);
             if(s.Bay && drawn!=null)
             {

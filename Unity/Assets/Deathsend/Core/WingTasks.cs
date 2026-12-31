@@ -49,10 +49,11 @@ namespace Deathsend
                 WingOrder.Attack=>mark.Pos,
                 _=>P.Pos};
             scannedByWing=false;
+            bool close=!LoanWing && Profile.Atlas.Pact>=24;
             string reply=command switch{
                 WingOrder.Attack=>"Цель вижу", WingOrder.Protect=>"Прикрою узел",
                 WingOrder.Operate=>"Лечу к приводу", WingOrder.Scout=>"Проверю тоннель",
-                WingOrder.Wait=>"Держу позицию", _=>"Иду за тобой"};
+                WingOrder.Wait=>close?"Жду. Возвращайся.":"Держу позицию", _=>close?"Снова вместе":"Иду за тобой"};
             Say(WingId+"   /   "+reply);Audio?.Invoke(Cue.Radio);
         }
         void PlanWingTask(WingOrder command)

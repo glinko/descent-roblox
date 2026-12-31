@@ -109,7 +109,8 @@ namespace Deathsend
             float scale=s.Inspect?s.Zoom*(s.Index==4?1.42f:1.47f):s.Zoom*720f/s.Height;
             var rotation=Rot(X,s.Pitch)*Rot(Y,s.Angle)*Rot(Z,-3);
             var center=Z*11.7f+Y*((s.Inspect?-.035f:.08f)+.047f*Sin(t*1.5f));
-            Airframe(view,s.Hull,center,rotation,scale,t,s.Inspect?.72f:.32f);
+            if(s.BayShell!=0)RecoveryModel(view,s.BayShell,center,rotation,1.35f*scale);
+            else Airframe(view,s.Hull,center,rotation,scale,t,s.Inspect?.72f:.32f);
             if(s.Inspect)return;
             for(int j=0;j<4;j++)
             {

@@ -58,6 +58,7 @@ namespace Deathsend
             if(game.Maker)MakerFlight(s,view);
             if(game.MirrorRun)MirrorRunFlight(s,view);
             if(game.Split)SplitFlight(s,view);
+            if(game.Orbit)OrbitFlight(s,view);
             if(game.Smelting)FoundryFlight(s,view);
             if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);
@@ -88,6 +89,13 @@ namespace Deathsend
             void DrawShip(Pilot p)
             {
                 float zoom=Sat(p.Velocity.Length()/p.Ship.Speed);
+                if(game.PlayerShell!=0)
+                {
+                    RecoveryModel(view,game.PlayerShell,p.Pos,p.Rotation,1.35f);
+                    var at=p.Pos-p.Forward*1.62f;
+                    view.Mesh("plume",at,p.Rotation,new Vector3(.21f,.21f,.42f+zoom*2),0x71eeff);
+                    return;
+                }
                 Airframe(view,p.Ship,p.Pos,p.Rotation,1,t,Sat(p.Velocity.Length()/(p.Ship.Speed*1.48f)));
                 float length=.32f+zoom*1.63f+(p.Boosting?1.53f:0);
                 for(int j=-1;j<=1;j++)

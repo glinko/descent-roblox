@@ -14,6 +14,8 @@ partial class Run
     static void Main(string[] args)
     {
         if(Array.IndexOf(args,"--path")>=0){CheckFullRoute();return;}
+        CheckOrbit();
+        if(Array.IndexOf(args,"--orbit")>=0)return;
         CheckSplit();
         if(Array.IndexOf(args,"--split")>=0)return;
         CheckReflection();

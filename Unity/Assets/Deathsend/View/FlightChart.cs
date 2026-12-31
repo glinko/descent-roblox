@@ -170,6 +170,12 @@ namespace Deathsend
             foreach(var gate in game.Portals)Node(Project(gate.At),6,gate.Live?0xbb91ffu:Muted);
             foreach(var bay in map.Secrets)if(bay.Open)Node(Project(bay.Cache),4,Green);
             if(game.Partner)Node(Project(game.Friend),4,0x73a8ff);
+            if(game.Orbit && game.StoryPoint>0)
+            {
+                for(int i=0;i<3;i++)if((game.Signals&(1<<i))!=0 && !game.Profile.Atlas.Rescued(i))Node(Project(Level.Beacons[i]),6,0xff8643);
+                Node(Project(Level.BlackBox),5,Gold);Node(Project(Level.ReceiverDish),6,Green);
+                if(game.StoryPoint>=3){Node(Project(Level.BoreNorth),5,White);Node(Project(Level.BoreSide),5,Gold);}
+            }
             if(game.MirrorRun)foreach(var knot in Level.Knots)Node(Project(knot),4,White);
             if(game.Maker)foreach(var t in game.Targets)if(t.Alive)Node(Project(t.Pos),t.Guard==null?6:3,Gold);
             if(game.Smelting)

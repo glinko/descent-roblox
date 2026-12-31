@@ -165,7 +165,7 @@ Shader "Deathsend/FlightSurface"
                     result+=float3(.02,.22,.25)*rail*_Sector.w*(.45+.45*sin(p.z*.15-_Sector.y*3.5));
                 }
                 float3 fog=_Mode==5?float3(.043,.108,.145):float3(.047,.09,.15);
-                return float4(lerp(result+emissive,fog,smoothstep(27,176,len/(_Sector.w>1.5?2.55:1))*.94),1);
+                return float4(lerp(result+emissive,fog,smoothstep(27,176,len/(_Sector.w>2.5?7.5:_Sector.w>1.5?2.55:1))*.94),1);
             }
             ENDCG
         }

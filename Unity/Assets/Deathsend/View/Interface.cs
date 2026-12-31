@@ -97,7 +97,7 @@ namespace Deathsend
                 T($"КОРПУС  0{s.Index+1}   /   06",51,y+18,15,ship.Tint,0,true);
                 T(ship.Name,51,y+45,ship.Name.Length>13?21:27,White,0,true);
                 var part=campaign?mind.Installed(s.Index):Module.Empty;
-                T(part==Module.Empty?ship.Class:Continuity.PartName(part)+"   /   ON",51,y+81,17,part==Module.Empty?Muted:Cyan);
+                T(s.BayShell>0?"ОБЛИК    /    "+Devices.Bodies[s.BayShell]:part==Module.Empty?ship.Class:Continuity.PartName(part)+"   /   ON",51,y+81,17,part==Module.Empty?Muted:Cyan);
                 int speed=(int)Round(ship.Speed*(campaign && mind.HasBoost(s.Index)?1.12f:1));
                 Meter("СКОРОСТЬ",speed+" м/с",speed/70f,51,y+120,253,ship.Tint);
                 Meter("МАНЁВР",ship.Agility+"°/с",ship.Agility/200f,51,y+163,253,ship.Tint);
@@ -517,6 +517,13 @@ namespace Deathsend
             if(game.Silent)QuietHud(s,ui);
             if(game.Story)StoryHud(s,ui);
             if(game.Analysing)ScanHud(s,ui);
+            if(game.Fault!=Failure.Sound)
+            {
+                R(w-305,123,279,66,Ink,.95f);
+                T(game.FaultName+"   /   СБОЙ",w-165,130,15,Red,.5f,true);
+                T("X + U     Ремонт     2 с",w-165,154,15,White,.5f);
+                R(w-305,186,279*game.PatchTicks/240f,3,Cyan);
+            }
             if(game.Listening)Receiver(s,ui);
             if(game.Cooling)CoolingHud(s,ui);
             if(game.FullThrust)

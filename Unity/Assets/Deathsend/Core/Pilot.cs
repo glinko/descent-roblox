@@ -57,7 +57,7 @@ namespace Deathsend
         public Vector2 Look; // angular displacement in radians during this step
         public WingOrder Order;
         public float Roll;
-        public bool Fire, Salvo, Boost, Brake, Scan, Repair, Activate, SlotA, SlotB;
+        public bool Fire, Salvo, Boost, Brake, Scan, Fix, Repair, Activate, SlotA, SlotB;
     }
 
     public sealed class Pilot

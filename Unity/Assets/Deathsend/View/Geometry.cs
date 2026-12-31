@@ -83,6 +83,7 @@ namespace Deathsend
         }
         public static List<Geometry> Build(Level l)
         {
+            if(l.World==Region.OriginMind)return SpaceShell(l);
             if(l.World==Region.Silence)return QuietShell(l);
             if(l.World==Region.Iris)return IrisShell(l);
             var wall=new Geometry{Texture="steel-panels-dark"};

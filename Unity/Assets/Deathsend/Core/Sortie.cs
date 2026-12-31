@@ -183,11 +183,12 @@ namespace Deathsend
             var before=P.Pos;
             if(cmd.Activate && SystemsEnabled)Activate();
             if(SystemsEnabled)TickKit(cmd);
-            P.Step(Map,cmd,dt,Thrust*(Using(Ability.Surge)?1.38f:1));
+            ServiceModule(cmd);
+            P.Step(Map,cmd,dt,Motor*Thrust*(Using(Ability.Surge)?1.38f:1));
             if(Story)StepStory(before,cmd);
             if(DecoyLive)AdvanceDecoy();
             if(Escorting)FlyCourier(cmd.Order);
-            if(Partner)FlyFriend(cmd.Order);
+            if(Partner){FlyFriend(cmd.Order);AssistPilot();}
             if(Free && Profile!=null)
             {
                 SalvageRoom(cmd.Repair);
@@ -201,7 +202,7 @@ namespace Deathsend
             if(Prism)StepIris();
             Target hit=Inspect();
             if(cmd.Scan || Analysing)ScanField(cmd.Scan);
-            if(P.Gun.Step(cmd.Fire && !Racing, !HotMetal || Ticks%2==0))
+            if(P.Gun.Step(cmd.Fire && !Racing, (!HotMetal && !Burnt) || Ticks%2==0))
             {
                 if(Smelting)AddHeat(.017f);
                 veilUntil=0;LaserEnd=Aim; Beam=.065f; Audio?.Invoke(Cue.Laser);
@@ -271,7 +272,7 @@ namespace Deathsend
                 if(contact<dist) { dist=contact; first=t; }
                 Vector3 delta=t.Pos-P.Pos;
                 float dot=Vector3.Dot(Unit(delta),dir);
-                if((!Maker || !Insulated(t)) && (!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
+                if((!Blind || delta.LengthSquared()<32*32) && (!Maker || !Insulated(t)) && (!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
                 { Lock=t; best=dot; }
             }
             if(Map.World==Region.Sector && (Free || !Reactor.Alive || Custom))
@@ -328,6 +329,7 @@ namespace Deathsend
                 if(damage<=0){Audio?.Invoke(Cue.Shield);return;}
             }
             float shield=Min(damage,P.Shield);
+            DamageModule(damage-shield);
             P.Shield-=shield; P.Armor=Max(0,P.Armor-(damage-shield));
             if(LoadedRun)record.Damage+=(int)damage;
             Hurt=.28f; Audio?.Invoke(shield>0?Cue.Shield:Cue.Hull);

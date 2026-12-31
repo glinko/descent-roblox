@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Atlas, Rig, Notes, Stories, Next, Previous, Wing, Body;
+        public bool Atlas, Rig, Mayday, Notes, Stories, Next, Previous, Wing, Body;
         public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
@@ -76,6 +76,7 @@ namespace Deathsend
         public FlightChart Chart {get;private set;}
         public bool HasMap=>Room==null && Game!=null && Game.Map.Tunnels.Count>0;
         public Action<Cue> Play;
+        public int BayShell=>StoryChosen || Free?Profile.Atlas.PersonalHull:0;
         public Hull Hull => Hull.All[Index];
         int reserved;
         public bool CanPlan=>(Choice==Activity.Haul || Choice==Activity.Campaign && Profile.Gateway && !Profile.Active) && Hull.Hold>1;
@@ -275,7 +276,7 @@ namespace Deathsend
                 if(Briefing && (f.Back || f.FocusLost || f.Chart || f.Action))CloseMap();
                 else if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
                 else if(f.Chart || f.Action)Resume();
-                else if(f.Tab && (Game.Smelting || Game.CanSelectShaft || Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
+                else if(f.Tab && (Game.Orbit || Game.Smelting || Game.CanSelectShaft || Game.CanSwitchChoir || Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
                 else Chart.Turn(f);
             }
             else if(mode==ScreenMode.ConfirmLoss)
@@ -345,6 +346,7 @@ namespace Deathsend
                 if(f.Camera) Cockpit=!Cockpit;
                 if(f.Cargo) Game.CycleLoad();
                 if(f.Tab) Game.ToggleRoute();
+                if(f.Mayday)Game.TuneSOS();
                 if(f.Reset && Free) Game.ResetFlight();
                 var cmd=f.Controls;
                 waitForRelease&=f.Held;

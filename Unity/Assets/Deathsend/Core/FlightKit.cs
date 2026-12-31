@@ -83,7 +83,7 @@ namespace Deathsend
                     Burst(P.Pos,0xc089ff,19,10);P.Pos+=P.Forward*length;P.Velocity=Vector3.Zero;
                     break;
                 case Tool.Menders:
-                    if(P.Armor>=P.Ship.Armor){Say("Корпус цел");return;}
+                    if(P.Armor>=P.Ship.Armor && Fault==Failure.Sound){Say("Корпус цел");return;}
                     mendUntil=Ticks+(plus?50:30)*24;break;
                 case Tool.Snare:
                     float d=Map.Ray(P.Pos,P.Forward,32);

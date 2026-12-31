@@ -26,6 +26,7 @@ namespace Deathsend
             if(f.Action)SetTool((Tool)(ToolId+1));
             if(f.Erase)SetTool(Tool.None);
             if(f.Wing)SwitchWing();
+            if(f.Reset)Profile.Atlas.CyclePrototype();
             if(f.Body && Profile.Child!=0)Profile.Atlas.NextBody();
         }
     }
@@ -72,8 +73,8 @@ namespace Deathsend
                 }
                 Key(ox+22,y+300,350,40,"Снять из слота "+(s.Socket+1),()=>s.SetTool(Tool.None),false,s.RigLocked);
                 Label(s.RigLocked?"Корпус уже в рейсе":"Установки хранятся на корпусе",ox+22,y+373,17,Gold,true);
-                Label("В гонках и сетевых дуэлях",ox+22,y+413,16);
-                Label("внешние системы отключены.",ox+22,y+437,16);
+                Key(ox+22,y+406,350,42,a.PersonalHull==0?"R    Облик    /    Заводской":"R    Облик    /    "+Devices.Bodies[a.PersonalHull],a.CyclePrototype,false,(a.Recovered&292)==0);
+                Label("Облик для разведки и главы II",ox+22,y+460,15,Muted);
                 Label("Уровень II дают чертежи из тайников.",ox+22,y+486,16,Muted);
                 float x=ox+434;
                 Label("02    /    МОДУЛИ     •     СЛОТ "+(s.Socket+1),x,y+20,14,Cyan,true);
@@ -96,7 +97,7 @@ namespace Deathsend
                 Box(x,y+129,294,5,0x254058);Box(x,y+129,294*Min(1,a.XP/60f),5,Cyan);
                 Key(x,y+160,294,45,child && a.Wing?"B     В КРЫЛЕ":"B     В ДОКЕ",s.SwitchWing,child&&a.Wing,!child);
                 Key(x,y+216,294,45,"V     "+Devices.Bodies[a.Body],a.NextBody,false,!child|| (a.Recovered&292)==0);
-                Label("Вылеты   /   разведка и бой",x,y+290,16);
+                Label(a.WingMood+"    /    Доверие "+a.Pact,x,y+290,16,Gold);
                 Label("1    Следовать     2    Ждать",x,y+325,16);
                 Label("Грузов доставлено    "+a.Delivered,x,y+360,16);
                 Label(a.Cargo>0?"Образец   /   Шлюз "+Devices.Origin(a.Cargo):"Забирает образцы из тайников",x,y+386,15,Cyan);

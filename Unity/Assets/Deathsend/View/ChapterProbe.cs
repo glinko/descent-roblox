@@ -60,6 +60,15 @@ namespace Deathsend
             }
             if(n>=3200 || !s.InFlight)throw new InvalidOperationException($"{g.Kind} stalled {g.StoryPoint} {g.P.Pos} -> {g.Hint} {g.Goal} {g.Lock?.Type} t={g.Time}");
             for(int i=0;i<8 && s.InFlight;i++)Input(FlyStory(g));
+            if(g.Orbit)
+            {
+                if(g.StoryPoint==1 && g.P.Pos.Z> -218)Capture("orbit-sky");
+                if(g.Diversion)Capture("orbit-sos");
+                if(g.StoryPoint==2 && g.P.Pos.Z>40 && !g.Diversion)Capture("orbit-rock");
+                if(g.StoryPoint==2 && Distance(g.P.Pos,Level.ReceiverDish)<58)Capture("orbit-array");
+                if(g.StoryPoint==5)Capture("orbit-first");
+                if(g.StoryPoint==6 && !s.Cockpit)Input(new Frame{Camera=true});
+            }
             if(g.Split)
             {
                 if(g.AtWindow && g.ReadingWindow>94)Capture("split-window");

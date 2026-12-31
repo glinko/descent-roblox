@@ -13,7 +13,7 @@ namespace Deathsend
         bool ChapterStarted=>Chapters!=0 || ChapterPoint!=0;
         public bool DeliveredParcel=>Chapters>0 || ChapterPoint>0;
         static bool ValidChapter(int completed,int point)=>
-            completed==0?Sortie.ValidReturn(point):completed==1?point>=0 && point<=5:completed==2?point>=0 && point<=3:completed==3?point>=0 && point<=2:completed==4?point>=0 && point<=4:completed==5?point>=0 && point<=4:completed==6 && point==0;
+            completed==0?Sortie.ValidReturn(point):completed==1?point>=0 && point<=5:completed==2?point>=0 && point<=3:completed==3?point>=0 && point<=2:completed==4?point>=0 && point<=4:completed==5?point>=0 && point<=4:completed==6?point>=0 && point<=6:completed==7 && point==0;
         public bool CanFly(Activity flight)=>HasParcel && flight>=Activity.ReturnFlight &&
             (int)flight-(int)Activity.ReturnFlight<=Chapters;
         internal bool SaveChapter(Activity flight,int point,bool finish=false)
@@ -37,11 +37,11 @@ namespace Deathsend
         public int SceneTicks {get;private set;}
         public float SceneTime=>SceneTicks*StepSeconds;
         public const int RecordDuration=120*16;
-        public string StoryMarker=>Split?SplitMark:MirrorRun?MirrorRunMark:Maker?MakerMark:Smelting?FurnaceMark:Duet?VoiceMarker:ReturnMarker;
-        public string StoryObjective=>StoryWriteFailed?"F   Повторить запись":Split?SplitText:MirrorRun?MirrorRunText:Maker?MakerText:Smelting?FurnaceText:Duet?VoiceGoalText:ReturnObjective;
-        public Vector3 StoryGoal=>Split?SplitGoal:MirrorRun?MirrorRunGoal:Maker?MakerGoal:Smelting?FurnaceGoal:Duet?VoiceGoal:ReturnGoal;
-        public string StoryResult=>Split?"FRACTURE   /   Опознана подпись Первородного":MirrorRun?"Зеркало   /   Уцелела запись первого раскола":Maker?"Чертёж найден   /   Все корабли создал Архитектор":Smelting?"Кузница   /   Канал Архитектора открыт":Duet?"Восстановлен канал FURNACE":"Архив 427   /   "+Profile.Code;
-        public string StoryLabel=>Split?SplitLabel:MirrorRun?MirrorRunLabel:Maker?MakerLabel:Smelting?FurnaceLabel:Duet?"ГОЛОС   /   "+(StoryPoint+1)+" ИЗ 6":ReturnLabel;
+        public string StoryMarker=>Orbit?OrbitMark:Split?SplitMark:MirrorRun?MirrorRunMark:Maker?MakerMark:Smelting?FurnaceMark:Duet?VoiceMarker:ReturnMarker;
+        public string StoryObjective=>StoryWriteFailed?"F   Повторить запись":Orbit?OrbitText:Split?SplitText:MirrorRun?MirrorRunText:Maker?MakerText:Smelting?FurnaceText:Duet?VoiceGoalText:ReturnObjective;
+        public Vector3 StoryGoal=>Orbit?OrbitGoal:Split?SplitGoal:MirrorRun?MirrorRunGoal:Maker?MakerGoal:Smelting?FurnaceGoal:Duet?VoiceGoal:ReturnGoal;
+        public string StoryResult=>Orbit?"Сохранён первый голос   /   Три пути к ядру":Split?"FRACTURE   /   Опознана подпись Первородного":MirrorRun?"Зеркало   /   Уцелела запись первого раскола":Maker?"Чертёж найден   /   Все корабли создал Архитектор":Smelting?"Кузница   /   Канал Архитектора открыт":Duet?"Восстановлен канал FURNACE":"Архив 427   /   "+Profile.Code;
+        public string StoryLabel=>Orbit?OrbitLabel:Split?SplitLabel:MirrorRun?MirrorRunLabel:Maker?MakerLabel:Smelting?FurnaceLabel:Duet?"ГОЛОС   /   "+(StoryPoint+1)+" ИЗ 6":ReturnLabel;
         public string StoryRadio {get;private set;}="";
         public int RadioEnd {get;private set;}
         public bool Speaking=>Ticks<RadioEnd;
@@ -54,16 +54,16 @@ namespace Deathsend
             if(Profile==null || !Profile.CanFly(Kind))throw new InvalidOperationException("Chapter locked");
             StoryPoint=ChapterNumber==Profile.Chapters?Profile.ChapterPoint:0;
             State=Phase.Contract;
-            if(Maker)StartMaker();else if(MirrorRun)StartMirrorRun();else if(Split)StartSplit();else if(Smelting)StartFurnace();else if(Duet)StartVoice();else StartReturn();
+            if(Maker)StartMaker();else if(MirrorRun)StartMirrorRun();else if(Split)StartSplit();else if(Orbit)StartOrbit();else if(Smelting)StartFurnace();else if(Duet)StartVoice();else StartReturn();
         }
         void StepStory(Vector3 before,Command cmd)
         {
-            if(Maker)StepMaker();else if(MirrorRun)StepMirrorRun();else if(Split)StepSplit();else if(Smelting)StepFurnace(before);else if(Duet)StepVoice(before);else Chase(before);
+            if(Maker)StepMaker();else if(MirrorRun)StepMirrorRun();else if(Split)StepSplit();else if(Orbit)StepOrbit();else if(Smelting)StepFurnace(before);else if(Duet)StepVoice(before);else Chase(before);
         }
-        void StoryRoute(){if(MirrorRun)PhaseLens();else if(Smelting)ChooseCooling();else if(ReturningHome)SwapLocks();}
+        void StoryRoute(){if(Orbit)SelectBore();else if(MirrorRun)PhaseLens();else if(Smelting)ChooseCooling();else if(ReturningHome)SwapLocks();}
         void AdvanceStory(Command cmd)
         {
-            if(Maker)AdvanceMaker(cmd);else if(MirrorRun)AdvanceMirrorRun(cmd);else if(Split)AdvanceSplit(cmd);else if(Smelting)AdvanceFurnace(cmd);else if(Duet)AdvanceVoice(cmd);else AdvanceReturn(cmd.Repair);
+            if(Maker)AdvanceMaker(cmd);else if(MirrorRun)AdvanceMirrorRun(cmd);else if(Split)AdvanceSplit(cmd);else if(Orbit)AdvanceOrbit(cmd);else if(Smelting)AdvanceFurnace(cmd);else if(Duet)AdvanceVoice(cmd);else AdvanceReturn(cmd.Repair);
         }
         bool RecordPoint(int point,Vector3 checkpoint)
         {
@@ -77,7 +77,10 @@ namespace Deathsend
         void FinishChapter()
         {
             StoryWriteFailed=!Profile.SaveChapter(Kind,0,true);
-            if(!StoryWriteFailed){State=Phase.Won;ShowingRecord=false;Audio?.Invoke(Cue.Spiral);}
+            if(!StoryWriteFailed)
+            {
+                if(Partner && !LoanWing && ChapterNumber<4)Profile.Atlas.AllyMoment(ChapterNumber);
+                State=Phase.Won;ShowingRecord=false;Audio?.Invoke(Cue.Spiral);}
         }
         void RunRecordScene(Command cmd)
         {
