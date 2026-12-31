@@ -9,7 +9,7 @@ namespace Deathsend
     {
         public static Geometry StarShell()
         {
-            var stars=new Geometry{Glow=true};
+            var stars=new Geometry{Texture="sky"};
             var r=new Random(427);
             float R()=>(float)r.NextDouble();
             for(int i=0;i<5200;i++)
@@ -17,7 +17,7 @@ namespace Deathsend
                 float a=R()*2*PI,y=i%3==0?(R()-.5f)*.22f:R()*2-1,rad=Sqrt(1-y*y);
                 var p=new Vector3(Cos(a)*rad,y,Sin(a)*rad);
                 var u=Unit(Vector3.Cross(p,Y));var v=Vector3.Cross(u,p);
-                float size=.91f+2.64f*Pow(R(),9);
+                float size=1.12f+2.10f*Pow(R(),9);
                 stars.Panel(p*1950,u*size,v*size,i%17==0?0xf4c492u:i%8==0?0x9ae4fau:i%4==0?0x597fc9u:0x334572u);
             }
             return stars;
@@ -45,6 +45,57 @@ namespace Deathsend
             }
             return g;
         }
+        public static Geometry OrbitalBands()
+        {
+            var bands=new Geometry{Texture="sky"};
+            // An inclined annulus in the XZ plane. The depth buffer hides the far arc.
+            float[] radii={1.21f,1.226f,1.28f,1.34f,1.37f,1.385f,1.42f,1.51f,1.535f,1.65f};
+            uint[] colours={0xd3b891,0x504957,0x75666a,0x938277,0xccac81,0x655759,0x3a3545,0x958277,0x453f50};
+            for(int i=0;i<128;i++)
+            {
+                var a=Rot(Y,i*360f/128).Apply(X);var b=Rot(Y,(i+1)*360f/128).Apply(X);
+                for(int j=0;j<colours.Length;j++)
+                {
+                    if(j==1 || j==6)continue;
+                    uint c=colours[j];
+                    var inner=a*radii[j];var outer=b*radii[j+1];
+                    bands.Tri(inner,a*radii[j+1],outer,c);bands.Tri(outer,b*radii[j],inner,c);
+                    bands.Tri(outer,a*radii[j+1],inner,c);bands.Tri(inner,b*radii[j],outer,c);
+                }
+            }
+            return bands;
+        }
+
+        // Smooth across the exposed edges of neighbouring cells. Both sides of an
+        // edge evaluate the same point. The collision face and tunnel mouth stay put.
+        static void StonePatch(Geometry g,Vector3 pt,Vector3 n,Vector3 u,Vector3 v,Random rng)
+        {
+            float R()=>(float)rng.NextDouble();
+            var centre=pt+u*(R()*8-4)+v*(R()*8-4)-n*(.4f+R()*2.4f);
+            Vector3 Axis(Vector3 a)
+            {
+                var radial=a-Level.RockCenter;
+                if(radial.LengthSquared()<75*75)return n;
+                return Unit(Vector3.Lerp(n,Unit(radial),.70f));
+            }
+            void Corner(Vector3 at,Vector3 face)
+            {
+                float fold=Sin(.045f*at.X+.026f*at.Z+Sin(at.Y*.043f)*1.73f);
+                float coal=Sin(.056f*at.Y-.031f*at.Z+.2f*fold);
+                uint tone=fold+.5f*coal>.47f?0x9d8573u:coal>.4f?0x72707du:0x756860u;
+                int ix=g.Vertices.Count;
+                g.Add(at,Unit(Axis(at)+face*.21f),Vector2.Zero,tone);
+                g.Index(ix);
+            }
+            for(int i=0;i<4;i++)
+            {
+                var a=pt-u*10-v*10;var b=pt+u*10-v*10;
+                var face=Unit(Vector3.Cross(b-a,centre-a));
+                Corner(a,face);Corner(b,face);Corner(centre,face);
+                (u,v)=(v,-u);
+            }
+        }
+
         static List<Geometry> SpaceShell(Level l)
         {
             var skin=new Geometry{Texture="basalt"};var gate=new Geometry{Texture="steel-panels-dark"};
@@ -72,15 +123,7 @@ namespace Deathsend
                 else if(Level.InCrag(outside))
                 {
                     if(skin.Vertices.Count>54000){skin=new Geometry{Texture="basalt"};list.Add(skin);}
-                    // The jagged centre lies behind the collision plane. Shared corners never crack.
-                    var apex=pt-n*(.3f+(float)rng.NextDouble()*3.6f);
-                    for(int i=0;i<4;i++)
-                    {
-                        var a=pt-u*10-v*10;var b=pt+u*10-v*10;
-                        var mid=Vector3.Lerp(apex,(a+b)*.5f,.54f)+u*(float)rng.NextDouble()-n*.74f;
-                        skin.Tri(a,b,mid,0x816455);skin.Tri(b,apex,mid,0x514053);skin.Tri(apex,a,mid,0x886e58);
-                        (u,v)=(v,-u);
-                    }
+                    StonePatch(skin,pt,n,u,v,rng);
                 }
             }
             for(int i=0;i<18;i++)
@@ -99,7 +142,10 @@ namespace Deathsend
             float t=g.Time;
             void Halo(Vector3 a,Vector3 n,float size,uint c)=>v.Mesh("ring",a,Face(n),new Vector3(size),c);
             v.Mesh("stars",s.Eye,Rot(Z,27),Vector3.One);
-            v.Mesh("planet2",s.Eye+new Vector3(-442,302,1120),Rot(Z,-17)*Rot(Y,t*.65f),new Vector3(374));
+            var giant=s.Eye+new Vector3(948,417,650);
+            var tilt=Rot(Z,-23)*Rot(X,3);
+            v.Mesh("giant6",giant,tilt*Rot(Y,t*.41f),new Vector3(284));
+            v.Mesh("bands",giant,tilt,new Vector3(284));
             v.Mesh("planet3",s.Eye+new Vector3(580,120,-810),Rot(Y,t*.3f),new Vector3(139));
             for(int i=0;i<3;i++)
             {

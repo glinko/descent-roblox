@@ -1,5 +1,6 @@
 """Package the verified Unity player from VerifyDeathsend.ps1 and check the extracted files."""
 import hashlib
+import os
 from pathlib import Path
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -48,8 +49,16 @@ def package(archive):
     with ZipFile(archive) as z:
         if set(z.namelist()) != set(files) or len(z.namelist()) != len(files):
             raise ValueError("Archive inventory mismatch")
+        # Finish writing the entire tree before validating the copy the player opens.
+        for entry in files:
+            path = dest / entry
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as target:
+                target.write(z.read(entry))
+                target.flush()
+                os.fsync(target.fileno())
         for entry, expected in files.items():
-            if hashlib.sha256(Path(z.extract(entry, dest)).read_bytes()).digest() != expected:
+            if hashlib.sha256((dest / entry).read_bytes()).digest() != expected:
                 raise ValueError(f"Extracted file differs from original: {entry}")
     print(f"Checked {len(files)} extracted files ({archive.stat().st_size:,} bytes compressed)")
 

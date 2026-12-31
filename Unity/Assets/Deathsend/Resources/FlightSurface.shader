@@ -90,6 +90,15 @@ Shader "Deathsend/FlightSurface"
                     col=lerp(col,col.bgr*float3(1.1,.95,.91),smoothstep(.49,.64,bed.b)*.48);
                     emissive=lerp(float3(.03,.63,.67),float3(.95,.33,.08),step(col.b,col.r))*crystal*.90;
                     spec=.05+crystal*.5;rough=.65;
+                    if(_Sector.w>2.5)
+                    {
+                        // Keep broad shelves visible beyond the range of the local rock detail.
+                        float2 strata=float2(p.x*.21+p.z*.13,p.y*.48-p.x*.16);
+                        float ridge=tex2D(_MainTex,strata+bed.bg*.051).b;
+                        float ledge=smoothstep(.27,.74,ridge+grit.b*.12);
+                        col*=lerp(float3(.54,.56,.67),float3(1.26,1.19,1.08),ledge);
+                        emissive*=.4+.5*detailFade;
+                    }
                     if(_Sector.x<-.5)
                     {
                         float3 q=i.world;

@@ -112,6 +112,8 @@ namespace Deathsend
                 Add(Stage.RelicKey(i,true),Stage.Relic(i,true));
             }
             Add("stars",Geometry.StarShell());Add("dish",Geometry.OrbitalArray());
+            Add("giant6",Stage.Planet(0));Add("bands",Geometry.OrbitalBands());
+            Add("ark",Geometry.Ark(false));Add("ark-lit",Geometry.Ark(true));
             Add("die",Geometry.CrownWheel(false));Add("die-lit",Geometry.CrownWheel(true));
             Add("forge-ram",Geometry.Ram());
             Add("service-fan",Geometry.Impeller(false));Add("impeller-lit",Geometry.Impeller(true));
@@ -262,7 +264,7 @@ namespace Deathsend
                 var orbits=Resources.Load<Shader>("Atlas");
                 if(orbits==null || !orbits.isSupported)throw new InvalidOperationException("Missing atlas material");
                 mat.shader=orbits;
-                mat.SetFloat("_Body",key=="nebula"?-2:key=="sky"?-1:key[key.Length-1]-'0');
+                mat.SetFloat("_Body",g.Texture=="nebula"?-2:g.Texture=="sky"?-1:key[key.Length-1]-'0');
             }
             else if(g.Glow)mat.SetFloat("_Mode",3);
             else if(g.Texture=="sonar" || g.Texture=="partition")

@@ -15,7 +15,20 @@ partial class Run
         g.P.Pos=Level.BlackBox;g.Step(new Command{Repair=true});
         g.P.Pos=Level.ReceiverDish;g.Step(new Command{Repair=true});g.ToggleRoute();
         Require(g.SideBore && g.Goal==Level.BoreSide && g.Map.Trace(g.P.Pos,Level.Throne)>0,"alternate entrance");
-        foreach(var m in Geometry.Build(g.Map))Require(m.Vertices.Count<65536,"mesh limit");
+        var meshes=Geometry.Build(g.Map);
+        meshes.Add(Geometry.StarShell());meshes.Add(Geometry.OrbitalBands());
+        meshes.Add(Geometry.Ark(false));meshes.Add(Geometry.Ark(true));
+        foreach(var m in meshes)
+        {
+            Require(m.Vertices.Count>0 && m.Vertices.Count<65536 && m.Normals.Count==m.Vertices.Count,"mesh limit");
+            for(int i=0;i<m.Vertices.Count;i++)
+            {
+                var n=m.Normals[i];
+                Require(n.LengthSquared()>.99f && n.LengthSquared()<1.01f,"unit normals");
+                if(m.Texture=="sky" && m.Vertices[i].LengthSquared()>1000000)
+                    Require(System.Numerics.Vector3.Dot(n,m.Vertices[i])<0,"stars must face the camera");
+            }
+        }
         g.P.Pos=Level.BoreSide;g.Step(default);
         Require(g.StoryPoint==4 && g.SideBore,"side entry");
         for(int ship=0;ship<6;ship++)VerifyChapter(ship,6);

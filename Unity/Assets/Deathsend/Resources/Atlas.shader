@@ -52,6 +52,20 @@ Shader "Deathsend/Atlas"
                 float sun=dot(n,normalize(float3(-.75,1,-.29)));
                 float land=mist(local*3+_Body*10);
                 float grain=cloud(local*20);
+                if(_Body>5.5)
+                {
+                    // A sunlit cloud deck on the far side of A-17, distinct from the chart icons.
+                    float lat=local.y+.023*(grain-.5)+.058*(land-.5);
+                    float storm=cloud(local*float3(7,42,7)+land*3.8);
+                    float stripes=.5+.5*sin(lat*58+storm*2.6+land);
+                    float3 deep=lerp(float3(.102,.245,.41),float3(.31,.67,.81),land);
+                    float3 band=lerp(deep,float3(.97,.69,.45),smoothstep(.15,.30,abs(lat))*(.57+.31*stripes));
+                    float wisps=smoothstep(.54,.83,storm+.084*stripes+.11*sin(lat*19));
+                    float3 gas=lerp(band,float3(.98,.91,.81),wisps*.77);
+                    float day=smoothstep(-.19,.73,sun);
+                    float air=pow(rim,3)*(.24+.84*day);
+                    return float4(gas*(.09+.98*day)+float3(.19,.66,1)*air+float3(.012,.025,.062),1);
+                }
                 float3 c=i.color.rgb;
                 float albedo=.29+land*.65+grain*.19;
                 float3 hot=0;

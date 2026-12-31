@@ -106,7 +106,7 @@ namespace Deathsend
             }
             if(g.Orbit)
             {
-                if(g.StoryPoint==1 && g.P.Pos.Z> -218)Capture("orbit-sky");
+                if(g.StoryPoint==1 && g.P.Pos.Z> -174)Capture("orbit-sky");
                 if(g.Diversion)Capture("orbit-sos");
                 if(g.StoryPoint==2 && g.P.Pos.Z>40 && !g.Diversion)Capture("orbit-rock");
                 if(g.StoryPoint==2 && Distance(g.P.Pos,Level.ReceiverDish)<58)Capture("orbit-array");

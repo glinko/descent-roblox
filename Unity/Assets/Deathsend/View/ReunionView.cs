@@ -4,6 +4,58 @@ using static Deathsend.V;
 using static System.MathF;
 namespace Deathsend
 {
+    public sealed partial class Geometry
+    {
+        // A single batched hull and a signal layer for each ark. The underside
+        // stays clear for the player's approach from either end of the shaft.
+        public static Geometry Ark(bool lit)
+        {
+            var g=new Geometry{Glow=lit};
+            const uint hull=0xa5aec3,spine=0x546281,steel=0x697690,white=0xffffff,bronze=0xc98e55;
+            Vector3 at=Y*17;
+            if(!lit)
+            {
+                g.Rod(at-X*18,at+X*18,1.8f,steel,8);
+                g.Rod(at-Z*19,at+Z*17,3.6f,spine,10);
+                g.Rod(at-Z*21,at-Z*14,1.2f,hull,10,4);
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    g.Rod(at+X*(17*sign),at+Y*7+Z*7,1,bronze);
+                    g.Rod(at+X*(9*sign)-Z*4,at+Y*6-Z*9,.75f,steel);
+                    g.Rod(at+Y*5+X*(1.7f*sign),at+Y*7+Z*10+X*(1.7f*sign),1.75f,hull,6);
+                }
+            }
+            for(int j=-2;j<=2;j++)
+            {
+                float len=16-Abs(j)*2;
+                var p=Y*11+X*(j*7);
+                if(!lit)
+                {
+                    g.Rod(p+Y*6,p,.98f,bronze,6);
+                    g.Rod(p-Z*len,p+Z*len,2.9f,j%2==0?spine:steel,10);
+                    g.Rod(p-Z*(len+3),p-Z*len,1.3f,hull,10,2.9f);
+                    g.Rod(p+Z*len,p+Z*(len+3),2.9f,bronze,10,1.97f);
+                    for(int k=-1;k<=1;k++)
+                    {
+                        var z=Z*k*len*.64f;
+                        g.Rod(p+z-Z*len*.24f,p+z+Z*len*.24f,3.1f,hull,10);
+                        g.Ring(p+z,Z,3.09f,.22f,steel,10);
+                    }
+                }
+                else
+                {
+                    g.Ring(p+Z*(len+3),Z,1.77f,.32f,white,12);
+                    g.Ring(p-Z*(len+3),Z,1.27f,.17f,white,12);
+                    for(int k=-3;k<=3;k++)
+                    {
+                        var q=p+Z*(k*2.45f)-Y*3.1f;
+                        g.Rod(q-X*.62f,q+X*.62f,.17f,white,4);
+                    }
+                }
+            }
+            return g;
+        }
+    }
     public static partial class Stage
     {
         static uint ColourOf(Ending e)=>e==Ending.Union?0x5cf2ffu:e==Ending.Freedom?0xffa354u:0xc493ffu;
@@ -28,13 +80,9 @@ namespace Deathsend
                 var a=i==0?Level.ArkOne:Level.ArkTwo;
                 if(Distance(a,p.Pos)>180)continue;
                 uint c=g.StoryPoint>i?0x63fcd8u:0xf0ad4au;
-                for(int j=-2;j<=2;j++)
-                {
-                    var b=a+X*j*7+Y*11;
-                    v.Mesh("iris-shell",b,Rot(Y,j*6),new Vector3(3,2,12),0x8397b1);
-                    v.Mesh("ring",b,Quaternion.Identity,new Vector3(3.26f),c);
-                    v.Mesh("orb",b-Z*11,Quaternion.Identity,new Vector3(1.6f),c);
-                }
+                var dock=Rot(Y,i==0?24:-24);
+                v.Mesh("ark",a,dock,Vector3.One);
+                v.Mesh("ark-lit",a,dock,Vector3.One,c);
                 v.Mesh("offset-wire",a,Rot(Y,t*52),new Vector3(3),c);
             }
             if(g.StoryPoint<2)return;
