@@ -7,8 +7,8 @@ using static Deathsend.V;
 namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
-    public enum Cue { Laser, Hit, Shield, Hull, Radio, System }
-    public enum Actor { Relay, Drone, Sentry, Core }
+    public enum Cue { Laser, Hit, Shield, Hull, Radio, System, Fork, Crown, Spiral, Answer }
+    public enum Actor { Relay, Drone, Sentry, Core, Listener }
     public sealed class Target
     {
         public Actor Type;
@@ -16,7 +16,7 @@ namespace Deathsend
         public float Radius,Hp,MaxHp,Flash;
         public Guard Guard;
         public bool Alive => Hp>0;
-        public bool Hostile => Type==Actor.Drone || Type==Actor.Sentry;
+        public bool Hostile => Type==Actor.Listener || Type==Actor.Drone || Type==Actor.Sentry;
         public Target(Actor type,Vector3 pos,float hp,float r)
         {Type=type; Pos=Home=pos; MaxHp=Hp=hp; Radius=r;}
     }
@@ -58,6 +58,7 @@ namespace Deathsend
         public static readonly Vector3 Recorder=new Cell(1,3,3).Center;
         public void ToggleRoute()
         {
+            if(Listening){TuneNext();return;}
             if(Cooling){SwitchFeed();return;}
             if(Shifting){ChooseShiftPath();return;}
             if(LoadedRun)
@@ -109,7 +110,8 @@ namespace Deathsend
             Reactor=new Target(Actor.Core,Level.Core,420,Level.CoreRadius);
             if(Cooling || (Map?.World==Region.Sector && !Paired && Kind!=Activity.Deathmatch))
                 ConfigureSector();
-            if(Cooling)StartCooling();
+            if(Listening)StartSignal();
+            else if(Cooling)StartCooling();
             else if(Shifting || Sprint)StartShift();
             else if(Escorting)StartEscort();
             else if(Drill)StartDrill(cargo);
@@ -178,6 +180,7 @@ namespace Deathsend
             if(LoadedRun)CheckDetector(before);
             for(int i=0;i<Sparks.Length;i++) if(Sparks[i].Life>0) { Sparks[i].Life-=dt; Sparks[i].Point+=Sparks[i].Velocity*dt; }
             StepSecurity();
+            if(Listening)StepListener();
             Target hit=Inspect();
             if(P.Gun.Step(cmd.Fire && !Racing))
             {
@@ -261,6 +264,7 @@ namespace Deathsend
         void Damage(Target t,float damage,Vector3 at)
         {
             if(t==Reactor && State!=Phase.Reactor) {Say("Защита активна. Отключите узлы");return;}
+            if(t.Type==Actor.Listener && !CoreOpen){Burst(at,0xa0bdff,4,8);return;}
             t.Guard?.Hit(this,t);
             t.Hp=Max(0,t.Hp-damage); t.Flash=.095f; Confirm=.13f;
             Audio?.Invoke(Cue.Hit);

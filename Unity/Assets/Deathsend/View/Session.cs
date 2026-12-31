@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Network, Erase, Location, Haul, Escort, Shift, Cooling;
+        public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal;
     }
     public sealed partial class Session
     {
@@ -36,15 +36,22 @@ namespace Deathsend
             else if(Free)Landscape=Landscape==Region.Sector?Region.Hollow:Landscape==Region.Hollow?Region.Nexus:Region.Sector;
         }
         public bool Briefing {get;private set;}
+        int tuned=-1;
+        void ApplyTuning()
+        {
+            if(!Game.CanTune || tuned<0 || Game.Logged(tuned))return;
+            for(int j=0;j<3 && Game.Channel!=tuned;j++)Game.ToggleRoute();
+        }
         public void Brief()
         {
-            if(Mode!=ScreenMode.Bay || Choice!=Activity.Cooling)return;
-            Game=new Sortie(Hull,Choice,Profile);
+            if(Mode!=ScreenMode.Bay || (Choice!=Activity.Cooling && Choice!=Activity.Resonance))return;
+            Game=new Sortie(Hull,Choice,Profile);ApplyTuning();
             Briefing=true;Chart=new FlightChart(Game,null,true);Mode=ScreenMode.Map;
         }
         public void CloseMap()
         {
             if(!Briefing){Resume();return;}
+            if(Game.Listening)tuned=Game.Channel;
             Briefing=false;Chart=null;Game=null;Mode=ScreenMode.Bay;
         }
         public bool ShiftSelected=>Choice==Activity.Shift || Choice==Activity.Evacuation;
@@ -175,10 +182,11 @@ namespace Deathsend
             if(Choice==Activity.Evacuation && !Profile.RecorderSaved){Choose(Activity.Shift);return;}
             if(Choice==Activity.Escort && Profile.Escort.Active)Index=Profile.Escort.Model;
             Save(); Game=new Sortie(Hull,Choice,Profile,false,Free?Landscape:Rift?Region.Rift:Region.Circuit,Planned); boostFov=0;
+            ApplyTuning();tuned=-1;
             Game.Audio=cue=>{if(!Quiet)Play?.Invoke(cue);};
             Resume(); Camera();
         }
-        internal void RefreshChart()=>Chart=new FlightChart(Game,Chart);
+        internal void RefreshChart()=>Chart=new FlightChart(Game,Chart,Briefing);
         public void Resume()
         {
             Chart=null;pendingOrder=WingOrder.None;
@@ -243,7 +251,7 @@ namespace Deathsend
                 if(Briefing && (f.Back || f.FocusLost || f.Chart || f.Action))CloseMap();
                 else if(f.Back || f.FocusLost){Mode=ScreenMode.Pause;Chart=null;}
                 else if(f.Chart || f.Action)Resume();
-                else if(f.Tab && !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert)){Game.ToggleRoute();RefreshChart();}
+                else if(f.Tab && (Game.CanTune || !Briefing && (Game.Cooling || Game.LoadedRun || Game.CanDivert))){Game.ToggleRoute();RefreshChart();}
                 else Chart.Turn(f);
             }
             else if(mode==ScreenMode.ConfirmLoss)
@@ -277,12 +285,13 @@ namespace Deathsend
                 if(f.Left || f.Right) Cycle(f.Left ? -1 : 1);
                 if(f.Cargo)CycleLoad();
                 if(f.Location)ChangeLocation();
+                if(f.Signal)Choose(Activity.Resonance);
                 if(f.Cooling)Choose(Activity.Cooling);
                 if(f.Shift)Choose(Activity.Shift);
                 if(f.Escort)Choose(Activity.Escort);
                 if(f.Haul)Choose(Activity.Haul);
-                if(f.Tab) Choose(Choice==Activity.Cooling?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
-                if(f.Chart && Choice==Activity.Cooling)Brief();
+                if(f.Tab) Choose(Choice==Activity.Resonance?Activity.Meltdown:ShiftSelected?Activity.Cooling:(Activity)((int)Choice+1));
+                if(f.Chart && (Choice==Activity.Cooling || Choice==Activity.Resonance))Brief();
                 else if(f.Action)
                 {
                     if(Choice==Activity.Campaign && !Profile.Unlocked)Choose(Activity.Racing);
@@ -301,7 +310,7 @@ namespace Deathsend
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Trial) && Game.State==Phase.Won)) Dock();
+                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Trial) && Game.State==Phase.Won)) Dock();
                 else if(f.Action) Launch();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;

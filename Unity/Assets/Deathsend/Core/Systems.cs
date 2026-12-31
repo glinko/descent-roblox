@@ -45,7 +45,8 @@ namespace Deathsend
         {
             public readonly GuardRole Role;
             public readonly Vector3 At;
-            public Echo(Target t){Role=t.Guard.Role;At=t.Pos;}
+            public readonly bool Alien;
+            public Echo(Target t){Alien=t.Type==Actor.Listener;Role=t.Guard?.Role??GuardRole.Warden;At=t.Pos;}
         }
         readonly Echo[] echoes=new Echo[12];
         int echoCount;
@@ -90,7 +91,7 @@ namespace Deathsend
                     echoCount=0;
                     foreach(var t in Targets)
                     {
-                        if(!t.Alive || t.Guard==null || Distance(t.Pos,source)>SonarRange)continue;
+                        if(!t.Alive || !t.Hostile || Distance(t.Pos,source)>SonarRange)continue;
                         // The HUD lists three contacts. Keep the nearest ones first, even
                         // when a late-spawned guard is closer than the original patrol.
                         int slot=echoCount;
@@ -101,7 +102,7 @@ namespace Deathsend
                         }
                         if(slot<echoes.Length)echoes[slot]=new Echo(t);
                         if(echoCount<echoes.Length)echoCount++;
-                        if(!t.Guard.Available)continue; // Keep pre-existing intercept orders.
+                        if(t.Guard==null || !t.Guard.Available)continue; // Keep pre-existing intercept orders.
                         t.Guard.Respond(new Sighting(source,Vector3.Zero,source,Ticks),false,default);
                     }
                     if(echoCount>0 && Sleeping)WakePatrol(false);

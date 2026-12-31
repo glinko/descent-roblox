@@ -15,7 +15,7 @@ namespace Deathsend
         readonly Dictionary<string,List<Part>> models=new Dictionary<string,List<Part>>();
         readonly Dictionary<string,Texture2D> textures=new Dictionary<string,Texture2D>();
         readonly List<string> airframes=new List<string>(2);
-        readonly AudioClip[] sounds=new AudioClip[6];
+        readonly AudioClip[] sounds=new AudioClip[(int)Cue.Answer+1];
         Session session;
         AudioSource source;
         Camera lens;
@@ -81,9 +81,13 @@ namespace Deathsend
             for(int i=0;i<ids.Length;i++) sounds[i]=LoadCue(ids[i]);
             sounds[(int)Cue.Radio]=RadioClick();
             sounds[(int)Cue.System]=SystemClick();
+            for(int i=0;i<4;i++)sounds[(int)Cue.Fork+i]=EchoPing(i);
+            Array.Fill(lastCueFrame,-1);
             session.Play=PlayEffect;
             props=new MaterialPropertyBlock();
             foreach(var g in Stage.BayGeometry())Add("bay",g);
+            Add("tines",Stage.Glyph(0));Add("corona",Stage.Glyph(1));Add("helix",Stage.Glyph(2));
+            Add("sepal",Stage.Sepal(false));Add("sepal-lit",Stage.Sepal(true));
             Add("shale",Stage.Shale());
             Add("impeller",Stage.Impeller());
             Add("welder",Stage.Welder());
@@ -100,7 +104,7 @@ namespace Deathsend
             if(review)BeginVerification();
         }
 
-        readonly int[] lastCueFrame={-1,-1,-1,-1,-1,-1};
+        readonly int[] lastCueFrame=new int[(int)Cue.Answer+1];
         void PlayEffect(Cue cue)
         {
             // Concurrent impacts can hit a single target within one rendered frame.
@@ -142,6 +146,31 @@ namespace Deathsend
             }
             var clip=AudioClip.Create("ship-system",data.Length,1,rate,false);
             clip.SetData(data,0);return clip;
+        }
+
+        // Non-musical transducer pulses. The delayed reflections distinguish
+        // the three survey heads. The contact replies with a descending rasp.
+        static AudioClip EchoPing(int band)
+        {
+            const int rate=22050;
+            bool alien=band==3;
+            var samples=new float[alien?15500:10000];
+            float start=alien?790:band==0?1190:band==1?690:450;
+            for(int tap=0;tap<4;tap++)
+            {
+                float delay=tap*(alien?.067f:.039f+band*.016f);
+                float gain=(alien?.41f:.55f)*Mathf.Pow(.47f,tap);
+                for(int k=(int)(delay*rate);k<samples.Length;k++)
+                {
+                    float t=(float)k/rate-delay;
+                    if(t<0)continue;
+                    float env=Mathf.Min(1,t*230)*Mathf.Exp(-(alien?7:14)*t);
+                    float phase=6.2831853f*start*t*(1-(alien?.83f:.29f)*t);
+                    samples[k]+=gain*env*(.7f*Mathf.Sin(phase)+.3f*Mathf.Sin(phase*1.712f+(alien?3.1f:0)*Mathf.Sin(t*90)));
+                }
+            }
+            var clip=AudioClip.Create("bore-return-"+band,samples.Length,1,rate,false);
+            clip.SetData(samples,0);return clip;
         }
 
         AudioClip LoadCue(string id)
@@ -277,6 +306,11 @@ namespace Deathsend
             props.Clear();
             props.SetColor("_Tint",C(tint));
             if(key=="mist")props.SetFloat("_Clock",session.Game.Time);
+            if(key=="station" && drawn?.World==Region.Seam)
+            {
+                var flight=session.Game;
+                props.SetVector("_Sector",new Vector4(-1,flight.Time,flight.PingPulse,flight.FoundSignal?1:0));
+            }
             if(key=="station" && drawn?.World==Region.Sector)
             {
                 var state=session.Game;
@@ -301,7 +335,7 @@ namespace Deathsend
             var f=new Frame{
                 Dt=Time.unscaledDeltaTime,Cursor=new N.Vector2(mouse.x,Screen.height-mouse.y),
                 Delta=was ? new N.Vector2(Input.GetAxisRaw("Mouse X")*14,-Input.GetAxisRaw("Mouse Y")*14) : new N.Vector2(delta.x,-delta.y),
-                Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
+                Signal=Press(K.P),Cooling=Press(K.O),Shift=Press(K.H),Escort=Press(K.B),Haul=Press(K.T),Inspect=Press(K.I),Wheel=Input.mouseScrollDelta.y,Click=Input.GetMouseButtonDown(0),Held=Input.GetMouseButton(0),
                 Action=Press(K.Return),Back=Press(K.Escape),Left=Press(K.LeftArrow)||Press(K.A),Right=Press(K.RightArrow)||Press(K.D),
                 Network=Press(K.N),Text=s.Mode==ScreenMode.Network?Input.inputString:null,Erase=Press(K.Backspace),
                 Tab=Press(K.Tab),Help=Press(K.F1),Log=Press(K.J),Location=Press(K.L),Workshop=Press(K.U),Chart=Press(K.M),Cargo=Press(K.C),Reset=Press(K.R),Camera=Press(K.V),FocusLost=!Application.isFocused,

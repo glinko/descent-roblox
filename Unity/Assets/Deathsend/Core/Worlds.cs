@@ -5,8 +5,8 @@ using static Deathsend.V;
 
 namespace Deathsend
 {
-    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault }
-    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling }
+    public enum Region { Sector, Nexus, Hollow, Circuit, Rift, Fault, Seam }
+    public enum Activity { Meltdown, Explore, Campaign, Racing, Deathmatch, Haul, Escort, Shift, Evacuation, Cooling, Resonance }
     public sealed partial class Level
     {
         public readonly Region World;
@@ -20,9 +20,10 @@ namespace Deathsend
         public readonly List<Vector3> Gates=new List<Vector3>();
         public readonly List<Vector3> Directions=new List<Vector3>();
         public readonly List<(Vector3 A,Vector3 B)> Tunnels=new List<(Vector3,Vector3)>();
-        public bool Stone(Cell cell)=>World==Region.Fault || World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
+        public bool Stone(Cell cell)=>World==Region.Seam || World==Region.Fault || World==Region.Rift || World==Region.Hollow || (World==Region.Sector && Rock(cell));
         public string Area(Vector3 p)
         {
+            if(World==Region.Seam)return SeamArea(p);
             if(World==Region.Fault)return FaultArea(p);
             if(Course)return "ТРАССА    /    "+CourseName;
             if(World==Region.Hollow)
@@ -56,6 +57,7 @@ namespace Deathsend
         }
         void Generate(bool open)
         {
+            if(World==Region.Seam){CarveSeam();return;}
             if(World==Region.Fault){FaultDrifts(open,false);return;}
             int dx=6+(Seed&3), up=4+((Seed>>2)&1);
             Cell C(int a,int b,int c)=>new Cell(a,b,c);

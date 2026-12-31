@@ -22,9 +22,9 @@ namespace Deathsend
         public int DetourMeters {get;private set;}
         public int SavedMeters=>DetourMeters-DirectMeters;
         public float Pulse, Repairing;
-        public bool Custom=>Cooling || Shifting || Sprint || Escorting || Drill || Kind==Activity.Racing || Kind==Activity.Campaign || Kind==Activity.Deathmatch;
+        public bool Custom=>Listening || Cooling || Shifting || Sprint || Escorting || Drill || Kind==Activity.Racing || Kind==Activity.Campaign || Kind==Activity.Deathmatch;
         public int Hold=>Escorting?(HasQuartz?1:0):Drill?drillLoad:Kind==Activity.Campaign ? Profile.Cargo : 0;
-        public float Thrust=>Shifting || Sprint?.76f:Escorting?(RunSite?.76f:1):Drill?.76f/(1+.048f*Hold):Kind!=Activity.Campaign || !Profile.Active?1:
+        public float Thrust=>Listening || Shifting || Sprint?.76f:Escorting?(RunSite?.76f:1):Drill?.76f/(1+.048f*Hold):Kind!=Activity.Campaign || !Profile.Active?1:
             Profile.Throttle(Profile.Busy,FullThrust?0:Hold,Map.World==Region.Hollow);
         public bool CanReserve=>Kind==Activity.Campaign && Profile.Active && Job>=2 && Hold==0 && Profile.Returning==0 && Profile.Capacity>1;
         public void CycleLoad()
@@ -43,6 +43,7 @@ namespace Deathsend
         {
             get
             {
+                if(Listening)return SignalObjective;
                 if(Cooling)return CoolingObjective;
                 if(Shifting)return ShiftObjective;
                 if(Racing)return $"Ворота   {Gate} / {Map.Gates.Count}";
@@ -56,13 +57,14 @@ namespace Deathsend
                 return Job==0?"Доставьте привод":Job==1?"Запитайте портал":Survey?"Доставьте в литейную":"К платформе Genesis";
             }
         }
-        public string Beacon=>Cooling?CoolingMarker:Shifting?ShiftMarker:Escorting?EscortBeacon:Drill?"ПОРТАЛ":Kind==Activity.Deathmatch?"ЦЕЛЬ":Racing?"ВОРОТА":
+        public string Beacon=>Listening?SignalMarker:Cooling?CoolingMarker:Shifting?ShiftMarker:Escorting?EscortBeacon:Drill?"ПОРТАЛ":Kind==Activity.Deathmatch?"ЦЕЛЬ":Racing?"ВОРОТА":
             Profile.Returning>0?"ДОК":Profile.Away?(Hold>0?"ПОРТАЛ":Secured?"ОХРАНА":Survey?"ПРИЗМА":"КВАРЦ"):Hold==0?(Job<2?"ГРУЗ":"ПОРТАЛ"):
             Job==0?"ПРИВОД":Job==1?"ПОРТАЛ":Survey?"ЛИТЕЙНАЯ":"GENESIS";
         Vector3 Destination
         {
             get
             {
+                if(Listening)return SignalGoal;
                 if(Cooling)return CoolingGoal;
                 if(Shifting)return ShiftGoal;
                 if(Escorting)return Rendezvous;
@@ -198,6 +200,7 @@ namespace Deathsend
         void AdvanceMode(Vector3 before,Command cmd)
         {
             Repairing=Max(0,Repairing-StepSeconds);Pulse=Max(0,Pulse-StepSeconds*1.55f);
+            if(Listening){AdvanceSignal(cmd.Repair);return;}
             if(Cooling){AdvanceCooling(cmd.Repair);return;}
             if(Shifting){AdvanceShift(before);return;}
             if(Escorting){AdvanceEscort();return;}

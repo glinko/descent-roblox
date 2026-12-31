@@ -148,6 +148,7 @@ namespace Deathsend
             Landmarks(l,list);
             Utilities(l,list);
             if(l.World==Region.Fault)FaultWorks(l,list);
+            if(l.World==Region.Seam)Resonators(list);
             if(metal.Vertices.Count>53500 && (l.World==Region.Nexus || l.World==Region.Sector))
             { metal=new Geometry();list.Add(metal); }
             // Colored airlocks frame the different exits, visible from either side.

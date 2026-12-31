@@ -51,6 +51,7 @@ namespace Deathsend
             view.Mesh("station",Vector3.Zero,Quaternion.Identity,Vector3.One);
             if(game.Custom || game.Free) Devices(game,view);
             if(game.Shifting)FaultEffects(game,view);
+            if(game.Listening)Soundings(game,view);
             if(game.Map.World==Region.Sector)Plant(game,view);
             if(game.Escorting && game.CourierHP>0 && game.Separation<175 && Distance(s.Eye,game.Courier)>2.7f)DrawCourier(game,view);
             if(game.SystemsEnabled)Systems(game,view,!s.Cockpit && Distance(s.Eye,p.Pos)>4);
@@ -126,6 +127,7 @@ namespace Deathsend
                 if(!target.Alive || target.Type==Actor.Core || Distance(p.Pos,target.Pos)>160) continue;
                 var q=Face(p.Pos-target.Pos);
                 var a=target.Pos;
+                if(target.Type==Actor.Listener){DrawListener(game,view);continue;}
                 if(target.Hostile)
                 {
                     var guard=target.Guard;
@@ -191,7 +193,7 @@ namespace Deathsend
             foreach(var shot in game.Shots)
             {
                 bool foe=shot.Lock==null;
-                uint trail=foe?Signal(shot.Source):0x5ef7ffu;
+                uint trail=foe?(game.Listening?0xff529eu:Signal(shot.Source)):0x5ef7ffu;
                 Orb(shot.Pos,foe?(shot.Source==GuardRole.Warden?.72f:.42f):.32f,foe?0xffefcdu:0xffea8cu);
                 Line(shot.Pos,shot.Pos-shot.Velocity*.058f,.18f,trail);
             }

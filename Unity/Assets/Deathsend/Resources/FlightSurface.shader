@@ -78,6 +78,22 @@ Shader "Deathsend/FlightSurface"
                     col=lerp(col,col.bgr*float3(1.1,.95,.91),smoothstep(.49,.64,bed.b)*.48);
                     emissive=lerp(float3(.03,.63,.67),float3(.95,.33,.08),step(col.b,col.r))*crystal*.90;
                     spec=.05+crystal*.5;rough=.65;
+                    if(_Sector.x<-.5)
+                    {
+                        float3 q=i.world;
+                        float3 well=q.z>127 ? float3(0,-100,200) :
+                            (q.x<0 ? float3(-160,60,20) : float3(160,0,20));
+                        float3 band=q.z>127 ? float3(.61,.16,1) :
+                            (q.x<0 ? float3(.03,.74,1) : float3(1,.39,.04));
+                        float r=length(q-well);
+                        float falloff=1-smoothstep(49,94,r);
+                        float veins=1-smoothstep(.015,.12,abs(frac(phase*.41+grit.b*.13)-.5));
+                        float ripple=pow(saturate(.5+.5*cos(r*.19-5.2*_Sector.y)),5);
+                        float3 tint=lerp(band,float3(1,.068,.32),_Sector.w*.45);
+                        emissive=lerp(emissive,tint*(.055+.17*crystal+veins*(.16+.43*ripple)
+                            +.12*ripple*(_Sector.z+.24)),falloff);
+                        col*=1-.24*falloff;
+                    }
                 }
                 if(_Mode==1)
                 {

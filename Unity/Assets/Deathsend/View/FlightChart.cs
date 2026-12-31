@@ -41,7 +41,7 @@ namespace Deathsend
                 OtherMeters=Via(g.Salvage?(g.CalderaPassed?Level.Origin:Level.Basin):Level.Lens,alternative);
             }
             else Meters=g.Guidance.Trace(position,goal,route);
-            if(briefing)
+            if(briefing && g.Cooling)
             {
                 var alternate=new Level();
                 alternate.SupplyRing(g.Map.MainOnline?GridPower.Off:GridPower.Main);
@@ -63,12 +63,12 @@ namespace Deathsend
             float x=m-512,y=mid-280,r=m+201;
             var map=game.Map;
             bool race=map.Course;
-            string world=game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
+            string world=game.Listening?"A-17    /    ЭХО В КАМНЕ":game.Shifting?"A-17    /    СДВИГ":race?map.CourseName:map.World==Region.Nexus?"NEXUS":map.World==Region.Sector?"СЕКТОР 07":"A-17    /    HOLLOW";
             ui.Rect(0,0,2*m,2*mid,Ink,.86f);
             ui.Rect(x-32,y-23,1088,606,Ink,1);
             ui.Rect(x-32,y-23,1088,3,Green);
             ui.Text(world,x,y,27,White,0,true);
-            ui.Text(briefing?"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА":"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
+            ui.Text(briefing?(game.Listening?"ЧАСТОТЫ    /    ПЛАН ВЫЛЕТА":"ОСТЫВАНИЕ    /    ПЛАН ВЫЛЕТА"):"СХЕМА МАРШРУТА    /    ПАУЗА",x+664,y+9,15,Muted,1,true);
             ui.Rect(x,y+60,667,411,0x0b2031,1);
             for(int i=1;i<16;i++)ui.Rect(x+i*41.7f,y+60,1,411,0x17354b,.65f);
             for(int i=1;i<10;i++)ui.Rect(x,y+60+i*41,667,1,0x17354b,.65f);
@@ -122,10 +122,28 @@ namespace Deathsend
                 Node(Project(Level.Origin),5,0xb088ff);
                 Node(Project(Level.Sill),4,map.Lift?Green:0xff6843);
             }
-            else if(!race)Node(Project(Level.Dock),5,0xb088ff);
+            else if(!race && !game.Listening)Node(Project(Level.Dock),5,0xb088ff);
             for(int i=1;i<alternative.Count;i++)
                 Stroke(Project(alternative[i-1]),Project(alternative[i]),3,Gold);
             for(int i=1;i<route.Count;i++)Stroke(Project(route[i-1]),Project(route[i]),4,Green);
+            if(game.Listening)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    bool fixedPoint=game.Logged(i) || game.Readings>=2 || i==game.Channel && game.Pinpointed;
+                    var at=Project(fixedPoint?Level.Wells[i]:Level.Mouth(i));
+                    uint band=game.Logged(i)?Green:Level.Bands[i];
+                    if(fixedPoint)Node(at,6,band);
+                    else for(int k=0;k<12;k+=2)
+                    {
+                        Vector2 Rim(int j)=>at+new Vector2(Cos(j*PI/6),Sin(j*PI/6))*19;
+                        Stroke(Rim(k),Rim(k+1),2,band);
+                    }
+                    float px=Math.Clamp(at.X,x+49,x+618),py=Math.Clamp(at.Y+(i==2?23:-45),y+65,y+440);
+                    ui.Rect(px-47,py,94,22,Ink,.94f);
+                    ui.Text(Level.WellNames[i],px,py+3,13,band,.5f,true);
+                }
+            }
             if(game.Cooling)
             {
                 var leak=Project(Level.Leak);var pump=Project(Level.Pump);
@@ -188,6 +206,29 @@ namespace Deathsend
                 var left=new Vector2(-v.Y,v.X)*6;
                 Stroke(ship+v*19,ship+v*8+left,3,White);
                 Stroke(ship+v*19,ship+v*8-left,3,White);
+            }
+            if(game.Listening)
+            {
+                ui.Text("ГЕОЛОКАЦИЯ    /    "+game.Readings+" ИЗ 3",r,y+7,15,Green,0,true);
+                ui.Text(game.SignalObjective,r,y+42,18,White,0,true);
+                for(int i=0;i<3;i++)
+                {
+                    bool selected=game.Channel==i;
+                    float top=y+89+i*79;
+                    uint ink=game.Logged(i)?Green:Level.Bands[i];
+                    ui.Rect(r,top,308,70,selected?0x17384bu:0x0e2231u);
+                    ui.Rect(r,top,3,70,ink);
+                    ui.Text(Level.WellNames[i],r+16,top+10,16,ink,0,true);
+                    ui.Text(game.Logged(i)?"В СЕТИ":selected?"ПРИЁМ":"",r+290,top+12,13,White,1,true);
+                    string feature=i==0?"Верхний ярус":i==1?"Боковой грот":"Нижний ствол";
+                    ui.Text(feature,r+16,top+38,15,Muted);
+                    if(selected)ui.Text(Meters+" м",r+290,top+36,16,White,1,true);
+                }
+                ui.Text(game.FragmentReady?"F    Забрать ответ у зонда":game.FoundSignal?"Стреляйте после залпа Ловца":game.Readings==2?"Третья скважина обнаружена":"Круги показывают входы в залы",r,y+342,16,Gold,0,true);
+                ui.Text(game.FoundSignal?"Красные лучи отмечают залп":game.CanTune?"Два зонда укажут третью точку":"Бирюзовая линия ведёт к цели",r,y+372,15,White);
+                ui.Text(game.FoundSignal?"Стрейф в сторону от лучей":"X    Снизьте скорость у зонда",r,y+401,15,Muted);
+                ui.Text("ЛКМ    Повернуть     /     R    Исходный вид",x,y+513,16,Muted);
+                return;
             }
             if(game.Cooling)
             {
