@@ -68,7 +68,7 @@ namespace Deathsend
             foreach(var t in g.Targets)
             {
                 float d=Distance(t.Pos,p.Pos);
-                if(t.Alive && t.Hostile && d<range && g.Map.Visible(p.Pos,t.Pos))
+                if(t.Alive && t.Hostile && (!g.Maker || !g.Insulated(t)) && d<range && g.Map.Visible(p.Pos,t.Pos))
                 {enemy=t;range=d;}
             }
             var look=Unit((enemy==null?dest:enemy.Pos)-p.Pos);

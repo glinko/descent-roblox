@@ -167,6 +167,7 @@ namespace Deathsend
             foreach(var gate in game.Portals)Node(Project(gate.At),6,gate.Live?0xbb91ffu:Muted);
             foreach(var bay in map.Secrets)if(bay.Open)Node(Project(bay.Cache),4,Green);
             if(game.Partner)Node(Project(game.Friend),4,0x73a8ff);
+            if(game.Maker)foreach(var t in game.Targets)if(t.Alive)Node(Project(t.Pos),t.Guard==null?6:3,Gold);
             if(game.Smelting)
             {
                 Node(Project(Level.ColdTap),6,Green);Node(Project(Level.FurnaceTap),6,Gold);

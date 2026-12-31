@@ -140,12 +140,13 @@ namespace Deathsend
             internal readonly Dictionary<Cell,Cell> Next=new Dictionary<Cell,Cell>();
             readonly Queue<Cell> queue=new Queue<Cell>();
             Cell destination;
-            int size;
+            int size,revision;
+            Level source;
             public void Route(Level map,Vector3 goal)
             {
                 var end=Cell.At(goal);
-                if(end.Equals(destination) && size==map.Cells.Count && Next.Count>0)return;
-                destination=end; size=map.Cells.Count; Next.Clear(); queue.Clear();
+                if(map==source && revision==map.Revision && end.Equals(destination) && size==map.Cells.Count && Next.Count>0)return;
+                source=map;revision=map.Revision;destination=end; size=map.Cells.Count; Next.Clear(); queue.Clear();
                 Next.Add(end,end); queue.Enqueue(end);
                 while(queue.Count>0)
                 {

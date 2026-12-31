@@ -8,7 +8,7 @@ namespace Deathsend
 {
     public enum Phase { Explore, Relays, Reactor, Escape, Won, Lost, Contract, Race, Duel }
     public enum Cue { Laser, Hit, Shield, Hull, Radio, System, Fork, Crown, Spiral, Answer }
-    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent, Watcher, Stoker, Tick, Caster, Reclaimer }
+    public enum Actor { Relay, Drone, Sentry, Core, Listener, Reaper, Weaver, Mirror, Regent, Watcher, Stoker, Tick, Caster, Reclaimer, Dynamo, Coupler, Matrix }
     public sealed class Target
     {
         public Actor Type;
@@ -270,7 +270,7 @@ namespace Deathsend
                 if(contact<dist) { dist=contact; first=t; }
                 Vector3 delta=t.Pos-P.Pos;
                 float dot=Vector3.Dot(Unit(delta),dir);
-                if((!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
+                if((!Maker || !Insulated(t)) && (!Prism || !Protected(t)) && dot>best && delta.LengthSquared()<160*160 && (t!=Reactor || State==Phase.Reactor) && Map.Visible(P.Pos,t.Pos,t!=Reactor))
                 { Lock=t; best=dot; }
             }
             if(Map.World==Region.Sector && (Free || !Reactor.Alive || Custom))
@@ -284,6 +284,7 @@ namespace Deathsend
         void Damage(Target t,float damage,Vector3 at)
         {
             if(t==Reactor && State!=Phase.Reactor) {Say("Защита активна. Отключите узлы");return;}
+            if(Maker && Insulated(t)){Say("Защита   /   Подойдите на 85 м");Burst(at,0xffa541,6,9);return;}
             if(Prism && Protected(t)){Burst(at,0xaa80ff,5,7);return;}
             if(t.Type==Actor.Listener && !CoreOpen){Burst(at,0xa0bdff,4,8);return;}
             t.Guard?.Hit(this,t);

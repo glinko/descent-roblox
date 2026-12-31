@@ -111,6 +111,7 @@ namespace Deathsend
                 Add(Stage.RelicKey(i,false),Stage.Relic(i,false));
                 Add(Stage.RelicKey(i,true),Stage.Relic(i,true));
             }
+            Add("die",Geometry.CrownWheel(false));Add("die-lit",Geometry.CrownWheel(true));
             Add("forge-ram",Geometry.Ram());
             Add("service-fan",Geometry.Impeller(false));Add("impeller-lit",Geometry.Impeller(true));
             Add("orb",Stage.Orb());Add("ring",Stage.Loop());
