@@ -59,7 +59,7 @@ namespace Deathsend
             {
                 if(f.Back){Leave();return;}
                 if(f.Location && !Duel)ChangeLocation();
-                if(f.Tab)SelectNet(!Duel?-1:ArenaChoice==3?-3:ArenaChoice+1);
+                if(f.Tab)SelectNet(!Duel?(Rift?-1:-2):ArenaChoice==3?-3:ArenaChoice+1);
                 if(f.Left || f.Right)Cycle(f.Left?-1:1);
                 if(f.Network){Connect(true);return;}
                 if(f.Erase && Destination.Length>0)Destination=Destination.Substring(0,Destination.Length-1);

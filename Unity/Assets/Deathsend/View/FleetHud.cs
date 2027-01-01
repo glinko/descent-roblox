@@ -7,6 +7,24 @@ namespace Deathsend
 {
     public static partial class Interface
     {
+        // Reserve the crosshair, route instruction and previously placed labels.
+        // If the column is full, omit the secondary label instead of covering a target.
+        internal static bool PlaceTag(ReadOnlySpan<Vector2> tags,Vector2 near,Vector2 cross,Vector2? waypoint,
+            float height,out Vector2 tag)
+        {
+            tag=new Vector2(near.X,Math.Clamp(near.Y,156,height-152));
+            for(int step=0;step<4;step++,tag.Y-=32)
+            {
+                if(tag.Y<156)break;
+                if(Abs(tag.X-cross.X)<66 && Abs(tag.Y-cross.Y)<39)continue;
+                if(waypoint is Vector2 q && Abs(tag.X-q.X)<104 && Abs(tag.Y-q.Y)<40)continue;
+                bool free=true;
+                foreach(var taken in tags)
+                    if(Abs(tag.X-taken.X)<87 && Abs(tag.Y-taken.Y)<30){free=false;break;}
+                if(free)return true;
+            }
+            return false;
+        }
         static bool FleetHud(Session s,IOverlay u)
         {
             var f=s.Fleet;var b=f.Board;var p=s.Game.P;
@@ -75,34 +93,48 @@ namespace Deathsend
                 return true;
             }
             if(s.Game.Guard>0)u.Text($"ЗАЩИТА    {s.Game.Guard/120f:F1} с",m,104,15,Cyan,.5f,true);
-            for(int i=0;i<8;i++)if(f.Listed(i) && i!=f.Seat && f.Poses[i].Fight.Down==0)
-            {
-                var pos=f.Ships[i].Pos;
-                var pt=s.Pixel(pos,out float z);
-                if(z<4 || pt.X<54 || pt.X>w-54 || pt.Y<138 || pt.Y>h-117 || !s.Game.Map.Visible(p.Pos,pos))continue;
-                bool ally=b.Friend(f.Seat,i),locked=i==f.LockSeat;
-                var stat=f.Poses[i].Fight;
-                uint color=ally?Cyan:locked?Gold:Red;
-                float y=Max(124,pt.Y-Math.Clamp(1480/z,31,91));
-                u.Rect(pt.X-41,y-23,82,25,Ink,.85f);
-                u.Text((ally?"+ ":locked?"» ":"× ")+$"0{i+1}"+(stat.Guard>0?"  Щ":""),
-                    pt.X,y-22,15,color,.5f,true);
-                u.Rect(pt.X-41,y,82*Sat((stat.Armor+stat.Shield)/(f.Ships[i].Ship.Armor+35f)),3,color);
-            }
+            var center=new Vector2(m,h/2);
+            var cross=s.Pixel(s.Game.Aim,out float depth);
+            if(depth<.2f)cross=center;
+            Vector2? waypoint=null;
             if(f.ShowHint)
             {
-                var center=new Vector2(m,h/2);
                 var d=s.Pixel(s.Game.Hint,out float z)-center;
                 if(z<=0 && d.Length()<1)d.X=1;
                 float n=Max(Abs(d.X)/(m-86),Abs(d.Y)/(h*.5f-155));
                 if(z<=0 || n>1)d/=Max(.00001f,n);
                 Vector2 q=center+d;
                 if(d.Length()<47)q.Y-=67;
+                if(Abs(q.X-cross.X)<80 && Abs(q.Y-cross.Y)<44)
+                    q.Y=Math.Clamp(cross.Y>218?cross.Y-62:cross.Y+62,156,h-156);
+                waypoint=q;
                 string label=f.Mode==ArenaMode.Convoy?"КОНВОЙ":f.Mode==ArenaMode.Reactor?
                     f.GoalIndex==2?"ЯДРО":f.GoalIndex==0?"УЗЕЛ А":"УЗЕЛ Б":"ПРОХОД";
                 u.Rect(q.X-58,q.Y-13,116,26,Ink,.84f);
                 u.Text(z<=0?"ПОЗАДИ":label,q.X,q.Y-10,14,Gold,.5f,true);
                 u.Line(q.X-6,q.Y+15,q.X,q.Y+21,2,Gold);u.Line(q.X,q.Y+21,q.X+6,q.Y+15,2,Gold);
+            }
+            // Keep the pilot under lock legible when several ships line up in a tunnel.
+            Span<Vector2> tags=stackalloc Vector2[7];
+            int used=0;
+            for(int pass=0;pass<3;pass++)
+            for(int i=0;i<8;i++)
+            {
+                if(!f.Listed(i) || i==f.Seat || f.Poses[i].Fight.Down>0)continue;
+                bool ally=b.Friend(f.Seat,i),locked=i==f.LockSeat;
+                if((locked?0:ally?2:1)!=pass)continue;
+                var pos=f.Ships[i].Pos;
+                var pt=s.Pixel(pos,out float z);
+                if(z<4 || pt.X<54 || pt.X>w-54 || pt.Y<138 || pt.Y>h-117 || !s.Game.Map.Visible(p.Pos,pos))continue;
+                var near=pt-new Vector2(0,Math.Clamp(1480/z,31,91)+10);
+                if(!PlaceTag(tags.Slice(0,used),near,cross,waypoint,h,out var tag))continue;
+                tags[used++]=tag;
+                var stat=f.Poses[i].Fight;
+                uint color=ally?Cyan:locked?Gold:Red;
+                u.Rect(tag.X-41,tag.Y-13,82,25,Ink,.85f);
+                u.Text((ally?"+ ":locked?"» ":"× ")+$"0{i+1}"+(stat.Guard>0?"  Щ":""),
+                    tag.X,tag.Y-12,15,color,.5f,true);
+                u.Rect(tag.X-41,tag.Y+10,82*Sat((stat.Armor+stat.Shield)/(f.Ships[i].Ship.Armor+35f)),3,color);
             }
             return false;
         }

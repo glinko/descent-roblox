@@ -8,6 +8,21 @@ partial class Run
 {
     static void CheckArena()
     {
+        var menu=new Session(null,679001);
+        menu.Network();menu.SelectNet(-3);
+        for(int n=-2;n<=4;n++)
+        {
+            menu.Update(new Frame{Tab=true},1280,720);
+            Require((menu.Duel?menu.ArenaChoice:menu.Rift?-2:-3)==(n==4?-3:n),"keyboard mode "+n);
+        }
+        menu.Leave();
+        var aim=new Vector2(640,360);
+        var labels=new Vector2[7];
+        Require(Interface.PlaceTag(labels.AsSpan(0,0),aim,aim,aim-new Vector2(0,46),720,out labels[0]) &&
+            labels[0].Y<274,"lock clear of aim and route");
+        Require(Interface.PlaceTag(labels.AsSpan(0,1),labels[0],aim,null,720,out labels[1]) &&
+            MathF.Abs(labels[0].Y-labels[1].Y)>=30,"stacked pilots");
+        Require(!Interface.PlaceTag(labels.AsSpan(0,2),new Vector2(640,160),aim,new Vector2(640,160),720,out _),"respect HUD edge");
         var pilots=new int[8];
         var inputs=new Command[8];
         FleetRound Match(ArenaMode mode,int mask=255)=>new FleetRound(new FleetState(mode,mask,mask&170),pilots);
@@ -143,7 +158,22 @@ partial class Run
             Pump(()=>rooms[7].Fleet?.Total==8 && rooms[1].Fleet?.Total==8);
             Add(8);Pump(()=>rooms[8].Fleet==null);
             Require(host.Fleet.Total==8 && host.Fleet.Balanced,"ninth guest rejected");
+            int blue=host.Fleet.Blue;
+            int opposite=Array.FindIndex(rooms,s=>s?.Fleet!=null && (blue&(1<<s.Fleet.Seat))!=0);
+            var other=rooms[opposite].Fleet;
+            host.Fleet.SwitchTeam();
+            Pump(()=>other.WantsSwap(0));
+            Require(host.Fleet.Blue==blue && host.Fleet.Balanced,"no involuntary team swap");
+            host.Fleet.SwitchTeam();Pump(()=>!other.WantsSwap(0));
+            other.SwitchTeam();Pump(()=>host.Fleet.WantsSwap(other.Seat));
+            host.Fleet.SwitchTeam();
+            Pump(()=>other.Blue==(blue^1^(1<<other.Seat)));
+            Require(host.Fleet.Balanced && other.SwapMask==0,"consensual full room swap");
+            host.Fleet.SwitchTeam();other.SwitchTeam();
+            Pump(()=>other.Blue==blue && host.Fleet.Blue==blue);
+            rooms[1].Fleet.SwitchTeam();Pump(()=>host.Fleet.WantsSwap(rooms[1].Fleet.Seat));
             rooms[1].Fleet.Confirm();Pump(()=>rooms[1].Fleet.Prepared(rooms[1].Fleet.Seat));
+            Require(host.Fleet.SwapMask==0,"ready cancels pending swap");
             rooms[1].Fleet.Confirm();Pump(()=>!host.Fleet.Prepared(rooms[1].Fleet.Seat));
             for(int i=1;i<8;i++)rooms[i].Fleet.Confirm();
             Pump(()=>host.Fleet.CanStart);host.Fleet.Confirm();

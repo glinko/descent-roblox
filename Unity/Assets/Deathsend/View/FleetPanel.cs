@@ -103,8 +103,8 @@ namespace Deathsend
                         b.Contribution[i].ToString():(b.Kills[i]-b.Deaths[i]).ToString(),x+717,row+7,17,Ice,.5f);
                 }
                 bool waiting=f.InLobby;
-                u?.Text(!waiting?f.Poses[i].Fight.Down>0?"РЕЗЕРВ":"В БОЮ":i==0?"ВЕДУЩИЙ":f.Prepared(i)?"ГОТОВ":"ОЖИДАНИЕ",
-                    x+932,row+9,14,!waiting || f.Prepared(i)?Cyan:Muted,1,true);
+                u?.Text(!waiting?f.Poses[i].Fight.Down>0?"РЕЗЕРВ":"В БОЮ":f.WantsSwap(i)?"ХОЧЕТ ОБМЕН":i==0?"ВЕДУЩИЙ":f.Prepared(i)?"ГОТОВ":"ОЖИДАНИЕ",
+                    x+932,row+9,14,f.WantsSwap(i)?Gold:!waiting || f.Prepared(i)?Cyan:Muted,1,true);
             }
         }
         static string FinalScore(FleetRoom f)
@@ -135,12 +135,14 @@ namespace Deathsend
             FleetRows(s,u,x,y+94,result);
             string hint=f.Closed?"Комната закрыта":f.State==RoomState.Waiting?"Подключение…":!f.Balanced?
                 "Выровняйте команды":f.Total<2?"Ждём пилотов":f.CanStart?"Можно начинать":f.Host?"Ждём готовности гостей":f.Prepared(f.Seat)?"Ждём старта":"Подтвердите готовность";
+            if(!f.Closed && f.WantsSwap(f.Seat))hint="Ждём обмена с пилотом другой команды";
             u?.Text(hint,x,y+467,18,Gold,0,true);
             u?.Text(f.Address+(f.Address=="127.0.0.1"?"   /   ЭТОТ ПК":"   /   LAN"),x+946,y+467,17,Muted,1,true);
             NetButton(s,u,x,y+527,208,52,"ВЫЙТИ    /    ESC",s.Leave);
             if(!f.InLobby || f.Closed)return;
             if(f.Mode!=ArenaMode.Solo && !f.Prepared(f.Seat))
-                NetButton(s,u,x+222,y+527,281,52,"СМЕНА СТОРОНЫ   /   TAB",f.SwitchTeam);
+                NetButton(s,u,x+222,y+527,281,52,f.Total<8?"СМЕНА СТОРОНЫ   /   TAB":
+                    f.WantsSwap(f.Seat)?"ОТМЕНИТЬ ОБМЕН   /   TAB":"ОБМЕН   /   TAB",f.SwitchTeam);
             if(!f.Host || f.CanStart)
                 NetButton(s,u,x+516,y+527,430,52,(f.Host?result?"РЕВАНШ":"НАЧАТЬ БОЙ":f.Prepared(f.Seat)?"СНЯТЬ ГОТОВНОСТЬ":"ГОТОВ")+"    /    ENTER",f.Confirm,true);
             else u?.Text("Старт после готовности всех гостей",x+946,y+543,17,Muted,1);

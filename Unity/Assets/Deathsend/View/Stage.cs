@@ -167,12 +167,18 @@ namespace Deathsend
                 {
                     var center=b.Cargo;var q=Face(b.Direction);
                     uint tint=b.Blocked?0xff533bu:b.Escorted?0x6ffbdfu:0xffb753u;
-                    view.Mesh("courier",center,q,new Vector3(1.85f));
-                    view.Mesh("courier-light",center,q,new Vector3(1.85f),tint);
-                    for(int j=-1;j<=1;j+=2)
+                    // The escort can pass between our camera and our hull. Keep its beacon visible.
+                    var eyeToShip=p.Pos-s.Eye;
+                    float k=Sat(Vector3.Dot(center-s.Eye,eyeToShip)/Max(.01f,eyeToShip.LengthSquared()));
+                    if(Distance(center,s.Eye+eyeToShip*k)>4.5f)
                     {
-                        var tail=center+q.Apply(new Vector3(2.15f*j,-.1f,-2.97f));
-                        Line(tail,tail-b.Direction*(b.Escorted && !b.Blocked?4:.64f),.37f,tint);
+                        view.Mesh("courier",center,q,new Vector3(1.85f));
+                        view.Mesh("courier-light",center,q,new Vector3(1.85f),tint);
+                        for(int j=-1;j<=1;j+=2)
+                        {
+                            var tail=center+q.Apply(new Vector3(2.15f*j,-.1f,-2.97f));
+                            Line(tail,tail-b.Direction*(b.Escorted && !b.Blocked?4:.64f),.37f,tint);
+                        }
                     }
                     Ring(center,q,5.2f+.16f*Sin(4*t),tint);
                     for(int j=1;j<=4;j++)if(b.Travel+j*9<FleetState.Road)

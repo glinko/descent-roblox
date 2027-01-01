@@ -9,7 +9,7 @@ namespace Deathsend
     internal sealed partial class FleetRoom : IDisposable
     {
         public const int Port=PairLink.Port+1;
-        const int Version=0x44531b01;
+        const int Version=0x44531b02;
         const byte Join=1,Roster=2,Ready=3,Swap=4,Load=5,Loaded=6,Start=7,Input=8,Snapshot=9,Ping=10;
         sealed class Peer
         {
@@ -35,6 +35,8 @@ namespace Deathsend
         public int Mask {get;private set;}
         public int Blue {get;private set;}
         public int ReadyMask {get;private set;}
+        public int SwapMask {get;private set;}
+        public bool WantsSwap(int i)=>(SwapMask&(1<<i))!=0;
         public readonly int[] Hulls=new int[8];
         public bool Closed {get;private set;}
         public string Failure {get;private set;}="";
@@ -78,6 +80,7 @@ namespace Deathsend
             peers[id].Link.Dispose();peers[id]=null;
             if(!Listed(id))return;
             int keep=~(1<<id);
+            SwapMask=0;
             Mask&=keep;ReadyMask&=keep;Blue&=keep;loaded&=keep;
             if(InLobby)dirty=true;
             else authority.Leave(id);
@@ -85,8 +88,21 @@ namespace Deathsend
         void RequestSide(int i)
         {
             if(Mode==ArenaMode.Solo || !InLobby || Prepared(i))return;
-            int next=Blue^(1<<i);
-            if(Count(next&Mask)>4 || Count(~next&Mask)>4)return;
+            int bit=1<<i,next=Blue^bit;
+            if(Count(next&Mask)>4 || Count(~next&Mask)>4)
+            {
+                // At capacity both pilots must consent, and neither can already be ready.
+                if(Total!=8)return;
+                SwapMask^=bit;dirty=true;
+                if(!WantsSwap(i))return;
+                for(int j=0;j<8;j++)if(WantsSwap(j) && ((Blue>>i)&1)!=((Blue>>j)&1))
+                {
+                    Blue=next^(1<<j);
+                    SwapMask&=~(bit|(1<<j));
+                    break;
+                }
+                return;
+            }
             Blue=next;dirty=true;
         }
         public void SwitchTeam()
@@ -106,7 +122,7 @@ namespace Deathsend
             if(State==RoomState.Result && (Mode==ArenaMode.Reactor || Mode==ArenaMode.Convoy))Blue^=Mask;
             roundNumber++;
             for(int i=1;i<8;i++)if(peers[i]!=null && !Listed(i))Drop(i);
-            ReadyMask=0;dirty=false;
+            ReadyMask=0;SwapMask=0;dirty=false;
             SendRoster(Load);
             Prepare();
         }
@@ -117,7 +133,7 @@ namespace Deathsend
                 PairLink link=peers[i].Link;
                 var w=link.Begin(op);
                 w.Write(Version);w.Write((byte)Mode);w.Write((byte)i);w.Write((byte)Mask);
-                w.Write((byte)Blue);w.Write((byte)ReadyMask);w.Write(roundNumber);
+                w.Write((byte)Blue);w.Write((byte)ReadyMask);w.Write((byte)SwapMask);w.Write(roundNumber);
                 for(int j=0;j<8;j++)if(Listed(j))w.Write((byte)Hulls[j]);
                 link.End();
             }
@@ -147,7 +163,7 @@ namespace Deathsend
             if(op==Ready)
             {
                 bool yes=r.ReadBoolean();
-                if(InLobby){ReadyMask=yes?ReadyMask|bit:ReadyMask&~bit;dirty=true;}
+                if(InLobby){SwapMask&=~bit;ReadyMask=yes?ReadyMask|bit:ReadyMask&~bit;dirty=true;}
                 return;
             }
             if(op==Swap){RequestSide(i);return;}
@@ -169,9 +185,9 @@ namespace Deathsend
             {
                 if(r.ReadInt32()!=Version)throw new InvalidDataException();
                 Mode=(ArenaMode)r.ReadByte();Seat=r.ReadByte();Mask=r.ReadByte();
-                Blue=r.ReadByte();ReadyMask=r.ReadByte();roundNumber=r.ReadInt32();
+                Blue=r.ReadByte();ReadyMask=r.ReadByte();SwapMask=r.ReadByte();roundNumber=r.ReadInt32();
                 if(Mode>ArenaMode.Convoy || Seat<1 || Seat>=8 || !Listed(Seat) || !Listed(0) ||
-                    (Blue&~Mask)!=0 || (ReadyMask&~Mask)!=0 || Count(Blue)>4 || Count(Mask&~Blue)>4)
+                    (Blue&~Mask)!=0 || (ReadyMask&~Mask)!=0 || (SwapMask&(~Mask|ReadyMask))!=0 || Count(Blue)>4 || Count(Mask&~Blue)>4)
                     throw new InvalidDataException();
                 for(int j=0;j<8;j++)if(Listed(j))
                 {
