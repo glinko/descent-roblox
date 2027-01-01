@@ -6,7 +6,7 @@ using static System.MathF;
 
 namespace Deathsend
 {
-    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig, Stories, Notes }
+    public enum ScreenMode { Bay, Flight, Pause, Report, Help, Archive, ConfirmLoss, Map, Workshop, Network, Disconnect, Atlas, Rig, Stories, Notes, Chronicle }
     public struct Frame
     {
         public float Dt, Wheel;
@@ -14,7 +14,7 @@ namespace Deathsend
         public bool Inspect, Click, Held, Back, Action, Left, Right, Tab, Help, Reset, Camera, FocusLost, Log, Chart, Cargo, Workshop;
         public Command Controls;
         public string Text;
-        public bool Atlas, Rig, Wind, Mayday, Notes, Stories, Next, Previous, Wing, Body;
+        public bool Atlas, Rig, Wind, Mayday, Notes, Chronicle, Stories, Next, Previous, Wing, Body;
         public bool Network, Erase, Location, Haul, Escort, Shift, Cooling, Signal, Prism, Dim, Silence;
     }
     public sealed partial class Session
@@ -22,7 +22,7 @@ namespace Deathsend
         public ScreenMode Mode=ScreenMode.Bay, Behind;
         public int Index, Record;
         public Activity Choice=Activity.Racing;
-        public readonly Continuity Profile;
+        public Continuity Profile {get;private set;}
         public string Message="";
         public float MessageTime;
         public Region Landscape {get;private set;}
@@ -86,7 +86,7 @@ namespace Deathsend
             if(CanPlan)reserved=Planned%Hull.Hold+1;
         }
         public bool InFlight => Mode==ScreenMode.Flight;
-        public bool Bay => Mode==ScreenMode.Notes || Mode==ScreenMode.Stories || ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
+        public bool Bay => Mode==ScreenMode.Chronicle || Mode==ScreenMode.Notes || Mode==ScreenMode.Stories || ConsoleOpen || Mode==ScreenMode.Bay || Mode==ScreenMode.Network || Mode==ScreenMode.Workshop || Mode==ScreenMode.Archive || (Mode==ScreenMode.Help && Behind==ScreenMode.Bay);
         public Vector3 Eye,Forward,Up,Right;
         public float Lens;
         float boostFov;
@@ -98,8 +98,14 @@ namespace Deathsend
         Vector2 pending;
         WingOrder pendingOrder;
         bool slotA,slotB,salvo,repair,activate,drag,waitForRelease;
-        readonly string settings;
+        readonly string primary;
+        string settings;
         public Session(string file,int? identity=null)
+        {
+            primary=file;
+            LoadWorld(identity);
+        }
+        void LoadPilot(string file,int? identity)
         {
             settings=file;
             Profile=new Continuity(string.IsNullOrEmpty(file)?null:Path.Combine(Path.GetDirectoryName(file),"nexus.ds"),identity);
@@ -120,6 +126,7 @@ namespace Deathsend
             }
             catch(Exception e) when(e is IOException || e is FormatException || e is OverflowException || e is UnauthorizedAccessException) { }
         }
+        public bool SettingsSaved {get;private set;}=true;
         public void Save()
         {
             Game?.SaveKit();
@@ -128,10 +135,14 @@ namespace Deathsend
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(settings));
-                File.WriteAllLines(settings,new[]{Index.ToString(),Round(Sensitivity*10).ToString(),Fov.ToString(),
+                File.WriteAllLines(settings+".next",new[]{Index.ToString(),Round(Sensitivity*10).ToString(),Fov.ToString(),
                     Quiet?"1":"0",Invert?"1":"0",Record.ToString(),DimIris?"1":"0"});
+                if(File.Exists(settings))File.Replace(settings+".next",settings,null);
+                else File.Move(settings+".next",settings);
+                SettingsSaved=true;
             }
-            catch(Exception e) when(e is IOException || e is UnauthorizedAccessException) { }
+            catch(Exception e) when(e is IOException || e is UnauthorizedAccessException)
+            {SettingsSaved=false;Notice("Не удалось сохранить настройки и рекорд.");}
         }
         public void ToggleInspect()
         {
@@ -214,7 +225,7 @@ namespace Deathsend
             if(Game!=null && Game.Trial && Game.State==Phase.Won && Profile.Unlocked)Choose(Activity.Campaign);
             if(Game!=null && Game.Kind==Activity.Campaign && Game.State==Phase.Lost)Index=Profile.Home;
             Game?.SaveKit();
-            Mode=ScreenMode.Bay; Game=null; drag=false; reserved=0; Save();
+            Mode=ScreenMode.Bay; Game=null; drag=false; reserved=0; Guided=false; Save();
         }
         public void ConfirmLoss()
         {
@@ -239,6 +250,8 @@ namespace Deathsend
             f.Dt=Min(.1f,Max(0,f.Dt));
             Clock+=f.Dt;MessageTime-=f.Dt;
             var mode=Mode;
+            if(mode==ScreenMode.Chronicle){ReadChronicle(f);Camera();return;}
+            if(mode==ScreenMode.Bay && !Inspect && f.Chronicle){OpenChronicle();Camera();return;}
             if(mode==ScreenMode.Notes){ReadNotes(f);Camera();return;}
             if((mode==ScreenMode.Bay && !Inspect || mode==ScreenMode.Archive) && f.Notes){OpenNotes();Camera();return;}
             if(mode==ScreenMode.Stories){ReadStories(f);Camera();return;}
@@ -340,8 +353,8 @@ namespace Deathsend
             }
             else if(mode==ScreenMode.Report)
             {
-                if(f.Back||f.Tab || f.Action && (Game.Kind==Activity.Campaign || Game.Escorting || (Game.Cooling || Game.Listening || Game.Prism || Game.Silent || Game.Story || Game.Trial) && Game.State==Phase.Won)) Dock();
-                else if(f.Action) Launch();
+                if(f.Back||f.Tab)Dock();
+                else if(f.Action)ReportAction();
             }
             else if(f.Back||f.FocusLost) Mode=ScreenMode.Pause;
             else

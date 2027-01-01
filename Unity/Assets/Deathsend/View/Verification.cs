@@ -213,7 +213,7 @@ namespace Deathsend
                 else if(f<=157)PressFrame(new Frame{Left=true});
                 else
                 {
-                    Click(s.Width*.5f,120);
+                    Click(s.Width*.5f-160,120);
                     if(!s.Bay || s.Index!=0 || s.Choice!=Activity.Racing || s.Inspect)
                         throw new InvalidOperationException("Carrier selection");
                     Log?.Invoke("DEATHSEND FLEET 6 hulls, 6 closeups, radar sweep, Venom cruise and boost");
@@ -226,7 +226,7 @@ namespace Deathsend
                 if(s.Mode==ScreenMode.Bay)
                 {
                     if(framesInStage==1 && stage==11)Click(s.Width*.5f+160,120);
-                    if(framesInStage==1 && stage==12){Click(s.Width*.5f,120);PressFrame(new Frame{Location=true});}
+                    if(framesInStage==1 && stage==12){Click(s.Width*.5f-160,120);PressFrame(new Frame{Location=true});}
                     if(framesInStage==2) Capture("mode-"+stage);
                     if(stage==4 && framesInStage==3)
                     {
@@ -327,6 +327,8 @@ namespace Deathsend
             if(stage==35){FlyReturn(width,height);return;}
             if(stage==36){FlyVoice(width,height);return;}
             if(stage==45){FlyWake(width,height);return;}
+            if(stage==46){FlyChronicle(width,height);return;}
+            if(stage==47){FinishChronicle(width,height);return;}
             if(stage==44){FlyEpilogue(width,height);return;}
             if(stage>=39 && stage<=43){FlyChapter(width,height);return;}
             if(stage==37 || stage==38){FlyFurnace(width,height);return;}
@@ -397,7 +399,7 @@ namespace Deathsend
             {
                 if(!s.Bay || !s.Cockpit || s.Profile.Generation!=1)
                     throw new InvalidOperationException("Incomplete return to hangar");
-                foreach(string name in new[]{"wind-plan","wind-drift","wind-edge","wind-defence","wind-stone","wind-return","wind-blast","wind-safe","epilogue-route","epilogue-haven","chapter-index","ending-ark","ending-line","ending-check","ending-vision","orbit-sky","orbit-rock","orbit-array","orbit-first","split-record","split-window","split-echo","split-loop","split-vertical","field-log","mirror-scan","mirror-dock","mirror-ruins","mirror-home","maker-approach","maker-drive","maker-heart","maker-escape","maker-finished","forge-hot","forge-cold","forge-press","forge-sink","forge-gate","forge-finished","voice-journal","voice-map","voice-scout","voice-drive","voice-cover","voice-cage","voice-rescue","voice-recall","voice-won","return-journal","return-bay","return-chart","return-transfer","return-rotor",
+                foreach(string name in new[]{"campaign-return","campaign-00","campaign-19","campaign-22","campaign-result-12","campaign-history","wind-plan","wind-drift","wind-edge","wind-defence","wind-stone","wind-return","wind-blast","wind-safe","epilogue-route","epilogue-haven","chapter-index","ending-ark","ending-line","ending-check","ending-vision","orbit-sky","orbit-rock","orbit-array","orbit-first","split-record","split-window","split-echo","split-loop","split-vertical","field-log","mirror-scan","mirror-dock","mirror-ruins","mirror-home","maker-approach","maker-drive","maker-heart","maker-escape","maker-finished","forge-hot","forge-cold","forge-press","forge-sink","forge-gate","forge-finished","voice-journal","voice-map","voice-scout","voice-drive","voice-cover","voice-cage","voice-rescue","voice-recall","voice-won","return-journal","return-bay","return-chart","return-transfer","return-rotor",
                     "return-doors","return-vault","return-fleet","return-code","return-tape","return-won","atlas-map","atlas-rig","atlas-flight","atlas-vault","atlas-berth","atlas-relic","atlas-portal","pause","cockpit","external","archive","complete","flight-5-Hollow-2","result-5","bay-5",
                     "explore","asteroid","asteroid-map","result-11","result-12","chart-Rift-closed","flight-12-Rift-4","chart-Circuit-closed","chart-Nexus-closed","chart-Nexus-open","chart-Hollow-closed","workshop","capacitor",
                     "shift-bay","shift-drill","shift-fall","shift-short-map","shift-deep-map","shift-caldera","shift-gas",

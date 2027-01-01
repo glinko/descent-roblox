@@ -29,7 +29,9 @@ namespace Deathsend
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
             yardOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsFleet")>=0;
-            var play=session.Play;
+            if(!pairProbe && !quietReel && !irisReel && !showcase)
+                session=Verification.Profiles(Path.Combine(reportPath,"profiles"));
+            var play=(Action<Cue>)PlayEffect;
             session.Play=cue=>{observedCues|=1<<(int)cue;play(cue);};
             if(!pairProbe)route=new Verification(session,Capture,msg=>Debug.Log(msg));
             irisOnly=!pairProbe && Array.IndexOf(Environment.GetCommandLineArgs(),"-dsIris")>=0;

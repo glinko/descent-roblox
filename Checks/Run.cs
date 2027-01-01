@@ -14,6 +14,8 @@ partial class Run
     static void Main(string[] args)
     {
         if(Array.IndexOf(args,"--path")>=0){CheckFullRoute();return;}
+        CheckChronicle();
+        if(Array.IndexOf(args,"--chronicle")>=0)return;
         CheckWind();
         if(Array.IndexOf(args,"--wind")>=0)return;
         CheckEndings();

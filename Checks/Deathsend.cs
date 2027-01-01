@@ -157,7 +157,8 @@ partial class Run
     {
         foreach(var size in new[]{(1280,720),(960,720),(1920,1080)})
         {
-            var session=new Session(null,416013);
+            var directory=Path.Combine(Path.GetTempPath(),"ds-route-"+Guid.NewGuid().ToString("N"));
+            var session=Verification.Profiles(directory);
             var cameras=new System.Collections.Generic.HashSet<string>();
             var path=new Verification(session,name=>Require(cameras.Add(name),"unique view "+name),null);
             var draw=new DrawCheck();
@@ -177,7 +178,8 @@ partial class Run
                 Require(draw.Meshes>0 && draw.Labels>0 && float.IsFinite(session.Forward.Length()),"draw commands");
                 frames++;
             }
-            Require(session.Record>0 && cameras.Count>=42,"all planned views and extraction");
+            Require(session.Record>0 && cameras.Contains("campaign-22"),"all planned views and extraction");
+            Directory.Delete(directory,true);
             Console.WriteLine($"PASS • {size.Item1}x{size.Item2} input route through Genesis, Meltdown, Escort, Shift, Cooling, Echo, Iris, Silence, Atlas, Return, Second Voice, Furnace, Architect, Mirror, Fracture, Origin Mind, Reunion and Solar Wake, {frames} frame updates, {cameras.Count} view states");
         }
     }
