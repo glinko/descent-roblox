@@ -45,12 +45,12 @@ namespace Deathsend
             if(!(v.LengthSquared()<=max*max))throw new InvalidDataException("Vector out of range");
             return v;
         }
-        public static CombatState Read(BinaryReader r)
+        public static CombatState Read(BinaryReader r,int maxKills=DuelRound.Goal)
         {
             var a=new CombatState{Kills=r.ReadByte(),Armor=r.ReadByte(),Shield=r.ReadByte(),Down=r.ReadUInt16(),
                 Guard=r.ReadByte(),Missiles=r.ReadByte(),Reload=r.ReadByte(),Heat=r.ReadUInt16(),
                 Lock=r.ReadUInt16(),Cooldown=r.ReadByte(),End=ReadVec(r,900),Beam=r.ReadSingle()};
-            if(a.Kills>DuelRound.Goal || a.Armor>165 || a.Shield>35 || a.Guard>DuelRound.Grace ||
+            if(a.Kills>maxKills || a.Armor>165 || a.Shield>35 || a.Guard>DuelRound.Grace ||
                a.Down>DuelRound.Respawn || (a.Down>0)!=(a.Armor==0) || a.Missiles>6 || a.Missiles%3!=0 ||
                a.Reload>DuelRound.Refill || a.Heat>=Laser.Capacity || a.Lock>Laser.Recovery ||
                a.Cooldown>Laser.Period || !(a.Beam>=0 && a.Beam<.07f)) throw new InvalidDataException("Invalid combat state");

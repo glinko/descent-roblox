@@ -14,6 +14,7 @@ partial class Run
     static void Main(string[] args)
     {
         if(Array.IndexOf(args,"--path")>=0){CheckFullRoute();return;}
+        if(Array.IndexOf(args,"--arena")>=0){CheckArena();return;}
         CheckChronicle();
         if(Array.IndexOf(args,"--chronicle")>=0)return;
         CheckWind();
@@ -51,9 +52,7 @@ partial class Run
         CheckGuards();
         CheckLocations();
         CheckResources();
-        CheckDuel();
-        CheckDuelRoom();
-        CheckPair();
+        CheckArena();
         var laser=new Laser();
         int count=0;
         for(int i=0;i<360;i++) if(laser.Step(true)) count++;

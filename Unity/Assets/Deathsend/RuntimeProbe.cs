@@ -28,6 +28,7 @@ namespace Deathsend
                 Application.isEditor?"Editor":pairProbe?(duelProbe?"Duel":"Race")+(pairHost?"Host":"Guest"):"Windows",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(reportPath);
             Application.runInBackground=true;
+            arenaOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsArena")>=0;
             yardOnly=Array.IndexOf(Environment.GetCommandLineArgs(),"-dsFleet")>=0;
             if(!pairProbe && !quietReel && !irisReel && !showcase)
                 session=Verification.Profiles(Path.Combine(reportPath,"profiles"));
@@ -180,6 +181,7 @@ namespace Deathsend
         {
             if(failures>0)throw new InvalidOperationException("Engine errors in verification");
             if(pairProbe){VerifyRace();return;}
+            if(arenaOnly){VerifyArena();return;}
             if(quietReel){QuietReel();return;}
             if(irisReel){IrisReel();return;}
             if(showcase){Showcase();return;}

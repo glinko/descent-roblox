@@ -74,7 +74,7 @@ namespace Deathsend
         public float Sensitivity=1,Fov=78;
         public Sortie Game;
         public FlightChart Chart {get;private set;}
-        public bool HasMap=>Room==null && Game!=null && Game.Map.Tunnels.Count>0;
+        public bool HasMap=>!Online && Game!=null && Game.Map.Tunnels.Count>0;
         public Action<Cue> Play;
         public int BayShell=>StoryChosen || Free?Profile.Atlas.PersonalHull:0;
         public Hull Hull => Hull.All[Index];
@@ -243,7 +243,7 @@ namespace Deathsend
         {
             Resize(w,h);
             f.Cursor/=Scale; Input=f;
-            if(Mode==ScreenMode.Network || Room!=null)
+            if(Mode==ScreenMode.Network || Online)
             {
                 UpdateRoom(f);Camera();return;
             }

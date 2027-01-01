@@ -91,7 +91,7 @@ namespace Deathsend
                 R(m-102,97,229,46,hot?White:Gold);
                 T("F8   КАМПАНИЯ    "+(next==Passage.Epilogue?"ФИНАЛ":$"{(int)next+1:D2} / {CampaignRoute.Length}"),m+12,111,15,Ink,.5f,true);
                 Button(mind.Unlocked?"ГРУЗОВЫЕ РЕЙСЫ":"ГРУЗЫ   /   —",m+135,97,177,46,()=>s.Choose(Activity.Campaign),campaign,15);
-                Button("N    /    ИГРА ВДВОЁМ",w-298,97,268,46,s.Network,false,16);
+                Button("N    /    СЕТЕВАЯ ИГРА",w-298,97,268,46,s.Network,false,16);
                 bool haul=s.Choice==Activity.Haul;
                 bool escort=s.Choice==Activity.Escort;
                 bool cool=s.Choice==Activity.Cooling,signal=s.Choice==Activity.Resonance,iris=s.Choice==Activity.Prism,hush=s.Choice==Activity.Silence;
@@ -237,7 +237,10 @@ namespace Deathsend
                 return;
             }
             var room=s.Room;
-            if(s.Mode==ScreenMode.Network || room!=null && s.Mode==ScreenMode.Report)
+            var fleet=s.Fleet;
+            if(s.Mode==ScreenMode.Network && !s.Online){NetworkPanel(s,ui);return;}
+            if(fleet!=null && (s.Mode==ScreenMode.Network || s.Mode==ScreenMode.Report)){RosterPanel(s,ui);return;}
+            if(room!=null && (s.Mode==ScreenMode.Network || s.Mode==ScreenMode.Report))
             {
                 float x=m-410,y=mid-228;
                 bool result=s.Mode==ScreenMode.Report;
@@ -245,35 +248,13 @@ namespace Deathsend
                 R(0,0,w,h,Ink,.65f);R(x-30,y-18,880,492,Ink,.98f);R(x-30,y-18,880,3,Cyan);
                 T((fight?"СЕКТОР 07":s.TrackName.ToUpperInvariant())+"     /     2 ПИЛОТА     /     ЛОКАЛЬНАЯ СЕТЬ",x,y+6,15,Cyan,0,true);
                 string title=result?room.Result==4?"ВРЕМЯ ВЫШЛО":room.Result==3?"НИЧЬЯ":room.Won?"ПОБЕДА":fight?"ПОБЕДА СОПЕРНИКА":"СОПЕРНИК ФИНИШИРОВАЛ ПЕРВЫМ":
-                    room==null?fight?"БОЕВАЯ ДУЭЛЬ":"ГОНКА НА ДВОИХ":room.Other<0?room.Host?"КОМНАТА ОТКРЫТА":"ПОДКЛЮЧЕНИЕ…":"ПИЛОТЫ НА СТАРТЕ";
+                    room.Other<0?room.Host?"КОМНАТА ОТКРЫТА":"ПОДКЛЮЧЕНИЕ…":"ПИЛОТЫ НА СТАРТЕ";
                 T(title,x,y+40,30,White,0,true);
-                if(room==null)
-                {
-                    void Track(bool alt){s.Choose(Activity.Racing);if(alt!=s.Rift)s.ChangeLocation();}
-                    Button("ВЕРТИКАЛЬ",x+344,y+34,139,48,()=>Track(false),!fight && !s.Rift,15);
-                    Button("РАЗЛОМ",x+491,y+34,136,48,()=>Track(true),!fight && s.Rift,15);
-                    Button("ДУЭЛЬ",x+635,y+34,185,48,()=>s.Choose(Activity.Deathmatch),fight,16);
-                }
                 T(result?fight?$"Счёт    {s.Game.Kills} : {room.Enemy.Kills}      /      {room.Tick/120f:F1} с":$"Время заезда    {room.Tick/120f:F3} с":
                     fight?"Первый до 5 уничтожений или лидер через 3 минуты. ЛКМ — лазер, ПКМ — залп.":
                     $"{(s.Rift?16:10)} ворот по порядку. Первый на финише побеждает. Лимит 3 минуты.",x,y+98,18,Ice);
                 R(x,y+140,820,1,0x34516b);
-                if(room==null)
-                {
-                    float b=m+23;
-                    T("01     ВЕДУЩИЙ",x,y+164,16,Cyan,0,true);
-                    T("02     ВТОРОЙ ПИЛОТ",b,y+164,16,Gold,0,true);
-                    T("Выберите свой сетевой адрес",x,y+196,17,Muted);
-                    T("Введите адрес ведущего",b,y+196,17,Muted);
-                    Button(s.Addresses[s.InterfaceIndex]+"     >",x,y+234,380,51,()=>s.InterfaceIndex=(s.InterfaceIndex+1)%s.Addresses.Count,false,20);
-                    R(b,y+234,315,51,0x122938);R(b,y+283,315,2,Cyan);
-                    T(s.Destination.Length==0?"192.168.…":s.Destination+(((int)(s.Clock*2)&1)==0?"|":""),b+14,y+246,20,s.Destination.Length==0?Muted:White);
-                    Button("СБРОС",b+321,y+234,66,51,()=>s.Destination="",false,13);
-                    Button("СОЗДАТЬ КОМНАТУ",x,y+300,380,54,()=>s.Connect(true),true,17);
-                    Button("ВОЙТИ    /    ENTER",b,y+300,387,54,()=>s.Connect(false),false,17);
-                    T(s.MessageTime>0?s.Message:"Корпус    /    "+s.Hull.Name,x,y+410,17,s.MessageTime>0?Gold:Muted,0,true);
-                }
-                else if(room.Other<0)
+                if(room.Other<0)
                 {
                     T(room.Host?"Сообщите второму пилоту этот адрес":"Соединяемся с ведущим",m,y+175,19,Ice,.5f);
                     T(room.Address,m,y+220,44,White,.5f,true);
@@ -412,7 +393,7 @@ namespace Deathsend
             {
                 R(0,0,w,h,Ink,.68f);R(m-305,mid-117,610,234,Ink);
                 T("ПОКИНУТЬ МАТЧ?",m,mid-86,27,White,.5f,true);
-                T("Время идёт. При выходе матч завершится для обоих.",m,mid-30,17,Gold,.5f);
+                T(fleet==null?"Время идёт. При выходе матч завершится для обоих.":fleet.Host?"Вы ведущий. При выходе комната закроется.":"Ваш корабль покинет арену.",m,mid-30,17,Gold,.5f);
                 Button("ВЕРНУТЬСЯ    /    ESC",m-270,mid+30,257,54,s.Resume,true,16);
                 Button("ВЫЙТИ    /    TAB",m+13,mid+30,257,54,s.Leave,false,16);
                 return;
@@ -522,7 +503,7 @@ namespace Deathsend
             R(25,24,357,75,Ink,.86f);
             R(25,24,3,75,exit?Gold:Cyan);
             T(game.Map.Area(p.Pos),44,34,15,Muted,0,true);
-            T(game.Objective,44,59,game.Escorting || game.Cooling || game.Listening || game.Prism || game.Silent || game.Story?18:20,White,0,true);
+            T(fleet!=null?FleetTask(fleet):game.Objective,44,59,fleet!=null || game.Escorting || game.Cooling || game.Listening || game.Prism || game.Silent || game.Story?18:20,White,0,true);
             if(s.HasMap)
             {
                 R(w-246,76,220,32,Ink,.82f);
@@ -563,66 +544,73 @@ namespace Deathsend
                 T(game.Remaining.ToString("F1")+" с",m,27,30,game.Remaining<10?Red:Gold,.5f,true);
                 T(game.Carrying?"САМОПИСЕЦ НА БОРТУ    +750":game.Salvage?"TAB    СРАЗУ К ВЫХОДУ":"TAB    ЗАБРАТЬ САМОПИСЕЦ    +750",m,68,15,Ice,.5f,true);
             }
-            R(w-246,24,220,48,Ink,.79f);
-            int left=game.IsDuel?(PairMatch.Limit-room.Tick+119)/120:0;
-            T(game.Story?game.StoryLabel:game.IsDuel?$"ДУЭЛЬ     {left/60}:{left%60:D2}":room!=null?$"{game.Time:F1} с    /    180 с":game.Silent?(game.AtGlass?"УЗЕЛ   /   02":game.Below?"НИЖНИЙ ПУТЬ":"ВЕРХНИЙ ПУТЬ"):game.Prism?(game.Throne?"ИРИС   /   СЕРДЦЕ":$"ХОРЫ    /    {Continuity.Scans(game.Profile.ChoirMask)} ИЗ 2"):game.Listening?$"ЭХО    /    {game.Readings} ИЗ 3":game.Cooling?"ОСТЫВАНИЕ   /   07":game.Shifting?(game.Carrying?"ЗАПИСЬ НА БОРТУ":"СДВИГ   /   A-17"):game.Sprint?$"ЗАЕЗД   /   {game.Time:F2} с":game.Escorting?$"РАЗРЫВ   /   {(game.HasQuartz?"КВАРЦ":"К ЖИЛЕ")}":game.Drill?$"КВАРЦ  {game.Hold}    /    {game.Time:F1} с":game.Kind==Activity.Campaign?$"ТРЮМ  {game.Hold}/{p.Ship.Hold}   •   {game.Profile.Bugs} Ж":game.Kind==Activity.Racing?$"{game.Time:F1} с    /    {game.Par} с":game.Free?"TAB    /    ОРИЕНТИР":$"{game.Score:D5}    /    {game.Kills} СБИТО",w-136,37,17,White,.5f,true);
-            if(room!=null)
+            if(fleet!=null)
             {
-                var enemy=room.Rival;
-                var projected=s.Pixel(enemy.Pos,out float forward);
-                float range=Distance(enemy.Pos,p.Pos);
-                if(game.IsDuel && room.State==RoomState.Playing && game.Time>=.72f)
+                if(FleetHud(s,ui))return;
+            }
+            else
+            {
+                R(w-246,24,220,48,Ink,.79f);
+                int left=game.IsDuel?(PairMatch.Limit-room.Tick+119)/120:0;
+                T(game.Story?game.StoryLabel:game.IsDuel?$"ДУЭЛЬ     {left/60}:{left%60:D2}":room!=null?$"{game.Time:F1} с    /    180 с":game.Silent?(game.AtGlass?"УЗЕЛ   /   02":game.Below?"НИЖНИЙ ПУТЬ":"ВЕРХНИЙ ПУТЬ"):game.Prism?(game.Throne?"ИРИС   /   СЕРДЦЕ":$"ХОРЫ    /    {Continuity.Scans(game.Profile.ChoirMask)} ИЗ 2"):game.Listening?$"ЭХО    /    {game.Readings} ИЗ 3":game.Cooling?"ОСТЫВАНИЕ   /   07":game.Shifting?(game.Carrying?"ЗАПИСЬ НА БОРТУ":"СДВИГ   /   A-17"):game.Sprint?$"ЗАЕЗД   /   {game.Time:F2} с":game.Escorting?$"РАЗРЫВ   /   {(game.HasQuartz?"КВАРЦ":"К ЖИЛЕ")}":game.Drill?$"КВАРЦ  {game.Hold}    /    {game.Time:F1} с":game.Kind==Activity.Campaign?$"ТРЮМ  {game.Hold}/{p.Ship.Hold}   •   {game.Profile.Bugs} Ж":game.Kind==Activity.Racing?$"{game.Time:F1} с    /    {game.Par} с":game.Free?"TAB    /    ОРИЕНТИР":$"{game.Score:D5}    /    {game.Kills} СБИТО",w-136,37,17,White,.5f,true);
+                if(room!=null)
                 {
-                    R(m-148,24,296,54,Ink,.92f);
-                    T("ВЫ",m-126,41,15,Cyan,0,true);T("ЦЕЛЬ",m+126,41,15,Gold,1,true);
-                    T(game.Kills.ToString(),m-37,31,28,Cyan,.5f,true);
-                    T(":",m,31,28,Muted,.5f,true);
-                    T(room.Enemy.Kills.ToString(),m+37,31,28,Gold,.5f,true);
-                    if(game.Down>0)
+                    var enemy=room.Rival;
+                    var projected=s.Pixel(enemy.Pos,out float forward);
+                    float range=Distance(enemy.Pos,p.Pos);
+                    if(game.IsDuel && room.State==RoomState.Playing && game.Time>=.72f)
                     {
-                        R(m-188,mid-53,376,106,Ink,.91f);
-                        T("КОРПУС УНИЧТОЖЕН",m,mid-37,24,White,.5f,true);
-                        T($"Возвращение через {game.Down/120f:F1} с",m,mid+7,19,Gold,.5f);
-                    }
-                    else if(game.Guard>0 || room.Enemy.Down>0)
-                    {
-                        R(m-153,85,306,32,Ink,.88f);
-                        T(game.Guard>0?$"ЗАЩИТА    {game.Guard/120f:F1} с    /    до выстрела":"СОПЕРНИК В РЕЗЕРВЕ",m,91,15,Cyan,.5f,true);
-                    }
-                    if(room.InSight && game.Down==0 && forward>3 && projected.X>75 && projected.X<w-75)
-                    {
-                        float top=projected.Y-Min(120, h*2.2f/forward+19);
-                        if(top>158 && top<h-122)
+                        R(m-148,24,296,54,Ink,.92f);
+                        T("ВЫ",m-126,41,15,Cyan,0,true);T("ЦЕЛЬ",m+126,41,15,Gold,1,true);
+                        T(game.Kills.ToString(),m-37,31,28,Cyan,.5f,true);
+                        T(":",m,31,28,Muted,.5f,true);
+                        T(room.Enemy.Kills.ToString(),m+37,31,28,Gold,.5f,true);
+                        if(game.Down>0)
                         {
-                            uint tone=room.Enemy.Guard>0?Cyan:game.HasLock?Gold:Red;
-                            R(projected.X-69,top-30,138,36,Ink,.85f);
-                            string mark=room.Enemy.Guard>0?"ЗАЩИТА":game.HasLock?"ЗАХВАТ":"ЦЕЛЬ";
-                            T($"{mark}   {range:F0} м",projected.X,top-26,14,tone,.5f,true);
-                            R(projected.X-62,top-3,124,4,0x38505c);
-                            R(projected.X-62,top-3,124*Sat((room.Enemy.Armor+room.Enemy.Shield)/(enemy.Ship.Armor+35f)),4,tone);
+                            R(m-188,mid-53,376,106,Ink,.91f);
+                            T("КОРПУС УНИЧТОЖЕН",m,mid-37,24,White,.5f,true);
+                            T($"Возвращение через {game.Down/120f:F1} с",m,mid+7,19,Gold,.5f);
+                        }
+                        else if(game.Guard>0 || room.Enemy.Down>0)
+                        {
+                            R(m-153,85,306,32,Ink,.88f);
+                            T(game.Guard>0?$"ЗАЩИТА    {game.Guard/120f:F1} с    /    до выстрела":"СОПЕРНИК В РЕЗЕРВЕ",m,91,15,Cyan,.5f,true);
+                        }
+                        if(room.InSight && game.Down==0 && forward>3 && projected.X>75 && projected.X<w-75)
+                        {
+                            float top=projected.Y-Min(120, h*2.2f/forward+19);
+                            if(top>158 && top<h-122)
+                            {
+                                uint tone=room.Enemy.Guard>0?Cyan:game.HasLock?Gold:Red;
+                                R(projected.X-69,top-30,138,36,Ink,.85f);
+                                string mark=room.Enemy.Guard>0?"ЗАЩИТА":game.HasLock?"ЗАХВАТ":"ЦЕЛЬ";
+                                T($"{mark}   {range:F0} м",projected.X,top-26,14,tone,.5f,true);
+                                R(projected.X-62,top-3,124,4,0x38505c);
+                                R(projected.X-62,top-3,124*Sat((room.Enemy.Armor+room.Enemy.Shield)/(enemy.Ship.Armor+35f)),4,tone);
+                            }
                         }
                     }
-                }
-                if(!game.IsDuel && range>4 && forward>5 && projected.X>65 && projected.X<w-65 && game.Map.Visible(p.Pos,enemy.Pos))
-                {
-                    float top=projected.Y-Min(118, h*2.4f/forward+13);
-                    if(top>110 && top<h-145 && Abs(projected.X-m)>40)
+                    if(!game.IsDuel && range>4 && forward>5 && projected.X>65 && projected.X<w-65 && game.Map.Visible(p.Pos,enemy.Pos))
                     {
-                        R(projected.X-37,top-25,74,23,Ink,.89f);
-                        T($"{range:F0} м",projected.X,top-24,15,Gold,.5f,true);
-                        L(projected.X-7,top,projected.X,top+6,Gold);L(projected.X+7,top,projected.X,top+6,Gold);
+                        float top=projected.Y-Min(118, h*2.4f/forward+13);
+                        if(top>110 && top<h-145 && Abs(projected.X-m)>40)
+                        {
+                            R(projected.X-37,top-25,74,23,Ink,.89f);
+                            T($"{range:F0} м",projected.X,top-24,15,Gold,.5f,true);
+                            L(projected.X-7,top,projected.X,top+6,Gold);L(projected.X+7,top,projected.X,top+6,Gold);
+                        }
                     }
-                }
-                if(room.State!=RoomState.Playing || game.Time<.72f)
-                {
-                    R(m-169,27,338,88,Ink,.91f);
-                    T(game.IsDuel?"ДУЭЛЬ     /     ДО 5 ОЧКОВ":$"{game.Map.CourseName}     /     {game.Map.Gates.Count} ВОРОТ",m,37,14,Muted,.5f,true);
-                    T(room.State==RoomState.Loading?"ПОДГОТОВКА":room.Delay>0?Ceiling(room.Delay).ToString():"СТАРТ",m,57,34,Cyan,.5f,true);
+                    if(room.State!=RoomState.Playing || game.Time<.72f)
+                    {
+                        R(m-169,27,338,88,Ink,.91f);
+                        T(game.IsDuel?"ДУЭЛЬ     /     ДО 5 ОЧКОВ":$"{game.Map.CourseName}     /     {game.Map.Gates.Count} ВОРОТ",m,37,14,Muted,.5f,true);
+                        T(room.State==RoomState.Loading?"ПОДГОТОВКА":room.Delay>0?Ceiling(room.Delay).ToString():"СТАРТ",m,57,34,Cyan,.5f,true);
+                    }
                 }
             }
             if(game.Pulse>0)
                 R(25,96,357*game.Pulse,3,Cyan);
-            if(game.ShowCourse && (!game.Story || game.InRadiation || Distance(game.Goal,p.Pos)>13) && !game.HeartSilent && !(game.Prism && game.InCombat && game.Map.Visible(p.Pos,game.Goal) && Vector3.Dot(p.Forward,Unit(game.Goal-p.Pos))>.975f) && !(game.Listening && (game.FragmentReady || !game.FoundSignal) && game.WithinBand) &&
+            if(fleet==null && game.ShowCourse && (!game.Story || game.InRadiation || Distance(game.Goal,p.Pos)>13) && !game.HeartSilent && !(game.Prism && game.InCombat && game.Map.Visible(p.Pos,game.Goal) && Vector3.Dot(p.Forward,Unit(game.Goal-p.Pos))>.975f) && !(game.Listening && (game.FragmentReady || !game.FoundSignal) && game.WithinBand) &&
                 !(game.Cooling && game.Kills==Sortie.RepairDrones && game.InSocket) &&
                 (!game.Free || Distance(p.Pos,game.Goal)>9) && (!game.IsDuel || game.Down==0 && room.Enemy.Down==0))
             {
@@ -742,7 +730,7 @@ namespace Deathsend
                 R(25,104,357,34,Ink,.91f);
                 T(game.Toast,42,111,16,Gold,0,true);
             }
-            if(room==null && !game.Story && !game.Silent && !game.Prism && !game.Listening && !game.Cooling && !game.FullThrust && !game.Escorting && !game.Shifting && !game.LoadedRun && game.Time<6 && p.Velocity.Length()<8 && !exit && !s.Input.Controls.Fire)
+            if(!s.Online && !game.Story && !game.Silent && !game.Prism && !game.Listening && !game.Cooling && !game.FullThrust && !game.Escorting && !game.Shifting && !game.LoadedRun && game.Time<6 && p.Velocity.Length()<8 && !exit && !s.Input.Controls.Fire)
             {
                 R(m-235,28,470,37,Ink,.82f);
                 T("WASD   ход     Q/E   крен     Shift   форсаж     F1   помощь",m,37,16,Ice,.5f);

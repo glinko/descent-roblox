@@ -74,7 +74,7 @@ namespace Deathsend
             if(game.Map.World==Region.Sector && Distance(p.Pos,Level.Core)<145)
             {
                 view.Mesh("Reactor",Level.Core,Rot(Y,-90),Vector3.One);
-                uint hue=game.Reactor.Alive ? (game.State==Phase.Reactor?0xff6f26u:0x49e3ffu) : 0xff3322u;
+                uint hue=game.Reactor.Alive ? (game.State==Phase.Reactor || s.Fleet?.Mode==ArenaMode.Reactor && s.Fleet.Board.Exposed?0xff6f26u:0x49e3ffu) : 0xff3322u;
                 Ring(Level.Core-Z*6,Rot(Z,t*35),6.5f,hue);
                 for(int i=0;i<6;i++)
                 {
@@ -117,9 +117,71 @@ namespace Deathsend
                 }
             }
             if(game.Down==0 && !s.Cockpit && Distance(s.Eye,p.Pos)>4)DrawShip(p);
+            var fleet=s.Fleet;
+            if(fleet!=null)
+            {
+                var b=fleet.Board;
+                for(int i=0;i<8;i++)if(fleet.Listed(i) && i!=fleet.Seat)
+                {
+                    var remote=fleet.Ships[i];var pose=fleet.Poses[i];
+                    float flash=fleet.Flashes[i];
+                    if(pose.Fight.Down>0)
+                    {
+                        if(flash>0)
+                        {
+                            Ring(pose.Position,Face(s.Eye-pose.Position),1+(.6f-flash)*13,0xff823b);
+                            Orb(pose.Position,5*flash,0xffaf59);
+                        }
+                        continue;
+                    }
+                    if(Distance(remote.Pos,s.Eye)<3 || !game.Map.Visible(s.Eye,remote.Pos))continue;
+                    DrawShip(remote);
+                    uint tone=b.Friend(fleet.Seat,i)?0x63f9ffu:0xff663bu;
+                    if(flash>0 || pose.Fight.Guard>0)
+                        Ring(remote.Pos,Face(s.Eye-remote.Pos),3.45f,flash>0?0xffff95u:tone);
+                    if(pose.Fight.Beam>0)Beam(remote,pose.Fight.End,tone);
+                }
+                for(int i=0;i<b.Count;i++)
+                {
+                    var shot=b.Shots[i];
+                    Orb(shot.Position,.38f,0xffefb2);
+                    Line(shot.Position,shot.Position-shot.Direction*4.2f,.21f,b.Friend(fleet.Seat,shot.Owner)?0x80f9ffu:0xff5837u);
+                }
+                if(b.Mode==ArenaMode.Reactor)
+                {
+                    for(int i=0;i<2;i++)
+                    {
+                        Vector3 center=FleetState.Node(i);
+                        if(Distance(center,p.Pos)>158)continue;
+                        Ring(center,Rot(X,90),4.7f,b.Health[i]==0?0x39485cu:0xffc673u);
+                        if(b.Health[i]==0)continue;
+                        Orb(center,2.6f,0xffbb47);
+                        Ring(center,Rot(Y,t*55)*Rot(X,55),3.8f,0xffffaa);
+                        Ring(center,Rot(Y,-t*61)*Rot(Z,19),3.55f,0xff8f4b);
+                        Line(center-Y*6,center+Y*6,.13f,0xff853b);
+                    }
+                    if(!b.Exposed && Distance(p.Pos,Level.Core)<130)
+                        for(int j=0;j<5;j++)Ring(Level.Core,Rot(Y,t*20+j*36),10.6f,0x56d9fd);
+                }
+                if(b.Mode==ArenaMode.Convoy)
+                {
+                    var center=b.Cargo;var q=Face(b.Direction);
+                    uint tint=b.Blocked?0xff533bu:b.Escorted?0x6ffbdfu:0xffb753u;
+                    view.Mesh("courier",center,q,new Vector3(1.85f));
+                    view.Mesh("courier-light",center,q,new Vector3(1.85f),tint);
+                    for(int j=-1;j<=1;j+=2)
+                    {
+                        var tail=center+q.Apply(new Vector3(2.15f*j,-.1f,-2.97f));
+                        Line(tail,tail-b.Direction*(b.Escorted && !b.Blocked?4:.64f),.37f,tint);
+                    }
+                    Ring(center,q,5.2f+.16f*Sin(4*t),tint);
+                    for(int j=1;j<=4;j++)if(b.Travel+j*9<FleetState.Road)
+                        Orb(FleetState.Along(b.Travel+j*9),.32f,tint);
+                }
+            }
             var rival=s.Room?.Rival;
             if(rival!=null && s.Room.Enemy.Down==0 && Distance(rival.Pos,p.Pos)>(game.IsDuel?1:4) && Distance(rival.Pos,s.Eye)>3)DrawShip(rival);
-            if(game.IsDuel)
+            if(game.IsDuel && fleet==null)
             {
                 var room=s.Room;
                 if(room.Enemy.Down==0 && (room.Impact>0 || room.Enemy.Guard>0))

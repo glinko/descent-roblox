@@ -323,23 +323,27 @@ namespace Deathsend
             foreach(var part in parts){ Destroy(part.Data);Destroy(part.Surface); }
             models.Remove(key);
         }
+        void TrimFleet(int keep)
+        {
+            while(airframes.Count>keep)
+            {
+                string drop=airframes[0];
+                airframes.RemoveAt(0);
+                ReleaseModel(drop);
+                foreach(var id in new List<string>(textures.Keys))
+                    if(id.StartsWith(drop+"_",StringComparison.Ordinal))
+                    {
+                        Destroy(textures[id]);
+                        textures.Remove(id);
+                    }
+            }
+        }
         void LoadAsset(string key)
         {
-            // Keep only the two most recent imported sets for local and remote pilots.
+            // Avoid evicting other pilots' models during the same render pass.
             if(key!="Reactor")
             {
-                if(airframes.Count==2)
-                {
-                    string drop=airframes[0];
-                    airframes.RemoveAt(0);
-                    ReleaseModel(drop);
-                    foreach(var id in new List<string>(textures.Keys))
-                        if(id.StartsWith(drop+"_",StringComparison.Ordinal))
-                        {
-                            Destroy(textures[id]);
-                            textures.Remove(id);
-                        }
-                }
+                if(session.Fleet==null)TrimFleet(1);
                 airframes.Add(key);
             }
             int index=Array.FindIndex(Hull.All,h=>h.Key==key);
@@ -437,7 +441,7 @@ namespace Deathsend
                 catch(Exception ex){ Debug.LogException(ex);EndVerification(2);return; }
             }
             else s.Update(f,Screen.width,Screen.height);
-            if(!review)Application.runInBackground=s.Room!=null;
+            if(!review)Application.runInBackground=s.Online;
             ignoreMouse=was!=s.InFlight;
             if(ignoreMouse && !review) SetLock(s.InFlight);
             if(s.Quit) { Application.Quit();
@@ -449,6 +453,13 @@ namespace Deathsend
             lens.transform.SetPositionAndRotation(U(s.Eye),Quaternion.LookRotation(U(s.Forward),U(s.Up)));
             lens.farClipPlane=s.Game?.Orbit==true?2600:620;
             lens.fieldOfView=s.Lens;Interior(s);
+            if(s.Fleet==null && airframes.Count>2)TrimFleet(2);
+            if(s.Fleet?.State==RoomState.Loading)
+                for(int i=0;i<8;i++)if(s.Fleet.Listed(i))
+                {
+                    string id=Hull.All[s.Fleet.Hulls[i]].Key;
+                    if(id!="Striker" && !models.ContainsKey(id))LoadAsset(id);
+                }
             if(s.Bay && drawn!=null)
             {
                 ReleaseModel("station");
@@ -471,7 +482,7 @@ namespace Deathsend
         void OnApplicationFocus(bool focus)
         {
             if(review || session==null || !session.InFlight)return;
-            if(session.Room!=null){SetLock(focus);ignoreMouse=true;return;}
+            if(session.Online){SetLock(focus);ignoreMouse=true;return;}
             if(focus)return;
             session.Game?.Suspend();session.Save();
             session.Mode=ScreenMode.Pause; SetLock(false);
@@ -479,7 +490,9 @@ namespace Deathsend
         void OnDestroy()
         {
             SetLock(false);
+            arenaRun?.Dispose();
             session?.Room?.Dispose();
+            session?.Fleet?.Dispose();
             session?.Game?.Suspend();
             session?.Save();
             if(ownsProfile)pilotLock.ReleaseMutex();

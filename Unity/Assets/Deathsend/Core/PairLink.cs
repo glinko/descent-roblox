@@ -42,6 +42,7 @@ namespace Deathsend
             return list;
         }
 
+        readonly int frameLimit;
         readonly byte[] incoming=new byte[32768], outgoing=new byte[32768];
         readonly MemoryStream payload=new MemoryStream(1024);
         readonly BinaryWriter writer;
@@ -52,8 +53,9 @@ namespace Deathsend
         public bool Connected {get;private set;}
         public string Address {get;private set;}
         public int BoundPort {get;private set;}
-        public PairLink(bool host,string ip,int port)
+        public PairLink(bool host,string ip,int port,bool squad=false)
         {
+            frameLimit=squad?4096:1024;
             if(!Private(ip,out var local))throw new ArgumentException("Private IPv4 only");
             Address=ip;
             writer=new BinaryWriter(payload);
@@ -66,7 +68,7 @@ namespace Deathsend
                     gate=socket; gate.ExclusiveAddressUse=true;
                     gate.Bind(new IPEndPoint(local,port));
                     BoundPort=((IPEndPoint)gate.LocalEndPoint).Port;
-                    gate.Listen(1);
+                    gate.Listen(squad?8:1);
                 }
                 else
                 {
@@ -75,6 +77,27 @@ namespace Deathsend
                 }
             }
             catch { Dispose();throw; }
+        }
+        PairLink(Socket socket,string ip)
+        {
+            frameLimit=4096;
+            writer=new BinaryWriter(payload);
+            reader=new BinaryReader(new MemoryStream(incoming,false));
+            Address=ip;peer=socket;
+            peer.NoDelay=true;peer.Blocking=false;Connected=true;
+        }
+        // Leave the listening socket on the selected interface for the next pilot.
+        public PairLink AcceptPilot()
+        {
+            if(!gate.Poll(0,SelectMode.SelectRead))return null;
+            Socket socket=gate.Accept();
+            try
+            {
+                string ip=((IPEndPoint)socket.RemoteEndPoint).Address.ToString();
+                if(Private(ip,out _))return new PairLink(socket,ip);
+                socket.Dispose();return null;
+            }
+            catch {socket.Dispose();throw;}
         }
         public bool Open()
         {
@@ -103,7 +126,7 @@ namespace Deathsend
         public void End()
         {
             int count=(int)payload.Length;
-            if(count>1024 || queued+count+2>outgoing.Length)throw new InvalidDataException("Backlog");
+            if(count>frameLimit || queued+count+2>outgoing.Length)throw new InvalidDataException("Backlog");
             outgoing[queued++]=(byte)count;outgoing[queued++]=(byte)(count>>8);
             Buffer.BlockCopy(payload.GetBuffer(),0,outgoing,queued,count);queued+=count;
         }
@@ -131,7 +154,7 @@ namespace Deathsend
             while(used-offset>=2 && handled<96)
             {
                 int size=incoming[offset]+(incoming[offset+1]<<8);
-                if(size<1 || size>1024)throw new InvalidDataException("Invalid frame size");
+                if(size<1 || size>frameLimit)throw new InvalidDataException("Invalid frame size");
                 if(offset+size+2>used)break;
                 offset+=2;
                 reader.BaseStream.Position=offset;

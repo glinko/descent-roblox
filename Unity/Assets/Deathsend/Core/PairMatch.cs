@@ -79,7 +79,7 @@ namespace Deathsend
             if(!(n>=-limit && n<=limit))throw new InvalidDataException("Invalid flight data");
             return n;
         }
-        public static FlightPose Read(BinaryReader r,int gates,bool duel=false,bool rift=false)
+        public static FlightPose Read(BinaryReader r,int gates,bool duel=false,bool rift=false,int maxKills=DuelRound.Goal)
         {
             Vector3 Vec(float limit)=>new Vector3(Number(r,limit),Number(r,limit),Number(r,limit));
             var a=new FlightPose{Position=Vec(600),Velocity=Vec(110),Angular=Vec(4),Filter=Vec(4),
@@ -87,7 +87,7 @@ namespace Deathsend
                 Battery=Number(r,1),Boost=r.ReadBoolean(),Gate=r.ReadByte()};
             if(a.Gate>gates || a.Battery<0 || MathF.Abs(a.Facing.LengthSquared()-1)>.001f)
                 throw new InvalidDataException("Invalid racer");
-            if(duel)a.Fight=CombatState.Read(r);
+            if(duel)a.Fight=CombatState.Read(r,maxKills);
             return a;
         }
         internal static Command Check(Command c)

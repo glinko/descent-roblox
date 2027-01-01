@@ -121,12 +121,7 @@ namespace Deathsend
             {
                 ref var shot=ref Shots[i];
                 var target=players[1-shot.Owner];
-                var d=target.P.Pos-shot.Position;
-                float phase=shot.Offset+(++shot.Age)*9*Sortie.StepSeconds;
-                var axis=Unit(Vector3.Cross(shot.Direction,Abs(shot.Direction.Y)>.9f?X:Y));
-                var heading=Unit(d+(axis*Sin(phase)+Vector3.Cross(shot.Direction,axis)*Cos(phase))*Min(1.65f,d.Length()*.09f));
-                shot.Direction=Unit(shot.Direction+Limit(heading-shot.Direction,110*Deg*Sortie.StepSeconds));
-                var next=shot.Position+shot.Direction*(72*Sortie.StepSeconds);
+                var next=shot.Seek(target.P.Pos);
                 if(shot.Age<=720 && target.Down==0 && target.Map.Visible(shot.Position,next))
                 {
                     // Swept test in the target's frame, including opposing movement.
@@ -173,8 +168,17 @@ namespace Deathsend
 
     internal struct DuelMissile
     {
-        public int Owner,Age;
+        public int Owner,Age,Target;
         public Vector3 Position,Direction;
         public float Offset;
+        public Vector3 Seek(Vector3 target)
+        {
+            var d=target-Position;
+            float phase=Offset+(++Age)*9*Sortie.StepSeconds;
+            var axis=Unit(Vector3.Cross(Direction,Abs(Direction.Y)>.9f?X:Y));
+            var heading=Unit(d+(axis*Sin(phase)+Vector3.Cross(Direction,axis)*Cos(phase))*Min(1.65f,d.Length()*.09f));
+            Direction=Unit(Direction+Limit(heading-Direction,110*Deg*Sortie.StepSeconds));
+            return Position+Direction*(72*Sortie.StepSeconds);
+        }
     }
 }

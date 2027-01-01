@@ -32,7 +32,7 @@ namespace Deathsend
         };
         public void OpenChronicle()
         {
-            if(Mode!=ScreenMode.Bay || Inspect || Room!=null)return;
+            if(Mode!=ScreenMode.Bay || Inspect || Online)return;
             Mode=ScreenMode.Chronicle;drag=false;MessageTime=0;Option=0;
             Reading=NextPassage;
             if(Scheduled==Activity.Campaign && !Profile.Active && Profile.Integrity(Index)==0)Index=Profile.Home;
@@ -87,7 +87,7 @@ namespace Deathsend
         public bool TurnPage=>Guided && (Game.State==Phase.Won || ReportToBay);
         public void ReportAction()
         {
-            if(Mode!=ScreenMode.Report || Room!=null)return;
+            if(Mode!=ScreenMode.Report || Online)return;
             if(TurnPage)
             {
                 bool missing=Game.State==Phase.Won && !Optional && NextPassage==Reading;

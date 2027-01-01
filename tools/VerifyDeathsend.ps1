@@ -22,7 +22,7 @@ function Invoke-UnityCheck {
     Write-Output "Starting $Stage. Log in $log"
     # The live game window has to present the frames being reviewed. A hidden window
     # has no Windows back buffer for ReadPixels on the Intel HD 6000.
-    if ($Stage -eq 'Player' -or $Stage -eq 'Portable') {
+    if ($Stage -in @('Player','Portable','Arena','PortableArena')) {
         Write-Output 'Visual test in progress. Keep the game visible until it closes.'
         $process = Start-Process -FilePath $Executable -WorkingDirectory (Split-Path -Parent $Executable) -ArgumentList $quoted -PassThru
     } else {
@@ -98,6 +98,7 @@ try {
     }
     if (-not (Test-Path -LiteralPath $player)) { throw "Missing $player" }
     $visual = @('-dsVerify','-force-d3d11','-screen-width','1280','-screen-height','720','-screen-fullscreen','0')
+    Invoke-UnityCheck 'Arena' $player ($visual + @('-dsArena')) 'DEATHSEND ARENA PASS'
     Invoke-UnityCheck 'Player' $player $visual 'DEATHSEND VERIFY PASS'
     if ($Package) {
         $bundle = (Select-String -LiteralPath "$project\ProjectSettings\ProjectSettings.asset" -Pattern '^  bundleVersion: ([0-9.]+)$').Matches[0].Groups[1].Value
@@ -105,6 +106,7 @@ try {
         $archive = Join-Path $logs "$name.zip"
         & python -B tools/PackageDeathsend.py $archive
         if ($LASTEXITCODE -ne 0) { throw 'Package verification failed' }
+        Invoke-UnityCheck 'PortableArena' (Join-Path $logs 'Unpacked\DEATHSEND\DEATHSEND.exe') ($visual + @('-dsArena')) 'DEATHSEND ARENA PASS'
         Invoke-UnityCheck 'Portable' (Join-Path $logs 'Unpacked\DEATHSEND\DEATHSEND.exe') $visual 'DEATHSEND VERIFY PASS'
         Write-Output "Verified package $archive"
         Write-Output ("SHA256 " + (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash)
