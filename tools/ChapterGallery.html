@@ -30,6 +30,10 @@ h1,h2,p{margin:0}h1{font-weight:500;letter-spacing:-.025em;font-size:clamp(23px,
 .check input{width:17px;height:17px}
 .layout{display:grid;grid-template-columns:clamp(180px,18vw,252px) minmax(0,1fr);gap:clamp(14px,2vw,32px);align-items:start}
 nav{display:flex;flex-direction:column;border-top:1px solid var(--edge)}
+@media(min-width:901px){
+nav{max-height:clamp(440px,calc(100vh - 186px),835px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#365266 transparent}
+nav button{flex-shrink:0}
+}
 nav button{display:flex;align-items:center;text-align:left;min-height:clamp(48px,6.3vh,76px);padding:9px 9px 9px 12px;gap:14px;border-bottom:1px solid var(--edge);color:#b7c5d3;font-size:clamp(14px,1.17vw,17px);line-height:1.22}
 nav button[aria-current=true]{background:linear-gradient(100deg,#83b9f01e,transparent);box-shadow:inset 3px 0 var(--c);color:white;font-weight:600}
 nav button[aria-current=true] small,.accent,button[aria-pressed=true],#sector{color:var(--c)}
@@ -112,7 +116,7 @@ const el=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
 const audio=el('loop'), panel=el('screen'), bar=el('chapters');
 audio.volume=.28;
 let visible=[],index=0,chapter=-1,playing=false,token=0;
-const missionCode=i=>i===8?'F7':pad(i+1);
+const missionCode=i=>chapters.length===9&&i===8?'F7':pad(i+1);
 const buttons=chapters.map(([title],i)=>{
  const b=document.createElement('button'), order=document.createElement('small');
  order.textContent=missionCode(i);b.append(order,document.createTextNode(title));b.onclick=()=>choose(i);
@@ -143,6 +147,11 @@ function show(n){
   document.documentElement.style.setProperty('--c',accent);
   buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===c)));
   if(bar.scrollWidth>bar.clientWidth)bar.scrollLeft=buttons[c].offsetLeft-bar.offsetLeft-8;
+  if(bar.scrollHeight>bar.clientHeight){
+   const item=buttons[c].getBoundingClientRect(), box=bar.getBoundingClientRect();
+   if(item.bottom>box.bottom)bar.scrollTop+=item.bottom-box.bottom;
+   if(item.top<box.top)bar.scrollTop+=item.top-box.top;
+  }
   if(playing)sound();
  }
  for(const [id,line] of Object.entries({scene,text:desc,key:value,tip,sector:missionCode(c)+'　/　'+sector,now:pad(index+1),count:pad(visible.length)}))el(id).textContent=line;
@@ -185,6 +194,6 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();
 });
 el('spoilers').checked=false;rebuild();
-if(chapters.length>8)choose(8);
+if(chapters.length===9)choose(8);
 </script>
 </body></html>
